@@ -44,7 +44,7 @@
       footNote: 'Ferramenta comunitária, sem fins lucrativos.',
       // links para os outros projectos d'O Carro Elétrico, no rodapé de todas
       // as páginas
-      footSister: 'Também d\'O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/" target="_blank" rel="noopener">ohmigo</a>, o custo de carregar em cada posto, no ChatGPT e no Claude · <a href="https://nap.ocarroeletrico.com/" target="_blank" rel="noopener">mapa dos postos de carregamento</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/grupo">todos os sites do grupo</a>',
+      footSister: 'Também d\'O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/" target="_blank" rel="noopener">ohmigo</a>, o custo de carregar em cada posto, no ChatGPT e no Claude · <a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener">mapa dos postos de carregamento</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/grupo">todos os sites do grupo</a>',
       // «Instalar app» (pwa.js monta o aviso e os passos; install.js escolhe os do browser). As listas são passos numerados.
       installOpen: 'Instalar app',
       installBarTitle: 'Comparador CEME como app',
@@ -89,7 +89,7 @@
       navSim: 'Simulator', navAssistant: 'Assistant',
       navSobre: 'About', navContactos: 'Contact', navPriv: 'Privacy',
       footNote: 'A community tool, non-profit.',
-      footSister: 'Also from O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/en" target="_blank" rel="noopener">ohmigo</a>, the cost of charging at each charger, in ChatGPT and Claude · <a href="https://nap.ocarroeletrico.com/" target="_blank" rel="noopener">map of Portugal\'s chargers</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/grupo">all the group\'s sites</a>',
+      footSister: 'Also from O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/en" target="_blank" rel="noopener">ohmigo</a>, the cost of charging at each charger, in ChatGPT and Claude · <a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener">map of Portugal\'s chargers</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/grupo">all the group\'s sites</a>',
       installOpen: 'Install app',
       installBarTitle: 'CEME comparison as an app',
       installBarText: 'On your home screen, no app store, no download.',
@@ -418,7 +418,7 @@
         // 6 — limites
         s9h: 'Outros projectos d\'O Carro Elétrico',
         s9li1: '<a href="https://ohmigo.ocarroeletrico.com/" target="_blank" rel="noopener"><b>ohmigo</b></a> — pergunta ao ChatGPT ou ao Claude onde é mais barato carregar: soma a energia do teu CEME (com os preços daqui), a tarifa OPC de cada posto e as alternativas sem CEME (app do operador, TPA).',
-        s9li2: '<a href="https://nap.ocarroeletrico.com/" target="_blank" rel="noopener"><b>Mapa dos postos (NAP)</b></a> — todos os postos de carregamento públicos de Portugal, com o estado em tempo real, potências e tarifas OPC, a partir do Ponto de Acesso Nacional.',
+        s9li2: '<a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener"><b>Mapa dos postos (NAP)</b></a> — todos os postos de carregamento públicos de Portugal, com o estado em tempo real, potências e tarifas OPC, a partir do Ponto de Acesso Nacional.',
         s9li3: '<a href="https://ocarroeletrico.com/" target="_blank" rel="noopener"><b>O Carro Elétrico</b></a> — guias e boas práticas de carregamento.',
         s6h: 'O que este projecto não é',
         s6li1: 'Não é um comercializador de energia. É uma ferramenta da comunidade, sem fins lucrativos: não vendemos nada, não há anúncios, e os teus favoritos não saem do teu browser.',
@@ -458,7 +458,7 @@
         s8p1: 'This project belongs to everyone, but two people deserve more than a line of credit. To <a href="https://dados.tiagofelicia.pt" target="_blank" rel="noopener">Tiago Felicia</a>, for the data: the OMIE/MIBEL series — daily, quarter-hourly and the futures — that feed the comparison. And to <b>Miguel Simões</b>, for the inspiration, the data and the discussions: what is here came out of a lot of conversations — good ones.',
         s9h: 'Other O Carro Elétrico projects',
         s9li1: '<a href="https://ohmigo.ocarroeletrico.com/en" target="_blank" rel="noopener"><b>ohmigo</b></a> — ask ChatGPT or Claude where charging is cheapest: it adds your CEME\'s energy (priced here), each charger\'s CPO fee and the ways to pay without a CEME (operator app, card terminal).',
-        s9li2: '<a href="https://nap.ocarroeletrico.com/" target="_blank" rel="noopener"><b>Charger map (NAP)</b></a> — every public charger in Portugal, with live status, power and CPO fees, from the National Access Point.',
+        s9li2: '<a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener"><b>Charger map (NAP)</b></a> — every public charger in Portugal, with live status, power and CPO fees, from the National Access Point.',
         s9li3: '<a href="https://ocarroeletrico.com/" target="_blank" rel="noopener"><b>O Carro Elétrico</b></a> — charging guides and good practice.',
         s6h: 'What this project is not',
         s6li1: 'It is not an energy retailer. It is a community tool, non-profit: we sell nothing, there are no ads, and your saved tariffs never leave your browser.',
