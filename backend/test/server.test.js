@@ -738,7 +738,7 @@ it('HTML também leva nosniff', async () => {
       assert.match(html, /name="twitter:description" content="[^"]+"/);
       assert.match(html, /name="twitter:card" content="summary_large_image"/);
       assert.match(html, /href="https:\/\/ohmigo\.ocarroeletrico\.com\/"/);
-      assert.match(html, /href="https:\/\/nap\.ocarroeletrico\.com\/"/);
+      assert.match(html, /href="https:\/\/postos\.ocarroeletrico\.com\/"/);
       const raiz = (await abrir('/')).html;
       assert.match(raiz, /<link rel="canonical" href="https:\/\/ceme\.ocarroeletrico\.com\/">/);
       assert.equal(JSON.parse(raiz.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@type'], 'WebApplication');
