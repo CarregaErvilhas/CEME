@@ -209,7 +209,11 @@
         draw(await api('/v1/tabela'));
       } catch (e) {
         chrome();
-        status.innerHTML = `<span style="color:#B3261E">${t('err', { m: e.message })}</span>`;
+        // textContent: a mensagem vem do servidor ou do browser, nunca vira HTML.
+        const msg = document.createElement('span');
+        msg.style.color = '#B3261E';
+        msg.textContent = t('err', { m: e.message });
+        status.replaceChildren(msg);
       }
     })();
   </script>
