@@ -527,7 +527,11 @@ if (cvdCb) cvdCb.addEventListener('change', (e) => {
   try {
     draw(await api('/v1/omie/stats'));
   } catch (e) {
-    status.innerHTML = `<span class="err">${t('err', { m: e.message })}</span>`;
+    // textContent: a mensagem vem do servidor ou do browser, nunca vira HTML.
+    const msg = document.createElement('span');
+    msg.className = 'err';
+    msg.textContent = t('err', { m: e.message });
+    status.replaceChildren(msg);
   }
   // De minuto a minuto, para o preço à hora actual acompanhar o quarter.
   setInterval(async () => {

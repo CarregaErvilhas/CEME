@@ -717,7 +717,7 @@ function card(q, i, max, lo, hi) {
       <div style="display:flex;gap:12px;align-items:flex-start;flex:1"><span class="rank">${i + 1}</span>
       <div style="flex:1"><div><span class="total">${eur(q.totalEur)}</span>${first ? `<span class="ribbon">${i18n('cheapest')}</span>` : ''}</div>
         <div class="per">${perWhen()} <b>${perName(q.period)}</b> · ${kwhe(q.totalEur / effKwh())} ${i18n('inclVat')} · ${kwhTxt()} kWh</div>
-        <div class="tname"${q.notes ? ` title="${noteText(q.notes)}"` : ''}><b>${esc(q.ceme)}</b> — ${tariffName(q.name)}</div>
+        <div class="tname"${q.notes ? ` title="${noteText(q.notes)}"` : ''}><b>${esc(q.ceme)}</b> — ${esc(tariffName(q.name))}</div>
         <div>${badges(q)}</div></div></div>
       <button class="favbtn ${on ? 'f' : ''}" data-action="fav" data-id="${esc(q.id)}" title="${i18n('saveFav')}">${on ? '★' : '☆'}</button>
     </div>
@@ -854,7 +854,7 @@ function renderFavModal() {
     const qs = [...groups[ceme]].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
     const color = qs[0].brand;
     return `<div class="mg"><h4><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${color}"></span>${ceme} <small style="color:var(--mut)">(${qs.length})</small></h4>` +
-      qs.map(tf => `<div class="mi ${fav.includes(tf.id)?'fav':''}" data-action="fav" data-id="${esc(tf.id)}"><span class="nm">${tariffName(tf.name)}<br><span class="meta">${tf.kind==='INDEXED'?i18n('kIndexed'):i18n('kFixed')}${tf.bundle?' · '+i18n('tagBundle'):''}${tf.popular?' · '+i18n('tagPopular'):''}${tf.green?' · '+i18n('tagGreen'):''}</span></span><span>${fav.includes(tf.id)?'★':'☆'}</span></div>`).join('') +
+      qs.map(tf => `<div class="mi ${fav.includes(tf.id)?'fav':''}" data-action="fav" data-id="${esc(tf.id)}"><span class="nm">${esc(tariffName(tf.name))}<br><span class="meta">${tf.kind==='INDEXED'?i18n('kIndexed'):i18n('kFixed')}${tf.bundle?' · '+i18n('tagBundle'):''}${tf.popular?' · '+i18n('tagPopular'):''}${tf.green?' · '+i18n('tagGreen'):''}</span></span><span>${fav.includes(tf.id)?'★':'☆'}</span></div>`).join('') +
       `</div>`;
   }).join('') || `<div class="empty">${i18n('fmNoRes')}</div>`;
 }
@@ -895,7 +895,7 @@ document.addEventListener('click', e => {
 // a lista mudar de ordem ao trocar a bandeira.
 const byAlpha = (a, b) => a.ceme.localeCompare(b.ceme, 'pt') || a.name.localeCompare(b.name, 'pt');
 function opt(list, sel) {
-  return [...list].sort(byAlpha).map(q => `<option value="${esc(q.id)}" ${q.id === sel ? 'selected' : ''}>${esc(q.ceme)} — ${tariffName(q.name)}</option>`).join('');
+  return [...list].sort(byAlpha).map(q => `<option value="${esc(q.id)}" ${q.id === sel ? 'selected' : ''}>${esc(q.ceme)} — ${esc(tariffName(q.name))}</option>`).join('');
 }
 function vCmp() {
   document.getElementById('hero').innerHTML = `<h1>${i18n('cmpH1a')}<span>${i18n('cmpH1b')}</span></h1><p>${i18n('cmpSub', { r: R().nome, v: R().iva })}</p>`;
@@ -931,7 +931,7 @@ function svgChart(days, a, b) {
   const wins = days.map((d, i) => d.fora < b.fora ? i : -1).filter(i => i >= 0);
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
     <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1d4ed8" stop-opacity=".35"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></linearGradient></defs>
-    <text x="${P}" y="15" font-size="11" style="fill:var(--mut)">${days[0].date} → ${days[days.length - 1].date} · ${cycName(a.cycle)}${i18n('chartDays', { n: days.length })}</text>
+    <text x="${P}" y="15" font-size="11" style="fill:var(--mut)">${esc(days[0].date)} → ${esc(days[days.length - 1].date)} · ${cycName(a.cycle)}${i18n('chartDays', { n: days.length })}</text>
     <text x="4" y="${Y(hi)}" font-size="10" style="fill:var(--mut)">${hi.toFixed(2)}</text>
     <text x="4" y="${Y(lo) + 10}" font-size="10" style="fill:var(--mut)">${lo.toFixed(2)}</text>
     ${[0.25, 0.5, 0.75].map(f => { const y = P + f * (H - 2 * P); return `<line x1="${P}" y1="${y}" x2="${W - 8}" y2="${y}" style="stroke:var(--grid)"/>`; }).join('')}
@@ -978,10 +978,10 @@ async function loadQuarters(a, date) {
 
     const show = (window._qOrder === 'price' ? byPrice : q.quarters);
     box.innerHTML = `<div class=card><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px">
-      <div><b style="font-size:16px">${q.date}</b> · ${a.ceme} — ${tariffName(a.name)} <small>(K=${fmtNum(q.k)}, CGS=${fmtNum(q.cgs)})</small>${q.estimated ? ` <span class="badge bnd">${i18n('omipEst')}</span>` : q.estimatedFrom ? ` <span class="badge bnd">${i18n('omipFrom', { t: q.estimatedFrom })}</span>` : ''}</div>
-      <small style="color:var(--mut)">${q.source}</small></div>
+      <div><b style="font-size:16px">${esc(q.date)}</b> · ${esc(a.ceme)} — ${esc(tariffName(a.name))} <small>(K=${fmtNum(q.k)}, CGS=${fmtNum(q.cgs)})</small>${q.estimated ? ` <span class="badge bnd">${i18n('omipEst')}</span>` : q.estimatedFrom ? ` <span class="badge bnd">${i18n('omipFrom', { t: q.estimatedFrom })}</span>` : ''}</div>
+      <small style="color:var(--mut)">${esc(q.source)}</small></div>
       <div class="row" style="margin:8px 0">
-        <div style="flex:1;display:flex;gap:4px;flex-wrap:wrap">${(q.days || []).map(d => `<button data-d="${d}" class="${d === q.date ? 'on' : ''}" style="padding:5px 9px;font-size:12px">${d.slice(5)}</button>`).join('')}</div>
+        <div style="flex:1;display:flex;gap:4px;flex-wrap:wrap">${(q.days || []).map(d => `<button data-d="${esc(d)}" class="${d === q.date ? 'on' : ''}" style="padding:5px 9px;font-size:12px">${esc(d.slice(5))}</button>`).join('')}</div>
         <div style="display:flex;gap:4px"><button id="qTime" style="padding:5px 9px;font-size:12px" class="${window._qOrder !== 'price' ? 'on' : ''}">${i18n('byTime')}</button><button id="qPrice" style="padding:5px 9px;font-size:12px" class="${window._qOrder === 'price' ? 'on' : ''}">${i18n('cheapestQ')}</button></div>
       </div>
       <small style="display:block;margin-top:6px">${i18n('eightCheap')} <b>${wins.join(' · ') || '—'}</b></small>
@@ -1002,8 +1002,8 @@ async function loadCmp() {
   if (!a || !b) return;
   const d = a.totalEur - b.totalEur;
   document.getElementById('cmpKpi').innerHTML =
-    `<div><small>${a.ceme} · ${i18n('kIdx')}</small><br><b>${eur(a.totalEur)}</b> <small>· ${kwhe(a.totalEur / effKwh())} ${i18n('inclVat')}</small></div>
-     <div><small>${b.ceme} · ${i18n('kFix')}</small><br><b>${eur(b.totalEur)}</b> <small>· ${kwhe(b.totalEur / effKwh())} ${i18n('inclVat')}</small></div>
+    `<div><small>${esc(a.ceme)} · ${i18n('kIdx')}</small><br><b>${eur(a.totalEur)}</b> <small>· ${kwhe(a.totalEur / effKwh())} ${i18n('inclVat')}</small></div>
+     <div><small>${esc(b.ceme)} · ${i18n('kFix')}</small><br><b>${eur(b.totalEur)}</b> <small>· ${kwhe(b.totalEur / effKwh())} ${i18n('inclVat')}</small></div>
      <div><small>${i18n('diffNow')}</small><br><b style="color:${d > 0 ? 'var(--cWarn)' : 'var(--cFix)'}">${d > 0 ? '+' + eur(d) : eur(d)}</b> <small>${d > 0 ? i18n('fixedWins') : i18n('idxWins')}</small></div>`;
   try {
     const [daily] = await Promise.all([api('/v1/omie/daily?days=60')]);
@@ -1027,7 +1027,7 @@ async function loadCmp() {
     const be = yn ? ((fixedFora - a.cgs - (tar.FORA_VAZIO || 0)) / loss) - a.k
       : ((fixedFora - (tar.FORA_VAZIO || 0)) / loss) - a.k - a.cgs;
     document.getElementById('cmpChart').innerHTML = svgChart(days, a, { vaz: b.prices.VAZIO ?? b.prices.UNICO, fora: fixedFora }) +
-      `<div class=card><small>${i18n('winsTxt', { w: wins, d: days.length, be: be.toFixed(3), src: daily.source, cache: daily.cached ? i18n('cache') : '' })}</small></div>`;
+      `<div class=card><small>${i18n('winsTxt', { w: wins, d: days.length, be: be.toFixed(3), src: esc(daily.source), cache: daily.cached ? i18n('cache') : '' })}</small></div>`;
   } catch (e) {
     document.getElementById('cmpChart').innerHTML = `<div class=card>${i18n('histUnavail')}</div>`;
   }
