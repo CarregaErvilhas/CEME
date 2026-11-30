@@ -1,0 +1,10 @@
+# Snyk (https://snyk.io): o que o Snyk Code não analisa.
+# brand/ é um submódulo, analisado no próprio repositório. scripts/ são ETL
+# corridos à mão, cujo input são os argumentos de quem os corre. Os testes
+# têm segredos e servidores HTTP falsos de propósito.
+version: v1.25.0
+exclude:
+  global:
+    - brand/**
+    - scripts/**
+    - backend/test/**
