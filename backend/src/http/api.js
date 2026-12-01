@@ -155,10 +155,9 @@ const omieDaily = omieRoute((url) => {
 const omieFutures = omieRoute(() => getFutures(), 'futuros');
 const omieStats = omieRoute(() => getStats(), 'estatísticas');
 
-// A versão de um tarifário em vigor hoje (ou, se ainda nenhuma começou e
-// `orNext`, a próxima).
-async function currentVersion(tariffId, orNext = false) {
-  const day = today();
+// A versão de um tarifário em vigor num dia (hoje por omissão; ou, se ainda
+// nenhuma começou e `orNext`, a próxima).
+async function currentVersion(tariffId, orNext = false, day = today()) {
   return await get(
     `SELECT * FROM tariff_version WHERE tariff_id = $1
       AND valid_from <= $2 AND (valid_to IS NULL OR valid_to > $2)
@@ -169,14 +168,14 @@ async function currentVersion(tariffId, orNext = false) {
   ) : null);
 }
 
-// O fixo escolhido no comparador, cotado na região. null se não existir, se
-// não tiver versão em vigor ou se não tiver preços (a página esconde então
-// as colunas de comparação).
-async function fixedForCompare(fixId, region) {
+// O fixo escolhido no comparador, cotado na região com a versão em vigor no
+// dia `day`. null se não existir, se não tiver versão nesse dia ou se não
+// tiver preços (a página esconde então as colunas de comparação).
+async function fixedForCompare(fixId, region, day) {
   if (!fixId) return null;
   const ft = await get('SELECT t.*, c.name AS ceme_name FROM tariff t JOIN ceme c ON c.id = t.ceme_id WHERE t.id = $1', [fixId]);
   if (!ft) return null;
-  const fv = await currentVersion(ft.id);
+  const fv = await currentVersion(ft.id, false, day);
   const price = fv ? (await comps(fv.id, region)).price : null;
   if (!price || !Object.keys(price).length) return null;
   return {
@@ -196,12 +195,16 @@ async function indexedQuarters({ res, url, headers }) {
   const t = (await query('SELECT * FROM tariff WHERE id = $1', [tid || ''])).find(x => x.kind === 'INDEXED')
     || (await query("SELECT * FROM tariff WHERE kind = 'INDEXED' ORDER BY id LIMIT 1"))[0];
   if (!t) return fail(res, 404, 'no_indexed', 'sem tarifário indexado', headers);
-  const ver = await currentVersion(t.id, true);
+  // Os dois tarifários cotam-se com a versão em vigor no dia pedido, como a
+  // TAR e o OMIE: um dia passado com o preço de hoje compara coisas que nunca
+  // existiram juntas (a miio mudou de preço a 01/12).
+  const day = quarterDay(url.searchParams.get('date'));
+  const ver = await currentVersion(t.id, true, day);
   if (!ver) return fail(res, 404, 'no_indexed_version', 'sem versão em vigor do tarifário indexado', headers);
-  const fix = await fixedForCompare(url.searchParams.get('fixed'), region);
+  const fix = await fixedForCompare(url.searchParams.get('fixed'), region, day);
 
   let q;
-  try { q = await getQuarters(quarterDay(url.searchParams.get('date'))); }
+  try { q = await getQuarters(day); }
   catch (e) { return failFromError(res, e, headers, { where: 'indexed quarters', status: 502, code: 'omie_unavailable', message: 'OMIE indisponível' }); }
 
   try {
