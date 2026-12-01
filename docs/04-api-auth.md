@@ -133,7 +133,7 @@ A lista dos números é `LEGACY_IDS`, em `backend/src/db/seed-data.js`. A versã
 
 ### `/v1/indexed/quarters`
 
-Os quartos de hora de um dia de Lisboa (`date`, por omissão hoje) para um indexado (`tariff`), cotados com a TAR da região (`region`). `tz` (nome de fuso IANA, ex. `Europe/Lisbon`) é o fuso das horas `start`/`end` devolvidas; cada quarto traz também o instante `utc`.
+Os quartos de hora de um dia de Lisboa (`date`, por omissão hoje) para um indexado (`tariff`), cotados com a TAR da região (`region`). Os dois tarifários (`tariff` e `fixed`) usam a versão em vigor nesse dia, como a TAR e o OMIE: um dia antes de uma mudança de preço mostra o preço antigo. `tz` (nome de fuso IANA, ex. `Europe/Lisbon`) é o fuso das horas `start`/`end` devolvidas; cada quarto traz também o instante `utc`.
 
 Com `fixed=<id de um fixo>`, cada quarto traz ainda `fixed` (o €/kWh do fixo nesse quarto) e `winner` (`IDX`, `FIX`, `EQ` ou `null`), e a resposta traz `wins` com as contagens. Sem `fixed`, `winner` é sempre `null`.
 
