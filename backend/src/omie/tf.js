@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lisbonDayQuarters } from './convert.js';
 import { dmyToIso } from '../time.js';
-import { fetchWithRetry } from './fetch.js';
+import { fetchWithRetry, readBoundedBytes } from './fetch.js';
 
 // Pasta da cache em disco (backend/data/, ou CEME_CACHE_DIR). Podes apagá-la:
 // volta a encher-se. Em produção o processo não pode escrever na pasta do
@@ -43,9 +43,8 @@ export function fetchText(url) {
     timeoutMs: 25000,
     read: async (r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      if (Number(r.headers.get('content-length') || 0) > MAX_BYTES) throw new Error('corpo demasiado grande');
-      const txt = await r.text();
-      if (txt.length > MAX_BYTES) throw new Error('corpo demasiado grande');
+      const buf = await readBoundedBytes(r, MAX_BYTES);
+      const txt = buf.toString('utf8');
       if (txt.includes('Page not found')) throw new Error('404 upstream');
       if (txt.length < 1000) throw new Error('corpo suspeito (<1KB)');
       return txt;

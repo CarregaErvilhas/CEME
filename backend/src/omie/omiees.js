@@ -11,7 +11,7 @@
 //
 // O ficheiro vem em latin1, com `;` e vírgula decimal. A leitura das linhas
 // está em parse.js e as contas de fuso em convert.js.
-import { fetchWithRetry } from './fetch.js';
+import { fetchWithRetry, readBoundedBytes } from './fetch.js';
 import { parseOmieTxt, assessDays } from './parse.js';
 import { marketPeriodToLisbon, lisbonWallClock, expectedQuartersForLisbonDay } from './convert.js';
 
@@ -40,9 +40,7 @@ export async function fetchOmieDump(state = {}) {
     read: async (res) => {
       if (res.status === 304) return { changed: false, etag: state.etag || null, lastModified: state.lastModified || null };
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      if (Number(res.headers.get('content-length') || 0) > MAX_BYTES) throw new Error('corpo demasiado grande');
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length > MAX_BYTES) throw new Error(`corpo demasiado grande (${buf.length} bytes)`);
+      const buf = await readBoundedBytes(res, MAX_BYTES);
       if (buf.length < MIN_BYTES) throw new Error(`corpo suspeito (${buf.length} bytes)`);
       return {
         changed: true,
