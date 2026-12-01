@@ -46,6 +46,10 @@ const lisbonDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', 
 // Devolve { [período]: perdas } ou null se faltar perfil para algum quarto.
 // `cacheKey` (opcional) identifica o `periodOf` para guardar o resultado.
 const dayCache = new Map();
+function cacheSet(key, val) {
+  if (dayCache.size >= 500) dayCache.clear();
+  dayCache.set(key, val);
+}
 export function lossByPeriod(voltage, at, periodOf, cacheKey = '') {
   const day = lisbonDay.format(at);
   const key = `${voltage}|${day}|${cacheKey}`;
@@ -59,13 +63,13 @@ export function lossByPeriod(voltage, at, periodOf, cacheKey = '') {
     const d = new Date(t);
     if (lisbonDay.format(d) !== day) continue;
     const l = lossAt(voltage, d);
-    if (l == null) { dayCache.set(key, null); return null; }
+    if (l == null) { if (cacheKey) cacheSet(key, null); return null; }
     const per = periodOf(d);
     const s = sums[per] || (sums[per] = { sum: 0, n: 0 });
     s.sum += l; s.n++;
   }
   const out = {};
   for (const [per, s] of Object.entries(sums)) out[per] = s.sum / s.n;
-  if (cacheKey) { if (dayCache.size > 500) dayCache.clear(); dayCache.set(key, out); }
+  if (cacheKey) cacheSet(key, out);
   return out;
 }

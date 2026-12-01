@@ -48,4 +48,4 @@ export const rlHeaders = (rl, limit) => ({
 
 // A resposta 429 ("demasiados pedidos").
 export const rateLimited = (res, rl, limit) =>
-  fail(res, 429, 'rate_limited', 'limite de requisições excedido; repetir depois de Retry-After', rlHeaders(rl, limit));
+  fail(res, 429, 'rate_limited', 'limite de pedidos excedido; repetir depois de Retry-After', rlHeaders(rl, limit));

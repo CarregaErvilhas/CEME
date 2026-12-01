@@ -12,7 +12,7 @@ export async function fetchWithRetry(url, { headers = {}, timeoutMs, attempts = 
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
     try {
-      return await read(await fetch(url, { signal: ctl.signal, headers }));
+      return await read(await fetch(url, { signal: ctl.signal, headers, redirect: 'error' }));
     } catch (e) {
       lastErr = e;
     } finally {

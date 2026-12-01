@@ -37,11 +37,11 @@ export function isDstLisbonYMD(Y, M, D) {
 // tz: fuso IANA; vat: multiplicador do IVA normal (1.23 = 23 %);
 // omieIndexed: false onde o mercado ibérico não chega (as ilhas têm redes
 // isoladas), e aí os indexados levam um aviso (docs/07).
-export const REGIONS = {
-  CONT: { tz: 'Europe/Lisbon', vat: 1.23, omieIndexed: true, label: 'Portugal Continental' },
-  MAD: { tz: 'Atlantic/Madeira', vat: 1.22, omieIndexed: false, label: 'Madeira' },
-  AZO: { tz: 'Atlantic/Azores', vat: 1.16, omieIndexed: false, label: 'Açores' },
-};
+export const REGIONS = Object.freeze(Object.assign(Object.create(null), {
+  CONT: Object.freeze({ tz: 'Europe/Lisbon', vat: 1.23, omieIndexed: true, label: 'Portugal Continental' }),
+  MAD: Object.freeze({ tz: 'Atlantic/Madeira', vat: 1.22, omieIndexed: false, label: 'Madeira' }),
+  AZO: Object.freeze({ tz: 'Atlantic/Azores', vat: 1.16, omieIndexed: false, label: 'Açores' }),
+}));
 
 // Horas convertidas em minutos desde a meia-noite, para comparar intervalos.
 const h = (hh, mm) => hh * 60 + mm;
@@ -64,7 +64,7 @@ function islandSaturdayRanges(region, month) {
 // Lê um instante no relógio da região: dia da semana ('Mon'..'Sun'),
 // minutos desde a meia-noite e mês (1..12).
 export function regionParts(region, date) {
-  const { weekday, minutes, month } = zonedParts(date, (REGIONS[region] || REGIONS.CONT).tz);
+  const { weekday, minutes, month } = zonedParts(date, (Object.hasOwn(REGIONS, region) ? REGIONS[region] : REGIONS.CONT).tz);
   return { weekday, minutes, month };
 }
 
@@ -95,7 +95,7 @@ function core({ region, schedule, cycle, weekday, minutes, month, isSummer }) {
 // ao meio-dia UTC, longe de qualquer mudança de hora.
 export function periodForWall({ region = 'CONT', schedule, cycle, ymd, minutes }) {
   const [Y, M, D] = ymd.split('-').map(Number);
-  const tz = (REGIONS[region] || REGIONS.CONT).tz;
+  const tz = (Object.hasOwn(REGIONS, region) ? REGIONS[region] : REGIONS.CONT).tz;
   const { weekday } = zonedParts(new Date(Date.UTC(Y, M - 1, D, 12, 0)), tz);
   const isSummer = region === 'CONT' ? isDstLisbonYMD(Y, M, D) : (M >= 6 && M <= 10);
   return core({ region, schedule, cycle, weekday, minutes, month: M, isSummer });

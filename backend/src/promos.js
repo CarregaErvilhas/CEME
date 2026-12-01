@@ -33,8 +33,12 @@ export const promoOut = (p) => ({
 // paga o carregamento.
 export function discounted(price, split, d) {
   if (!d) return { price, split };
-  const p = Object.fromEntries(Object.entries(price).map(([k, v]) => [k, v == null ? v : Math.max(0, v - d)]));
-  const s = split && Object.fromEntries(Object.entries(split).map(([k, v]) => [k, v && { energy: p[k] - v.tar, tar: v.tar }]));
+  const p = Object.fromEntries(Object.entries(price).map(([k, v]) => {
+    if (v == null) return [k, v];
+    const floor = split?.[k]?.tar ?? 0;
+    return [k, Math.max(floor, v - d)];
+  }));
+  const s = split && Object.fromEntries(Object.entries(split).map(([k, v]) => [k, v && { energy: Math.max(0, p[k] - v.tar), tar: v.tar }]));
   return { price: p, split: s };
 }
 

@@ -24,6 +24,7 @@ const TIMEOUT_MS = 60000;
 // Abaixo disto o corpo não é o ficheiro (é, por exemplo, uma página de erro
 // servida com 200).
 const MIN_BYTES = 100000;
+const MAX_BYTES = 20 * 1024 * 1024;
 
 // Descarrega o ficheiro, até 3 tentativas. `state` traz o etag/lastModified
 // da última vez. Devolve { changed: false } se não mudou, ou
@@ -39,7 +40,9 @@ export async function fetchOmieDump(state = {}) {
     read: async (res) => {
       if (res.status === 304) return { changed: false, etag: state.etag || null, lastModified: state.lastModified || null };
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (Number(res.headers.get('content-length') || 0) > MAX_BYTES) throw new Error('corpo demasiado grande');
       const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > MAX_BYTES) throw new Error(`corpo demasiado grande (${buf.length} bytes)`);
       if (buf.length < MIN_BYTES) throw new Error(`corpo suspeito (${buf.length} bytes)`);
       return {
         changed: true,

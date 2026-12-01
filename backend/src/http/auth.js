@@ -82,7 +82,7 @@ export async function auth(req) {
       return { ok: false, error: 'invalid_key' };
     }
     rememberKey(kh);
-    return { ok: true, payload: { kind: row.kind, client: row.name, key: String(k).slice(0, 8), rate_limit: row.rate_limit } };
+    return { ok: true, payload: { kind: row.kind, clientId: row.client, client: row.name, key: String(k).slice(0, 8), rate_limit: row.rate_limit } };
   }
   return { ok: false, error: 'missing' };
 }

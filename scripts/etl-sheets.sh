@@ -6,7 +6,7 @@
 # energia + TAR dos tarifários em que o CEME publicava a energia à parte.
 # A seguir: node scripts/etl-ceme.js (lê estes ficheiros por omissão).
 # Os dumps ficam em backend/seed/, que está no .gitignore: são dados de
-# terceiros e não entram no repositório. O seed (backend/src/db/seed.js) é
+# terceiros e não entram no repositório. O seed (backend/src/db/seed-data.js) é
 # escrito à mão a partir deles.
 ID="1WMaiaShTwp1-QzWXi-SlcB3uTigp5nfYO-v3veCcn84"
 mkdir -p backend/seed

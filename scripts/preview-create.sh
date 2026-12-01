@@ -31,6 +31,7 @@ elif [ "$USE_SNAPSHOT" = "1" ]; then
   # pg_dump "$PROD_DB_URL" --no-owner --no-acl --format=custom --compress=9 \
   #   --exclude-table=omie_spot --exclude-table=omie_daily \
   #   --exclude-table=omie_meta \
+  #   --exclude-table=ceme_contact \
   #   --exclude-table=api_key --exclude-table=api_client \
   #   --exclude-table=audit_log --exclude-table=suggestion \
   #   -f /tmp/ceme-prod.dump

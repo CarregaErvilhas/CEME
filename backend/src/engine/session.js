@@ -23,9 +23,14 @@ export const QUARTER_MS = 15 * 60000;
 // instante à hora do último, todas as do meio incluídas. `from` e `last` são
 // o início da primeira e da última fatia do profile (a última acaba dentro
 // do seu quarto de hora, por isso a hora dela é a hora do fim).
+export const MAX_SESSION_HOURS = 120;
+
 export function sessionHours(from, last) {
   const a = Math.floor(from.getTime() / HOUR_MS) * HOUR_MS;
   const b = Math.floor(last.getTime() / HOUR_MS) * HOUR_MS;
+  if (!(b >= a) || (b - a) / HOUR_MS > MAX_SESSION_HOURS) {
+    throw new Error(`sessão fora do limite (${MAX_SESSION_HOURS} h)`);
+  }
   const out = [];
   for (let h = a; h <= b; h += HOUR_MS) out.push(h);
   return out;

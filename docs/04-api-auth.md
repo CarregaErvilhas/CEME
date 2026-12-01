@@ -15,7 +15,7 @@ O site e as apps de terceiros passam pelo mesmo controlo; só muda o tipo de cre
 | quem | como obtém | o que envia |
 |---|---|---|
 | o site (sessão anónima) | `POST /v1/session` → um JWT do tipo `WEB_SESSION`, válido 24 h, sem dados pessoais (`sid` é um identificador aleatório) | `Authorization: Bearer <jwt>` |
-| uma app de terceiros | uma API key definida na variável `CEME_API_KEY` do servidor; no arranque, só o sha256 vai para a BD (tabela `api_key`, id `env-key`) | `X-API-Key: <chave>` |
+| uma app de terceiros | uma API key definida em `CEME_API_KEY` ou emitida com `tools/api-key.mjs` (só o sha256 vai para a BD) | `X-API-Key: <chave>` |
 
 Um JWT é um texto em três partes (`cabeçalho.conteúdo.assinatura`). O servidor assina-o com `JWT_SECRET` (HMAC-SHA256); se alguém alterar o conteúdo, a assinatura deixa de bater. Na validação, o cabeçalho tem de dizer `alg: HS256` e a assinatura compara-se em tempo constante (`timingSafeEqual`), para o tempo de resposta não dar pistas sobre ela. Um token estragado é só um 401, nunca um erro do servidor. O código está em `backend/src/auth/tokens.js`; quem lê a credencial de cada pedido é `backend/src/http/auth.js`.
 
@@ -86,6 +86,7 @@ GET  /v1/cemes                   # comercializadores
 GET  /v1/tariffs                 # todos os tarifários + a versão em vigor; ?legacy_id= (vê abaixo)
 GET  /v1/tar                     # TAR em vigor (region, voltage, period, valid_from)
 GET  /v1/promos                  # promoções que ainda não acabaram (vê abaixo)
+GET  /v1/tabela                  # tarifários em vigor e futuros em bruto (alimenta /tabela)
 POST /v1/simulate                # vê abaixo
 GET  /v1/omie/daily?days=60      # médias diárias; days entre 7 e 120
 GET  /v1/omie/futures            # contratos de futuros do OMIP (a interface não os usa)
@@ -193,13 +194,13 @@ Erros em `{error:{code,message}}`. Datas em ISO UTC. €/kWh com 4 casas, totais
 
 ## Língua das páginas
 
-As páginas bilingues (`/`, `/assistente`, `/simulador`, `/sobre`, `/contactos`, `/privacidade`, `/omie` e a raiz de `omie.cocofree.dev`) chegam ao browser já com a língua escolhida: o servidor troca o `<html lang>` e o marcador `window.__LANG__=null` por `"pt"` ou `"en"`. O guia `/api` é só em inglês.
+As páginas bilingues (`/`, `/assistente`, `/simulador`, `/sobre`, `/contactos`, `/privacidade`, `/grupo`, `/tabela`, `/omie` e a raiz de `omie.cocofree.dev`) chegam ao browser já com a língua escolhida: o servidor troca o `<html lang>` e o marcador `window.__LANG__=null` por `"pt"` ou `"en"`. O guia `/api` é só em inglês.
 
 A escolha vem do cabeçalho `Accept-Language` (`negotiateLang()`), e a resposta leva `Vary: Accept-Language` (mais `Cookie` nas páginas que dependem do cookie `ceme_ui`, vê [05](05-frontend.md)). Só passa a inglês se a língua **preferida** (a de maior `q`) for inglês: um `en;q=0.8` atrás de um `pt;q=0.9` fica em português. No browser, a bandeira escolhida (guardada em `localStorage`) tem prioridade sobre o cabeçalho.
 
 ## Texto no HTML e etiquetas para os motores de busca
 
-O texto das páginas é desenhado pelo script de cada uma, a partir de `strings.js`. Quem não corre JavaScript (muitos crawlers, e os de IA) via uma página quase vazia. Por isso, em `/`, `/assistente`, `/simulador`, `/sobre`, `/contactos` e `/privacidade`, o servidor corre esse mesmo script uma vez por página e língua (`http/prerender.js`, num `document` falso que só regista o que é escrito em cada elemento com `id`) e manda o HTML já com o texto nos elementos vazios e o `<title>` da língua. No browser o script volta a desenhar o mesmo por cima. Se mudares uma página, não há nada a manter à parte; se o script rebentar no `document` falso, a página sai como está no ficheiro. Um elemento que o script preencha tem de ter `id` e estar vazio no HTML, senão fica de fora.
+O texto das páginas é desenhado pelo script de cada uma, a partir de `strings.js`. Quem não corre JavaScript (muitos crawlers, e os de IA) via uma página quase vazia. Por isso, em `/`, `/assistente`, `/simulador`, `/sobre`, `/contactos`, `/privacidade` e `/grupo`, o servidor corre esse mesmo script uma vez por página e língua (`http/prerender.js`, num `document` falso que só regista o que é escrito em cada elemento com `id`) e manda o HTML já com o texto nos elementos vazios e o `<title>` da língua. No browser o script volta a desenhar o mesmo por cima. Se mudares uma página, não há nada a manter à parte; se o script rebentar no `document` falso, a página sai como está no ficheiro. Um elemento que o script preencha tem de ter `id` e estar vazio no HTML, senão fica de fora.
 
 `seoHead()` em `http/pages.js` junta o que falta a cada página: `<link rel="canonical">` (os sinónimos como `/about` apontam para o caminho do sitemap; `/` e `/assistente` são a mesma página), `og:url`, `og:image` (`frontend/og.png`) e, no assistente e no simulador, JSON-LD `WebApplication`. O domínio canónico é `PUBLIC_ORIGIN` (por omissão `https://ceme.ocarroeletrico.com`).
 

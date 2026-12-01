@@ -400,7 +400,7 @@ export async function servePage(req, res, url) {
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   if (p === '/robots.txt') {
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600', vary: 'Host', ...NOSNIFF });
-    res.end(robots(originOf(req)));
+    res.end(robots(publicOrigin(host)));
     return true;
   }
   if (p === '/llms.txt') {
@@ -415,7 +415,7 @@ export async function servePage(req, res, url) {
   }
   if (p === '/sitemap.xml') {
     res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600', vary: 'Host', ...NOSNIFF });
-    res.end(sitemap(originOf(req), host === OMIE_HOST ? ['/'] : SITEMAP_PATHS));
+    res.end(sitemap(publicOrigin(host), host === OMIE_HOST ? ['/'] : SITEMAP_PATHS));
     return true;
   }
   if (p === '/.well-known/security.txt') {

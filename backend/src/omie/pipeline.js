@@ -137,8 +137,12 @@ export async function refreshAll({ now = new Date() } = {}) {
   // 4. Os resumos: omie_daily e o payload das estatísticas.
   await rebuildDerived();
 
-  await setMeta('last_refresh', String(Date.now()));
-  await setMeta('last_refresh_at', nowIso());
+  // Só marca a BD como fresca se já tiver dados (evita prender uma BD vazia
+  // durante 1 h após falha transitória de todas as fontes no arranque).
+  if (await hasData()) {
+    await setMeta('last_refresh', String(Date.now()));
+    await setMeta('last_refresh_at', nowIso());
+  }
   return { ok: true, log, at: nowIso() };
 }
 
@@ -274,11 +278,11 @@ async function waitForData(timeoutMs = 90000) {
 // pela actualização em vez de a deixar em segundo plano.
 export async function ensureFresh({ wait = false } = {}) {
   if (READONLY) return { fresh: true, readonly: true };
+  const empty = !(await hasData());
   const last = Number(await getMeta('last_refresh') || 0);
   const age = Date.now() - last;
-  if (last && age < TTL_MS) return { fresh: true, age };
+  if (!empty && last && age < TTL_MS) return { fresh: true, age };
 
-  const empty = !(await hasData());
   const token = await acquireLock();
   if (!token) {
     // Outra instância está a actualizar. Só esperas por ela se a BD estiver vazia.

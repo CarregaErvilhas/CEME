@@ -36,13 +36,16 @@ export const TTL_HISTORY = 30 * 24 * 3600 * 1000; // ano anterior (quase não mu
 export const TTL_FUTURES = 6 * 3600 * 1000;  // futuros (mudam com o mercado)
 
 // Descarrega um URL do TF como texto (vê fetch.js).
+const MAX_BYTES = 20 * 1024 * 1024;
 export function fetchText(url) {
   return fetchWithRetry(url, {
     headers: { 'user-agent': 'ceme-v2' },
     timeoutMs: 25000,
     read: async (r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      if (Number(r.headers.get('content-length') || 0) > MAX_BYTES) throw new Error('corpo demasiado grande');
       const txt = await r.text();
+      if (txt.length > MAX_BYTES) throw new Error('corpo demasiado grande');
       if (txt.includes('Page not found')) throw new Error('404 upstream');
       if (txt.length < 1000) throw new Error('corpo suspeito (<1KB)');
       return txt;
