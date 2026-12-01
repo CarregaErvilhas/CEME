@@ -1,6 +1,6 @@
 // Põe em frontend/ o que vem do kit da marca do grupo (submódulo brand/): as
-// mascotes, a fonte (com a licença ao lado) e os dados da página /grupo
-// (frontend/grupo.js, tirado do group.json). Nada disto se versiona aqui: corre
+// mascotes, a fonte (com a licença ao lado), o install.js («Instalar app») e os
+// dados da página /grupo (frontend/grupo.js, tirado do group.json). Nada disto se versiona aqui: corre
 // no build do Zerops (zerops.yml), no CI e antes do `npm test`, do `npm start`
 // e do `npm run dev`.
 //
@@ -26,6 +26,9 @@ for (const dir of ['grupo', 'fonts']) {
 const svgs = readdirSync(`${kit}/grupo`).filter(f => f.endsWith('.svg'));
 for (const f of svgs) cpSync(`${kit}/grupo/${f}`, `${out}/grupo/${f}`);
 for (const f of ['nunito-latin.woff2', 'OFL-Nunito.txt']) cpSync(`${kit}/fonts/${f}`, `${out}/fonts/${f}`);
+// Tal como vem do kit, com os comentários em inglês: é código de terceiros para
+// este repositório, como uma biblioteca, e assim o check do CI compara-o byte a byte.
+cpSync(`${kit}/install.js`, `${out}/install.js`);
 
 // Um script clássico, e não um fetch: o prerender do servidor (prerender.js) só
 // corre scripts, sem rede.
@@ -35,4 +38,4 @@ if (data.schema !== 1) {
   process.exit(1);
 }
 writeFileSync(`${out}/grupo.js`, `// Gerado por scripts/brand.mjs a partir de brand/group.json. Não editar.\nwindow.CEME_GRUPO = ${JSON.stringify(data, null, 2)};\n`);
-console.log(`brand: ${svgs.length} mascotes, a fonte e grupo.js em frontend/`);
+console.log(`brand: ${svgs.length} mascotes, a fonte, install.js e grupo.js em frontend/`);
