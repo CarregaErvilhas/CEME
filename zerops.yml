@@ -116,3 +116,5 @@ zerops:
         CEME_SCHEMA_EXTERNAL: 1
         # Cache dos CSV do TF: o `cocofree` não pode escrever em /var/www.
         CEME_CACHE_DIR: /tmp/ceme-cache
+        # Limite por minuto para a API key definida em CEME_API_KEY (ohmigo-mcp).
+        CEME_API_KEY_RATE_LIMIT: 600

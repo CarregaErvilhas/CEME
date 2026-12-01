@@ -191,7 +191,7 @@ async function fixedForCompare(fixId, region, day) {
 async function indexedQuarters({ res, url, headers }) {
   const tid = url.searchParams.get('tariff'), region = url.searchParams.get('region') || 'CONT';
   const tz = validTz(url.searchParams.get('tz'));
-  if (!REGIONS[region]) return badRegion(res, headers);
+  if (!Object.hasOwn(REGIONS, region)) return badRegion(res, headers);
   const t = (await query('SELECT * FROM tariff WHERE id = $1', [tid || ''])).find(x => x.kind === 'INDEXED')
     || (await query("SELECT * FROM tariff WHERE kind = 'INDEXED' ORDER BY id LIMIT 1"))[0];
   if (!t) return fail(res, 404, 'no_indexed', 'sem tarifário indexado', headers);
@@ -281,7 +281,7 @@ function parseSimulate(body) {
   }
   const { region = 'CONT', omie = 0.20, omieVazio, omieFora, omieCycles, useSpot, detail } = parsed;
   let { kwh = 40, at } = parsed;
-  if (!REGIONS[region]) return { ok: false, code: 'bad_region', message: 'region ∈ CONT|MAD|AZO' };
+  if (!Object.hasOwn(REGIONS, region)) return { ok: false, code: 'bad_region', message: 'region ∈ CONT|MAD|AZO' };
   // `profile` (opcional): o carregamento partido em fatias, [{ at, kwh }] por
   // ordem de tempo. Quando vem, manda: kwh é a soma e at a primeira fatia.
   const prof = parseProfile(parsed.profile);
@@ -327,6 +327,8 @@ function parseSimulate(body) {
 // partir o carregamento nas fronteiras dos quartos de hora (:00, :15, :30,
 // :45 UTC): uma fatia que atravesse uma fronteira é cotada toda no início.
 const MAX_SLICES = 400; // 100 horas em quartos de hora
+const MAX_PROFILE_SPAN_MS = 100 * 3600000;
+const MIN_YEAR = 2020, MAX_YEAR = 2035;
 function parseProfile(profile) {
   if (profile == null) return null;
   const bad = (message) => ({ ok: false, code: 'bad_profile', message });
@@ -336,9 +338,14 @@ function parseProfile(profile) {
     if (typeof p !== 'object' || p === null) return bad(`profile[${i}] deve ser { at, kwh }`);
     const d = new Date(p.at);
     if (p.at == null || Number.isNaN(d.getTime())) return bad(`profile[${i}].at deve ser uma data ISO válida`);
+    const y = d.getUTCFullYear();
+    if (y < MIN_YEAR || y > MAX_YEAR) return bad(`profile[${i}].at fora do intervalo ${MIN_YEAR}..${MAX_YEAR}`);
     if (typeof p.kwh !== 'number' || !Number.isFinite(p.kwh) || p.kwh < 0) return bad(`profile[${i}].kwh deve ser um número ≥ 0`);
     if (out.length && d <= out.at(-1).at) return bad('as fatias do profile devem vir por ordem de tempo, sem repetir instantes');
     out.push({ at: d, kwh: p.kwh });
+  }
+  if (out.at(-1).at.getTime() - out[0].at.getTime() > MAX_PROFILE_SPAN_MS) {
+    return bad('o profile não pode ultrapassar 100 horas entre a primeira e a última fatia');
   }
   const total = out.reduce((a, p) => a + p.kwh, 0);
   if (!(total > 0) || total > 1000) return bad('a soma dos kwh do profile deve ser maior que 0 e até 1000');
@@ -480,7 +487,7 @@ export async function serveApi(req, res, url) {
   // Rate limit, depois da auth: por chave (API key) ou por IP (sessão web).
   const thirdParty = a.payload.kind === 'THIRD_PARTY';
   const limit = thirdParty && a.payload.rate_limit != null ? Number(a.payload.rate_limit) : RATE_DEFAULT;
-  const rl = rateBucket(thirdParty ? `key:${a.payload.key}` : `ip:${clientIp(req)}`, limit);
+  const rl = rateBucket(thirdParty ? `client:${a.payload.clientId ?? a.payload.key}` : `ip:${clientIp(req)}`, limit);
   if (!rl.allowed) return rateLimited(res, rl, limit);
   const headers = rlHeaders(rl, limit);
 

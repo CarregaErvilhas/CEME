@@ -27,7 +27,7 @@ Os backups do Zerops não servem para isto: a chave de encriptação é **por pr
 **Não** copies a BD inteira. Deixa de fora:
 
 - as tabelas do OMIE (`omie_spot`, `omie_daily`, `omie_meta`): o backend volta a enchê-las no primeiro pedido ([03](03-omie-ingestao.md)). O `omie_meta` tem mesmo de ficar de fora: leva a hora da última actualização e o ETag da produção, e o preview achava que os dados estavam frescos com as tabelas vazias;
-- as tabelas de credenciais e de utilizadores (`api_key`, `api_client`, `audit_log`, `suggestion`): um preview não leva hashes de chaves da produção.
+- as tabelas de credenciais, contactos e utilizadores (`ceme_contact`, `api_key`, `api_client`, `audit_log`, `suggestion`): um preview não leva hashes de chaves nem contactos privados da produção.
 
 Só precisas das tabelas de referência (ceme, tariff, tariff_version, price_component, tar). Com `--format=custom` + compressão, o dump é pequeno.
 
@@ -35,6 +35,7 @@ Só precisas das tabelas de referência (ceme, tariff, tariff_version, price_com
 pg_dump "$PROD_DB_URL" --no-owner --no-acl --format=custom --compress=9 \
   --exclude-table=omie_spot --exclude-table=omie_daily \
   --exclude-table=omie_meta \
+  --exclude-table=ceme_contact \
   --exclude-table=api_key --exclude-table=api_client \
   --exclude-table=audit_log --exclude-table=suggestion \
   -f /tmp/ceme-prod.dump
@@ -104,6 +105,7 @@ O `zerops.yml` do repo já define build/run. O serviço arranca com seed por omi
 pg_dump "$PROD_DB_URL" --no-owner --no-acl --format=custom --compress=9 \
   --exclude-table=omie_spot --exclude-table=omie_daily \
   --exclude-table=omie_meta \
+  --exclude-table=ceme_contact \
   --exclude-table=api_key --exclude-table=api_client \
   --exclude-table=audit_log --exclude-table=suggestion \
   -f /tmp/ceme-prod.dump
@@ -125,9 +127,9 @@ Após restore, reiniciar o serviço `api` do preview (GUI: restart) para que o b
 
 Se preferires não copiar dados (só leitura da BD de produção):
 
-- Definir `DATABASE_URL=$PROD_DB_URL` e `CEME_READONLY=1` no serviço `api` do preview.
+- Definir `DATABASE_APP_URL=$PROD_DB_URL` e `CEME_READONLY=1` no serviço `api` do preview (`DATABASE_APP_URL` tem prioridade sobre `DATABASE_URL`).
 - Nada é escrito na BD: o bootstrap salta schema/seed/TAR/chave, o OMIE não ingere nem grava derivados (as estatísticas calculam-se em memória), e o `run()` do `db.js` recusa qualquer escrita que escape (docs/03).
-- `zerops.yml` define `DATABASE_URL: ${db_connectionString}`; confirma que o valor do preview se sobrepõe (a ordem de precedência das variáveis no Zerops ainda não foi testada).
+- Em modo readonly contra produção, garante que o preview não corre `initCommands` com `DATABASE_MIGRATE_URL` contra uma BD errada (`zerops.yml` define `DATABASE_MIGRATE_URL: ${db_connectionString}`).
 - **Atenção:** o preview passa a ler dados de produção. Só para PRs do próprio mantenedor, nunca para contribuidores externos.
 
 ### 6. Registar domínio (opcional)

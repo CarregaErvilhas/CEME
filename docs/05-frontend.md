@@ -9,7 +9,7 @@ Há duas interfaces para a mesma API:
 - o **assistente** (`assistente.html`): três perguntas até ao tarifário mais barato. É a porta de entrada;
 - o **simulador completo** (`index.html`): o ranking com filtros, a conta de cada tarifário e o comparador indexado vs fixo.
 
-E ainda: as páginas **Sobre** e **Contactos** (texto, sem API), as **estatísticas OMIE** ([09](09-omie-estatisticas.md)) e o **guia da API** (`/api`, só em inglês).
+E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (texto, sem API), a **tabela em bruto** (`/tabela`), as **estatísticas OMIE** ([09](09-omie-estatisticas.md)) e o **guia da API** (`/api`, só em inglês).
 
 ## Rotas
 
@@ -22,12 +22,16 @@ E ainda: as páginas **Sobre** e **Contactos** (texto, sem API), as **estatísti
 | `GET /sobre`, `GET /about` | página Sobre |
 | `GET /contactos`, `GET /contact` | página Contactos |
 | `GET /privacidade`, `GET /privacy` | página Privacidade (actualiza-a se o site passar a guardar alguma coisa nova no browser) |
+| `GET /grupo`, `GET /group` | os outros sites do grupo O Carro Elétrico (`grupo.html` + `grupo.js`) |
+| `GET /tabela` | tabela em bruto dos tarifários (`noindex, nofollow`, sem links no site) |
 | `GET /omie`, `GET /omie.html` | estatísticas OMIE (e a raiz de `omie.cocofree.dev`) |
 | `GET /api` | guia da API (EN) |
 | `GET /strings.js` | os textos PT/EN de todas as páginas |
 | `GET /tz.js` | conversão de horas de relógio por região |
 | `GET /api.js` | o cliente da API das páginas: sessão web, token partilhado no separador, nova tentativa num 401 |
-| `GET /pages.css` | estilo das páginas Sobre e Contactos |
+| `GET /pages.css`, `/a11y.js`, `/a11y.css`, `/theme.js` | estilo das páginas institucionais/API, acessibilidade e tema |
+| `GET /grupo.js`, `/grupo/*.svg`, `/fonts/*` | dados, mascotes e fonte Nunito copiados de `brand/` |
+| `GET /robots.txt`, `/sitemap.xml`, `/llms.txt`, `/<INDEXNOW_KEY>.txt` | ficheiros para motores de busca e assistentes |
 | `GET /manifest.webmanifest` (`/manifest.json`), `/sw.js` (`/service-worker.js`), `/pwa.js`, `/install.js`, `/install.css`, `/icon-*.png` | PWA |
 | `GET /favicon.ico` | o ícone de 32 px (PNG), para quem o pede sem ler o `<link rel="icon">` |
 | `GET /icon.svg` | o ícone das abas em SVG: traz as suas próprias regras `prefers-color-scheme`, por isso escurece com o tema escuro do browser (o Safari ignora-as e mostra o claro). Os PNG continuam a ser o desenho original |

@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lisbonDayQuarters } from './convert.js';
 import { dmyToIso } from '../time.js';
-import { fetchWithRetry } from './fetch.js';
+import { fetchWithRetry, readBoundedBytes } from './fetch.js';
 
 // Pasta da cache em disco (backend/data/, ou CEME_CACHE_DIR). Podes apagá-la:
 // volta a encher-se. Em produção o processo não pode escrever na pasta do
@@ -36,13 +36,15 @@ export const TTL_HISTORY = 30 * 24 * 3600 * 1000; // ano anterior (quase não mu
 export const TTL_FUTURES = 6 * 3600 * 1000;  // futuros (mudam com o mercado)
 
 // Descarrega um URL do TF como texto (vê fetch.js).
+const MAX_BYTES = 20 * 1024 * 1024;
 export function fetchText(url) {
   return fetchWithRetry(url, {
     headers: { 'user-agent': 'ceme-v2' },
     timeoutMs: 25000,
     read: async (r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const txt = await r.text();
+      const buf = await readBoundedBytes(r, MAX_BYTES);
+      const txt = buf.toString('utf8');
       if (txt.includes('Page not found')) throw new Error('404 upstream');
       if (txt.length < 1000) throw new Error('corpo suspeito (<1KB)');
       return txt;

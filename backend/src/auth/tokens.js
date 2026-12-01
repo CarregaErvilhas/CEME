@@ -44,7 +44,9 @@ export function verifyJwt(token, secret) {
   if (got.length !== expect.length || !timingSafeEqual(got, expect)) return { ok: false, error: 'bad_signature' };
   const payload = parseJson(unb64url(b));
   if (!payload || typeof payload !== 'object') return { ok: false, error: 'malformed' };
-  if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return { ok: false, error: 'expired' };
+  if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp <= 0 || payload.exp < Math.floor(Date.now() / 1000)) {
+    return { ok: false, error: 'expired' };
+  }
   return { ok: true, payload };
 }
 

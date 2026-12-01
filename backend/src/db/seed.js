@@ -45,7 +45,7 @@ export async function seed(db) {
     // indexados do seed são todos bi-horários (vê docs/02).
     await upsertVersion(db, t, t.from ?? PRICES_VERIFIED_ON, t.to, t.prices, SPLITS[t.id], REGION_SPLITS[t.id]);
     // As mudanças de preço anunciadas (PRICE_CHANGES): uma versão cada.
-    for (const c of PRICE_CHANGES[t.id] || []) await upsertVersion(db, t, c.from, null, c.prices, c.split, null);
+    for (const c of PRICE_CHANGES[t.id] || []) await upsertVersion(db, t, c.from, null, c.prices, c.split, c.regionSplits ?? REGION_SPLITS[t.id]);
   }
 
   // As promoções (vê PROMOS). Só upserts: uma promoção que acabou fica na

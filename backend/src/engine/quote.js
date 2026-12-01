@@ -53,7 +53,7 @@ export function quoteFixed({ schedule, cycle, at, kwh, price, activation = 0, su
 // e o preço final de cada fatia), para mostrar de onde vem o total.
 export function quoteSlices({ schedule, cycle, slices, activation = 0, support = 0, iec = 0, region = 'CONT', vatRate }) {
   if (!slices?.length) throw new Error('sem fatias');
-  const vat = vatRate ?? (REGIONS[region] || REGIONS.CONT).vat;
+  const vat = vatRate ?? (Object.hasOwn(REGIONS, region) ? REGIONS[region] : REGIONS.CONT).vat;
   let kwh = 0, raw = 0, rawTar = 0, knownTar = true;
   const kwhByPeriod = {};
   const detail = slices.map(sl => {

@@ -154,6 +154,7 @@ table.tb tr.total td { font-weight: 700; }
  * células das tabelas mantêm as cores da folha original, que são a informação. */
 @media (prefers-color-scheme: dark) {
   body { background: #0b1120; color: #e2e8f0; }
+  .card .v, table.tb td, table.tb th.grp, table.tb th.plain, table.tb th.lbl { color: #1e293b; }
   .caption, .note, #status { color: #cbd5e1; }
   .partial { color: #fdba74; }
   .err { color: #fca5a5; }
@@ -458,7 +459,7 @@ function draw(d) {
   drawCards(d);
   drawAnnual(d);
   drawMonthly(d);
-  // Os meses truncados llevan asterisco: o primeiro porque a janela de 366
+  // Os meses truncados levam asterisco: o primeiro porque a janela de 366
   // dias não começa no dia 1, o último porque o mês ainda não acabou.
   const notas = [];
   if (d.months.some(m => m.cut === 'start') || d.months.some(m => m.cut === 'end')) notas.push(t('noteCutStart'));

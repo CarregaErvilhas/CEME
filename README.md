@@ -67,10 +67,12 @@ npm start       # http://localhost:3001/
 
 Sem a variável `DATABASE_URL`, a BD é um ficheiro SQLite em `backend/data/ceme.db`, criado e preenchido no arranque. Se quiseres começar do zero, apaga `backend/data/` e arranca outra vez. Com `DATABASE_URL` a apontar para um PostgreSQL, o mesmo código corre contra o Postgres.
 
-As variáveis de ambiente estão todas em `backend/.env.example`. As duas que importam em produção:
+As variáveis de ambiente estão todas em `backend/.env.example`. Em produção importam sobretudo:
 
 - `JWT_SECRET`: o segredo que assina os tokens. Em produção é obrigatório (sem ele, `POST /v1/session` devolve 503). Gera um com `openssl rand -hex 32`.
-- `CEME_API_KEY`: opcional, uma API key para terceiros. Na BD só fica o hash.
+- `DATABASE_APP_URL` / `DATABASE_MIGRATE_URL`: ligações PostgreSQL separadas (role `ceme_app` só DML no runtime; role dona no `migrate-cli.js`).
+- `CEME_TRUST_PROXY` (`2` no Zerops atrás da Cloudflare) e `CEME_CACHE_DIR` (`/tmp/ceme-cache`).
+- `CEME_API_KEY` (+ `CEME_API_KEY_RATE_LIMIT`): opcional, uma API key para terceiros. Na BD só fica o hash.
 
 ## Por onde começar a ler o código
 
@@ -98,6 +100,8 @@ Todas as rotas `/v1/*` pedem `Authorization: Bearer <jwt>` ou `X-API-Key: <chave
 | GET | `/v1/cemes` | os comercializadores |
 | GET | `/v1/tariffs` | os tarifários e a versão em vigor de cada um; `?legacy_id=92` filtra pelo número da folha original |
 | GET | `/v1/tar` | a TAR em vigor (região, tensão, período) |
+| GET | `/v1/promos` | promoções em vigor e futuras |
+| GET | `/v1/tabela` | tarifários em vigor e futuros em bruto (alimenta `/tabela`) |
 | POST | `/v1/simulate` | todos os tarifários cotados para um carregamento, com a conta linha a linha |
 | GET | `/v1/omie/daily?days=60` | médias diárias do OMIE (7 a 120 dias), com `complete` |
 | GET | `/v1/omie/futures` | contratos de futuros do OMIP |
@@ -108,7 +112,7 @@ Os erros vêm em `{error: {code, message}}` e as datas em ISO UTC. Um tarifário
 
 ## Deploy
 
-Produção no Zerops: um serviço `api` (Node.js 24, porta 3001) e um PostgreSQL gerido (`db`). A Cloudflare fica à frente. Os segredos (`JWT_SECRET`, `DATABASE_URL`) são variáveis do serviço, nunca estão no repositório.
+Produção no Zerops: um serviço `api` (Node.js 24, porta 3001) e um PostgreSQL gerido (`db`). A Cloudflare fica à frente. Os segredos (`JWT_SECRET`, `DATABASE_APP_URL`, `CEME_API_KEY`) são variáveis do serviço, nunca estão no repositório.
 
 O GitHub Actions só corre os testes. O deploy é automático: cada push para `main` faz o Zerops puxar o código e publicá-lo. O `main` está protegido e só aceita merges com os testes verdes.
 
@@ -131,16 +135,17 @@ Tudo o que é infra (Zerops, DNS, CI) está em [infra.md](infra.md).
     src/
       server.js               # ponto de entrada: arranca e encaminha pedidos
       boot.js                 # prepara a BD no arranque (schema, TAR, seed)
-      http/                   # pages (site), api (rotas /v1), auth, ratelimit, respond
+      http/                   # pages, api (/v1), auth, ratelimit, respond, prerender, indexnow, expected
       tariffs.js              # lê tarifários e preços da BD e cota-os
+      promos.js               # promoções por rede e descontos
       time.js                 # datas, fusos e mudança de hora
-      auth/tokens.js          # JWT e hash das API keys
+      auth/                   # tokens.js (JWT + hashes), apikeys.js (clientes terceiros)
       db.js                   # escolhe SQLite ou PostgreSQL
-      db/                     # sqlite.js, pg.js, schemas, migrate.js, seed-data.js, seed.js, tar.js, components.js
-      engine/                 # o motor: quote, indexed, regions, losses, compare
+      db/                     # sqlite.js, pg.js, url.js, schemas, grants/role, migrate*, seed*, tar.js, components.js
+      engine/                 # o motor: quote, indexed, regions, losses, compare, session
       omie/                   # preços OMIE: omiees, tf, fetch, parse, convert, store, pipeline, stats
     test/                     # testes (`npm test`)
-    tools/cores.mjs           # mede as paletas de cor da página OMIE
+    tools/                    # cores.mjs, api-key.mjs
     data/                     # gerado: SQLite + cache dos CSV (fora do git)
   brand/                      # submódulo: kit da marca do grupo
   scripts/brand.mjs           # copia o kit para frontend/
@@ -148,15 +153,12 @@ Tudo o que é infra (Zerops, DNS, CI) está em [infra.md](infra.md).
     assistente.html           # o assistente (três perguntas)
     index.html                # o simulador completo
     omie.html                 # estatísticas OMIE
-    about.html, contact.html  # Sobre, Contactos
-    privacy.html              # Privacidade: o que fica no browser e nos servidores
+    tabela.html               # tabela em bruto (/tabela, sem links, noindex)
+    about.html, contact.html, privacy.html, grupo.html, 404.html
     api.html                  # guia da API (EN)
-    strings.js                # todos os textos PT/EN
-    tz.js                     # horas de relógio por região
-    api.js                    # cliente da API das páginas (sessão web + pedidos)
-    pages.css                 # estilo das páginas Sobre/Contactos
-    fonts/                    # a fonte Nunito (do kit da marca do grupo) e a licença OFL
-    manifest.webmanifest, sw.js, pwa.js, install.js, install.css, icon-*.png   # PWA
+    strings.js, tz.js, api.js, theme.js, a11y.js, a11y.css, pages.css
+    grupo/, fonts/, grupo.js  # gerados por scripts/brand.mjs a partir de brand/
+    manifest.webmanifest, sw.js, pwa.js, install.js, install.css, icon-*.png, icon.svg, og.png   # PWA e pré-visualizações
   docs/                       # vê a lista abaixo
   scripts/                    # extracção de dados (etl-*) e previews
   .github/                    # CI, dependabot, CODEOWNERS
