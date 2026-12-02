@@ -8,12 +8,19 @@
 # Os dumps ficam em backend/seed/, que está no .gitignore: são dados de
 # terceiros e não entram no repositório. O seed (backend/src/db/seed-data.js) é
 # escrito à mão a partir deles.
-ID="1WMaiaShTwp1-QzWXi-SlcB3uTigp5nfYO-v3veCcn84"
+if [ -f .env ]; then
+  # shellcheck disable=SC1091
+  set -a
+  . ./.env
+  set +a
+fi
+ID="${CEME_SHEET_ID:?Define CEME_SHEET_ID em .env ou no ambiente}"
+CONTACTS_TAB="${CEME_CONTACTS_TAB:-Contactos CEME}"
 mkdir -p backend/seed
 gog sheets get "$ID" "'CEME'!A1:AJ101" --plain > backend/seed/ceme.tsv
 gog sheets get "$ID" "'CEME'!A4:S101" --plain > backend/seed/ceme-valores.tsv
 gog sheets get "$ID" "'CEME'!A4:S101" --render=FORMULA --plain > backend/seed/ceme-formulas.tsv
 gog sheets get "$ID" "'TAR'!A1:G13" --plain > backend/seed/tar.tsv
-gog sheets get "$ID" "'Contactos CEME'!A1:E37" --plain > backend/seed/contactos-ceme.tsv
+gog sheets get "$ID" "'$CONTACTS_TAB'!A1:E37" --plain > backend/seed/contactos-ceme.tsv
 gog sheets get "$ID" "'LuziGas'!A1:N8" --plain > backend/seed/luzigas-formula.tsv
 wc -l backend/seed/*.tsv
