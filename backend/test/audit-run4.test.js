@@ -46,6 +46,11 @@ test('normalizeIp reduz IPv6 a /64 e limpa prefixo ::ffff:', () => {
   assert.equal(normalizeIp('::ffff:198.51.100.7'), '198.51.100.7');
   assert.equal(normalizeIp('2001:db8:1:2::1'), '2001:0db8:0001:0002::/64');
   assert.equal(normalizeIp('2001:0db8:0001:0002:abcd::99'), '2001:0db8:0001:0002::/64');
+  assert.equal(normalizeIp('::ffff:c633:6407'), '198.51.100.7');
+  assert.equal(normalizeIp('0:0:0:0:0:ffff:1.2.3.4'), '1.2.3.4');
+  assert.equal(normalizeIp('0000:0000:0000:0000:0000:ffff:c633:6407'), '198.51.100.7');
+  // A cauda IPv4 pontuada vale dois grupos: 2001:db8:0:1:2:3:c000:201.
+  assert.equal(normalizeIp('2001:db8::1:2:3:192.0.2.1'), '2001:0db8:0000:0001::/64');
   assert.equal(clientIp({ headers: {}, socket: { remoteAddress: '2001:db8::42' } }), '2001:0db8:0000:0000::/64');
 });
 

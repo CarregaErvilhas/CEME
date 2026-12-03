@@ -24,30 +24,40 @@ export const isLoopback = req => LOOPBACK.has(req.socket?.remoteAddress || '');
 const TRUST_PROXY_RAW = parseInt(process.env.CEME_TRUST_PROXY || '0', 10);
 const TRUST_PROXY = Number.isFinite(TRUST_PROXY_RAW) ? Math.min(10, Math.max(0, TRUST_PROXY_RAW)) : 0;
 
-// Normaliza o endereço IP: remove prefixo IPv4-em-IPv6 (`::ffff:`) e reduz
+// Normaliza o endereço IP: devolve IPv4-em-IPv6 (`::ffff:a.b.c.d`, ou na forma
+// hexadecimal/expandida `::ffff:c633:6407`) como IPv4 e reduz os restantes
 // endereços IPv6 ao prefixo `/64` para impedir rotação de bits de host no
 // rate limit.
 export function normalizeIp(raw) {
   if (!raw || typeof raw !== 'string') return 'unknown';
   let ip = raw.trim().toLowerCase();
   if (!ip) return 'unknown';
-  if (ip.startsWith('::ffff:')) {
-    const v4 = ip.slice(7);
-    if (v4.includes('.')) return v4;
-  }
   const zone = ip.indexOf('%');
   if (zone >= 0) ip = ip.slice(0, zone);
   if (!ip.includes(':')) return ip;
-  // Expande IPv6 (incluindo `::`) para 8 grupos de 16 bits e fica pelos primeiros 4 (/64).
+  // Uma cauda IPv4 pontuada ocupa dois grupos de 16 bits.
+  const dotted = ip.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (dotted) {
+    const o = dotted.slice(2).map(Number);
+    if (o.some(n => n > 255)) return ip;
+    ip = `${dotted[1]}${((o[0] << 8) | o[1]).toString(16)}:${((o[2] << 8) | o[3]).toString(16)}`;
+  }
+  // Expande IPv6 (incluindo `::`) para 8 grupos de 16 bits.
   const halves = ip.split('::');
   if (halves.length > 2) return ip;
-  const left = halves[0] ? halves[0].split(':').filter(Boolean) : [];
-  const right = halves[1] ? halves[1].split(':').filter(Boolean) : [];
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves[1] ? halves[1].split(':') : [];
   const missing = 8 - (left.length + right.length);
-  if (missing < 0) return ip;
-  const groups = [...left, ...Array(missing).fill('0'), ...right].map(g => g.padStart(4, '0'));
-  if (groups.length !== 8) return ip;
-  return `${groups.slice(0, 4).join(':')}::/64`;
+  if (missing < (halves.length === 2 ? 1 : 0) || (halves.length === 1 && missing !== 0)) return ip;
+  const groups = [...left, ...Array(missing).fill('0'), ...right];
+  if (groups.some(g => !/^[0-9a-f]{1,4}$/.test(g))) return ip;
+  const g = groups.map(x => x.padStart(4, '0'));
+  // IPv4-em-IPv6 (::ffff:0:0/96): os 32 bits finais são o IPv4 do cliente.
+  if (g.slice(0, 5).every(x => x === '0000') && g[5] === 'ffff') {
+    const hi = parseInt(g[6], 16), lo = parseInt(g[7], 16);
+    return `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+  }
+  return `${g.slice(0, 4).join(':')}::/64`;
 }
 
 export const clientIp = (req) => {
