@@ -299,10 +299,13 @@ function aplicarPaleta(modo) {
 }
 
 /* --- desenho --------------------------------------------------------- */
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 function card(cls, title, meta, value, tip) {
-  return `<div class="card ${cls}" title="${tip || ''}"><div class="t">${title}</div>` +
+  return `<div class="card ${esc(cls)}" title="${esc(tip || '')}"><div class="t">${esc(title)}</div>` +
     (meta ? `<div class="m">${meta}</div>` : '') +
-    `<div class="v">${value}</div></div>`;
+    `<div class="v">${esc(value)}</div></div>`;
 }
 
 // O período que a previsão cobre, para não se ler como "o mês todo" quando

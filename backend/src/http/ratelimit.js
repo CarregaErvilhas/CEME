@@ -18,11 +18,15 @@ export function rateBucket(key, limit) {
   let b = buckets.get(key);
   if (!b || now > b.resetAt) {
     if (buckets.size >= RATE_MAX_BUCKETS) {
-      // Cheio: apaga os expirados e, se não chegar, o mais antigo.
+      // Cheio: apaga os expirados e, se não chegar, o menos usado recentemente.
       for (const [k, v] of buckets) { if (now > v.resetAt) buckets.delete(k); }
       if (buckets.size >= RATE_MAX_BUCKETS) buckets.delete(buckets.keys().next().value);
     }
     b = { count: 0, resetAt: now + RATE_WINDOW_MS };
+    buckets.set(key, b);
+  } else {
+    // Refresca a ordem no Map para manter evicção LRU.
+    buckets.delete(key);
     buckets.set(key, b);
   }
   b.count += 1;

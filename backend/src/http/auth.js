@@ -11,10 +11,11 @@ import { rateBucket, rateOver, rateLimited, rlHeaders, RATE_SESSION, RATE_AUTH_F
 // (NODE_ENV=production) com esse valor, o servidor arranca mas recusa emitir
 // e aceitar tokens: com um segredo público qualquer pessoa fabricava sessões.
 const DEV_FALLBACK = 'dev-only-change-me';
+const MIN_SECRET_LEN = 32;
 const SECRET = process.env.JWT_SECRET || DEV_FALLBACK;
-const WEAK_SECRET = SECRET === DEV_FALLBACK;
+const WEAK_SECRET = SECRET === DEV_FALLBACK || SECRET.length < MIN_SECRET_LEN;
 const WEAK_IN_PROD = WEAK_SECRET && process.env.NODE_ENV === 'production';
-if (WEAK_SECRET) console.warn('[ceme-v2] AVISO: JWT_SECRET não definida — a secret de dev "dev-only-change-me" está em uso. Qualquer pessoa pode fabricar sessões.',
+if (WEAK_SECRET) console.warn('[ceme-v2] AVISO: JWT_SECRET não definida ou curta (< 32 caracteres) — sessões recusadas em produção.',
   'Com NODE_ENV=production, POST /v1/session devolve 503 em vez de emitir tokens.',
   'Em publicação: export JWT_SECRET=<openssl rand -hex 32>.');
 
