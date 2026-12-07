@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/a11y.js"></script>
@@ -11,7 +13,7 @@
   <meta name="description"
     content="Os tarifários de mobilidade eléctrica em vigor, numa só grelha: preço final por período, energia+TAR, e a tarifa de activação.">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#22c55e">
+  <meta name="theme-color" content="#db2777">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,60 +21,34 @@
   <link rel="apple-touch-icon" href="/icon-180.png?v=3">
   <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=3"><link rel="icon" type="image/svg+xml" sizes="any" href="/icon.svg">
   <link rel="stylesheet" href="/pages.css">
+  <script src="/theme.js"></script>
   <style>
-    /* uma tabela para ler e comparar, não um painel: ocupa o ecrã todo e
-     * não tem barra de scroll própria. Os cabeçalhos, o CEME, o nome e a
-     * validade quebram linha para a tabela caber na largura; os números não. */
-    main.cont {
-      max-width: none;
-      margin: 0;
-      padding: 12px 16px;
-    }
-
-    p.meta {
-      color: #5F6368;
-      font-size: .9rem;
-      margin: 0 0 8px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: .88rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    th,
-    td {
-      border: 1px solid #B7B7B7;
-      padding: 3px 8px;
-      white-space: nowrap;
-    }
-
-    th,
-    td:nth-child(2),
-    td:nth-child(3),
-    td:last-child {
-      white-space: normal;
-    }
-
-    th {
-      text-align: left;
-      font-weight: 600;
-    }
-
-    td.num,
-    th.num {
-      text-align: right;
-    }
-
-    tr.ilha td {
-      background: rgba(0, 0, 0, .03);
-    }
-
-    tr.futuro td {
-      font-style: italic;
-      opacity: .75;
+    main.cont { max-width: 1220px; margin: 0 auto; padding: 14px 16px 32px; }
+    p.meta { color: var(--mut); font-size: .9rem; margin: 0 0 10px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+    .toolbar input[type="search"] { flex: 1 1 200px; min-width: 0; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+    .toolbar .fbtn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .toolbar .fbtn[aria-pressed="true"] { background: var(--acc); color: var(--accText); border-color: var(--acc); }
+    .tbl-wrap { container-type: inline-size; overflow-x: auto; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 6px 9px; white-space: nowrap; }
+    th:last-child, td:last-child { border-right: 0; }
+    th, td:nth-child(2), td:nth-child(3), td:last-child { white-space: normal; }
+    th { text-align: left; font-weight: 700; background: var(--soft); color: var(--ink); position: sticky; top: 0; }
+    th button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; width: 100%; font: inherit; color: inherit; }
+    th.num button { justify-content: flex-end; }
+    th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .75em; }
+    th[aria-sort="descending"] button::after { content: " ▼"; font-size: .75em; }
+    td.num, th.num { text-align: right; }
+    tr.ilha td { background: color-mix(in srgb, var(--acc) 6%, transparent); }
+    tr.futuro td { font-style: italic; opacity: .78; }
+    @container (width < 640px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tbody tr { border-bottom: 2px solid var(--line); padding: 8px 10px; }
+      tbody tr:last-child { border-bottom: 0; }
+      tbody td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 10px; text-align: right; white-space: normal; }
+      tbody td::before { content: attr(data-lbl); font-weight: 700; color: var(--mut); text-align: left; flex: 0 0 auto; }
     }
   </style>
 </head>
@@ -87,6 +63,11 @@
         <a href="/sobre" id="nSobre"></a>
         <a href="/contactos" id="nContactos"></a>
       </nav>
+      <span class="langs" role="group" aria-label="Idioma / Language">
+        <button data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button>
+        <button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="tJack"><path d="M0,0 H60 V30 H0 Z"/></clipPath></defs><g clip-path="url(#tJack)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/></g><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg></button>
+      </span>
+      <button id="themeBtn" class="themebtn" type="button"></button>
     </div>
   </header>
   <div class="hero">
@@ -131,22 +112,33 @@
       set('nAssistant', t('navAssistant'));
       set('nSobre', t('navSobre'));
       set('nContactos', t('navContactos'));
-      set('hero', `<h1>${t('h1')}</h1><p>${t('lede')}</p>`);
+      set('hero', `<h1 id="h1">${t('h1')}</h1><p>${t('lede')}</p>`);
       set('foot', `${t('footNote')} <a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a>`);
+      document.querySelectorAll('[data-lang]').forEach(b => {
+        const on = b.dataset.lang === LANG;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (window.CEME_THEME) CEME_THEME.paint();
     }
 
+    const F = { q: '', volt: '', pop: false, nobundle: false, sort: 'ceme', dir: 1 };
+    let DATA = null;
+
+    function th(key, label, cls = '', tip = '') {
+      const sort = F.sort === key ? (F.dir > 0 ? 'ascending' : 'descending') : 'none';
+      return `<th scope="col" class="${cls}" aria-sort="${sort}"${tip ? ` title="${esc(tip)}"` : ''}><button type="button" data-sort="${key}">${label}</button></th>`;
+    }
     function head() {
       return `<thead><tr>
-    <th class="num" title="${t('thIdTip')}">${t('thId')}</th><th>${t('thCeme')}</th><th>${t('thTariff')}</th><th>${t('thVolt')}</th>
-    <th>${t('thOp')}</th><th>${t('thCycle')}</th>
-    <th class="num">${t('thCheias')}</th><th class="num">${t('thVazio')}</th>
-    <th class="num">${t('thAct')}</th>
-    <th>${t('thPop')}</th><th>${t('thBundle')}</th><th title="${t('thAccessTip')}">${t('thAccess')}</th><th>${t('thValid')}</th>
+    ${th('id', t('thId'), 'num', t('thIdTip'))}${th('ceme', t('thCeme'))}${th('name', t('thTariff'))}${th('volt', t('thVolt'))}
+    ${th('op', t('thOp'))}${th('cycle', t('thCycle'))}
+    ${th('peak', t('thCheias'), 'num')}${th('off', t('thVazio'), 'num')}
+    ${th('act', t('thAct'), 'num')}
+    ${th('pop', t('thPop'))}${th('bundle', t('thBundle'))}<th scope="col" title="${esc(t('thAccessTip'))}">${t('thAccess')}</th><th scope="col">${t('thValid')}</th>
   </tr></thead>`;
     }
 
-    /* Só as campanhas e os que ainda não começaram têm datas; os outros
-     * valem até nova verificação. */
     const validity = (r) => {
       if (r.validFrom && r.validUntil) return t('validRange', { a: dtDay(r.validFrom), b: dtDay(r.validUntil) });
       if (r.validUntil) return t('validUntil', { d: dtDay(r.validUntil) });
@@ -154,52 +146,110 @@
       return '—';
     };
 
-    /* Uma linha por tarifário. Bi-horário: Cheias = FORA_VAZIO, Vazio = VAZIO.
-     * Simples: o preço único atravessa as duas colunas (só há um número, e
-     * separá-lo nas duas seria mostrar duas vezes o mesmo). Indexado: não há
-     * preço fixo — o valor depende do OMIE do dia, e aqui a coluna vive vazia. */
-    function draw(d) {
-      chrome();
-      const rows = d.data.slice().sort((a, b) =>
-        a.ceme.localeCompare(b.ceme, 'pt') ||
-        a.name.localeCompare(b.name, 'pt') ||
-        String(a.voltage).localeCompare(String(b.voltage)));
-      /* Uma linha por (tarifário, região): Continente primeiro, depois as ilhas
-       * que divergem (r.regionPrices só tem chave onde o preço difere). */
+    const sortVal = (r, k) => {
+      if (k === 'id') return r.legacy_id ?? 999999;
+      if (k === 'ceme') return r.ceme || '';
+      if (k === 'name') return r.name || '';
+      if (k === 'volt') return r.voltage || '';
+      if (k === 'op') return r.schedule || '';
+      if (k === 'cycle') return r.cycle || '';
+      if (k === 'peak') return r.kind === 'INDEXED' ? 999 : (r.prices?.FORA_VAZIO ?? r.prices?.UNICO ?? 999);
+      if (k === 'off') return r.kind === 'INDEXED' ? 999 : (r.prices?.VAZIO ?? r.prices?.UNICO ?? 999);
+      if (k === 'act') return r.activation ?? 0;
+      if (k === 'pop') return r.popular ? 0 : 1;
+      if (k === 'bundle') return r.bundle ? 0 : 1;
+      return r.ceme || '';
+    };
+
+    function drawTable() {
+      const d = DATA;
+      if (!d) return;
+      const q = F.q.trim().toLowerCase();
+      const filtered = d.data.filter(r =>
+        (!F.volt || String(r.voltage).includes(F.volt)) &&
+        (!F.pop || r.popular) &&
+        (!F.nobundle || !r.bundle) &&
+        (!q || (r.ceme + ' ' + r.name).toLowerCase().includes(q)));
+      const rows = filtered.toSorted((a, b) => {
+        const va = sortVal(a, F.sort), vb = sortVal(b, F.sort);
+        const cmp = (typeof va === 'number' && typeof vb === 'number') ? va - vb : String(va).localeCompare(String(vb), 'pt');
+        return (cmp * F.dir) || a.ceme.localeCompare(b.ceme, 'pt') || a.name.localeCompare(b.name, 'pt');
+      });
       const rowHtml = (r, region) => {
         const rp = region ? r.regionPrices[region] : r;
         const prices = rp.prices, split = rp.split;
         const tag = r.newCustomers ? ` <small>· ${t('newOnly')}</small>` : '';
         const name = (region ? `${esc(r.name)} <small>· ${esc(((CEME_I18N.regions[region] || {})[LANG] || {}).curto || region)}</small>` : esc(r.name)) + tag;
         const cells = [
-          `<td class="num">${r.legacy_id ?? '—'}</td>`,
-          `<td>${esc(r.ceme)}</td>`,
-          `<td>${name}</td>`,
-          `<td>${esc(r.voltage)}</td>`,
-          `<td>${r.schedule === 'SIMPLES' ? t('simple') : t('biho')}</td>`,
-          `<td>${r.schedule === 'SIMPLES' ? '—' : (r.cycle === 'SEMANAL' ? t('cSem') : t('cDia'))}</td>`,
+          `<td class="num" data-lbl="${esc(t('thId'))}">${r.legacy_id ?? '—'}</td>`,
+          `<td data-lbl="${esc(t('thCeme'))}">${esc(r.ceme)}</td>`,
+          `<td data-lbl="${esc(t('thTariff'))}">${name}</td>`,
+          `<td data-lbl="${esc(t('thVolt'))}">${esc(r.voltage)}</td>`,
+          `<td data-lbl="${esc(t('thOp'))}">${r.schedule === 'SIMPLES' ? t('simple') : t('biho')}</td>`,
+          `<td data-lbl="${esc(t('thCycle'))}">${r.schedule === 'SIMPLES' ? '—' : (r.cycle === 'SEMANAL' ? t('cSem') : t('cDia'))}</td>`,
         ];
         const fmt = (k) => {
           const sp = split && split[k];
           return (sp && sp.energy != null && sp.tar != null) ? `${nf(sp.energy)} + ${nf(sp.tar)}` : nf(prices[k]);
         };
-        if (r.kind === 'INDEXED') cells.push(`<td colspan="2">${t('idx')}</td>`);
-        else if (r.schedule === 'SIMPLES') cells.push(`<td colspan="2" class="num">${fmt('UNICO')}</td>`);
-        else cells.push(`<td class="num">${fmt('FORA_VAZIO')}</td><td class="num">${fmt('VAZIO')}</td>`);
-        cells.push(`<td class="num">${r.activation ? nf(r.activation) : '—'}</td>`);
-        cells.push(`<td>${r.popular ? t('yes') : t('no')}</td><td>${r.bundle ? t('yes') : t('no')}</td>`);
-        // Cartão, app ou os dois (`access` no seed): num posto privado só o cartão serve.
-        cells.push(`<td>${({ CARTAO: t('accCARTAO'), APP: t('accAPP'), AMBOS: t('accAMBOS') })[r.access] ?? '—'}</td>`);
-        cells.push(`<td>${validity(r)}</td>`);
+        if (r.kind === 'INDEXED') cells.push(`<td colspan="2" data-lbl="${esc(t('thCheias'))}">${t('idx')}</td>`);
+        else if (r.schedule === 'SIMPLES') cells.push(`<td colspan="2" class="num" data-lbl="${esc(t('thCheias'))}">${fmt('UNICO')}</td>`);
+        else cells.push(`<td class="num" data-lbl="${esc(t('thCheias'))}">${fmt('FORA_VAZIO')}</td><td class="num" data-lbl="${esc(t('thVazio'))}">${fmt('VAZIO')}</td>`);
+        cells.push(`<td class="num" data-lbl="${esc(t('thAct'))}">${r.activation ? nf(r.activation) : '—'}</td>`);
+        cells.push(`<td data-lbl="${esc(t('thPop'))}">${r.popular ? t('yes') : t('no')}</td><td data-lbl="${esc(t('thBundle'))}">${r.bundle ? t('yes') : t('no')}</td>`);
+        cells.push(`<td data-lbl="${esc(t('thAccess'))}">${({ CARTAO: t('accCARTAO'), APP: t('accAPP'), AMBOS: t('accAMBOS') })[r.access] ?? '—'}</td>`);
+        cells.push(`<td data-lbl="${esc(t('thValid'))}">${validity(r)}</td>`);
         const cls = [region && 'ilha', r.upcoming && 'futuro'].filter(Boolean).join(' ');
         return `<tr${cls ? ` class="${cls}"` : ''}>${cells.join('')}</tr>`;
       };
       const body = rows.map(r => rowHtml(r, null) +
         Object.keys(r.regionPrices || {}).map(g => rowHtml(r, g)).join('')).join('');
-      document.getElementById('app').innerHTML =
-        `<p class="meta">${t('footData', { n: String(rows.length), d: dtDay(d.at) })}</p>` +
-        `<table>${head()}<tbody>${body}</tbody></table>`;
+      const meta = document.getElementById('tblMeta');
+      if (meta) meta.textContent = `${t('countRows', { n: String(rows.length), total: String(d.data.length) })} · ${t('footData', { n: String(rows.length), d: dtDay(d.at) })}`;
+      const tbl = document.getElementById('tblBodyWrap');
+      if (tbl) tbl.innerHTML = `<table>${head()}<tbody>${body}</tbody></table>`;
     }
+
+    function draw(d) {
+      DATA = d;
+      chrome();
+      document.getElementById('app').innerHTML =
+        `<search class="toolbar">
+          <input id="tSearch" type="search" value="${esc(F.q)}" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('search'))}">
+          <button type="button" class="fbtn" data-v="" aria-pressed="${F.volt === '' ? 'true' : 'false'}">${t('allVolt')}</button>
+          <button type="button" class="fbtn" data-v="BT" aria-pressed="${F.volt === 'BT' ? 'true' : 'false'}">BT</button>
+          <button type="button" class="fbtn" data-v="MT" aria-pressed="${F.volt === 'MT' ? 'true' : 'false'}">MT</button>
+          <button type="button" class="fbtn" id="tPop" aria-pressed="${F.pop ? 'true' : 'false'}">${t('fPopular')}</button>
+          <button type="button" class="fbtn" id="tNobun" aria-pressed="${F.nobundle ? 'true' : 'false'}">${t('fNoBundle')}</button>
+        </search>
+        <p class="meta" id="tblMeta"></p>
+        <div class="tbl-wrap" id="tblBodyWrap" role="region" tabindex="0" aria-labelledby="h1"></div>`;
+      drawTable();
+      const sEl = document.getElementById('tSearch');
+      if (sEl) sEl.oninput = e => { F.q = e.target.value; drawTable(); };
+      document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+        F.volt = b.dataset.v;
+        document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        drawTable();
+      });
+      const tp = document.getElementById('tPop');
+      if (tp) tp.onclick = () => { F.pop = !F.pop; tp.setAttribute('aria-pressed', F.pop ? 'true' : 'false'); drawTable(); };
+      const tn = document.getElementById('tNobun');
+      if (tn) tn.onclick = () => { F.nobundle = !F.nobundle; tn.setAttribute('aria-pressed', F.nobundle ? 'true' : 'false'); drawTable(); };
+    }
+
+    document.addEventListener('click', e => {
+      const sb = e.target.closest && e.target.closest('[data-sort]');
+      if (!sb || !DATA) return;
+      const k = sb.dataset.sort;
+      if (F.sort === k) F.dir = -F.dir; else { F.sort = k; F.dir = 1; }
+      drawTable();
+    });
+    document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+      LANG = b.dataset.lang === 'en' ? 'en' : 'pt';
+      try { localStorage.setItem('ceme:lang', LANG); } catch (e) {}
+      if (DATA) draw(DATA); else chrome();
+    });
 
     /* --- dados ------------------------------------------------------------ */
     // api() vem de /api.js (sessão web, token partilhado entre páginas).

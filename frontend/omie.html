@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
+<meta name="text-scale" content="scale">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="description" content="Preços OMIE agregados por mês e por ciclo horário, com as escalas de cor da folha original.">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#22c55e">
+<meta name="theme-color" content="#db2777">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -24,6 +25,7 @@
 <link rel="apple-touch-icon" href="/icon-180.png?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=3"><link rel="icon" type="image/svg+xml" sizes="any" href="/icon.svg">
 <link rel="stylesheet" href="/pages.css">
+<script src="/theme.js"></script>
 <style>
 /* A página das estatísticas OMIE: os cartões à esquerda e as duas tabelas à
  * direita — uma com a escala de média anual
@@ -66,7 +68,7 @@ html[data-paleta="daltonismo"] {
   --card-rest: #7FB7E2;
   --ink: #1A1A1A;
 }
-body { background: #FFFFFF; color: var(--ink); }
+body { background: var(--bg, #f1f5f9); color: var(--ink); }
 main.grid {
   display: grid;
   grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
@@ -79,8 +81,9 @@ main.grid {
 @media (max-width: 900px) { main.grid { grid-template-columns: 1fr; } }
 
 /* --- cartões ------------------------------------------------------- */
-.cards { display: flex; flex-direction: column; gap: 14px; }
-.card { border: 1px solid #B7B7B7; }
+.cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+.card { border: 1px solid #B7B7B7; border-radius: 10px; overflow: hidden; }
 .card .t {
   background: var(--card-head);
   color: #FFFFFF;
@@ -88,6 +91,7 @@ main.grid {
   text-align: center;
   padding: 7px 8px;
   line-height: 1.25;
+  font-size: 0.9rem;
 }
 .card .m {
   background: var(--card-meta);
@@ -95,6 +99,7 @@ main.grid {
   text-align: center;
   padding: 5px 8px;
   line-height: 1.35;
+  font-size: 0.85rem;
   border-top: 1px solid #B7B7B7;
 }
 .card .v {
@@ -104,6 +109,18 @@ main.grid {
   padding: 7px 8px;
   border-top: 1px solid #B7B7B7;
 }
+.card .fnote {
+  background: var(--card-meta);
+  color: var(--card-meta-fg);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding: 6px 8px;
+  border-top: 1px dashed #B7B7B7;
+  overflow-wrap: anywhere;
+}
+.cards-ctrl { margin-bottom: 4px; }
+.f-toggle { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #cbd5e1); background: var(--card, #fff); color: var(--ink); cursor: pointer; }
+.f-toggle[aria-pressed="true"] { background: var(--acc, #db2777); color: var(--accText, #fff); border-color: var(--acc, #db2777); }
 /* as cores dos valores: vermelho no preço vivo, amarelo na média de hoje,
  * laranja nos restantes cartões; em modo daltonismo trocam-se por
  * uma paleta segura para daltonismo (ver html[data-paleta]). */
@@ -112,7 +129,8 @@ main.grid {
 .card.rest .v { background: var(--card-rest); }
 
 /* --- tabelas -------------------------------------------------------- */
-.tables { display: flex; flex-direction: column; gap: 6px; }
+.tables { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tbwrap { overflow-x: auto; max-width: 100%; border: 1px solid #B7B7B7; border-radius: 8px; background: #FFFFFF; }
 table.tb {
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
@@ -129,58 +147,65 @@ table.tb th.grp { background: var(--head-soft); text-align: center; font-weight:
 table.tb th.plain { background: #FFFFFF; text-align: center; font-weight: 400; }
 table.tb th.sub { background: var(--head-hard); color: #FFFFFF; text-align: center; font-weight: 400; }
 table.tb th.lbl { background: var(--head-soft); text-align: left; font-weight: 400; }
+table.tb td.mk, table.tb th.mk { position: sticky; inset-inline-start: 0; z-index: 2; }
 table.tb td.mk { background: var(--row-label); text-align: left; }
 table.tb tr.total td.mk, table.tb tr.total td.lbl { background: var(--head-soft); font-weight: 700; }
 table.tb tr.total td { font-weight: 700; }
-.caption { text-align: center; color: #5F6368; margin: 10px 0 2px; font-size: 0.9rem; }
-.note { font-size: 0.85rem; color: #5F6368; margin: 6px 0 0; }
+.scale-leg { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--mut, #475569); margin: 2px 0 4px; }
+.scale-bar { width: 110px; height: 10px; border-radius: 999px; border: 1px solid #B7B7B7; background: linear-gradient(90deg, var(--ramp-lo), var(--ramp-mid), var(--ramp-hi)); }
+.scale-bar.div { background: linear-gradient(90deg, var(--div-lo), var(--div-mid), var(--div-hi)); }
+.caption { text-align: center; color: #475569; margin: 10px 0 2px; font-size: 0.9rem; font-weight: 700; }
+.note { font-size: 0.85rem; color: #475569; margin: 6px 0 0; }
 .partial { color: #A1500F; }
-#status { padding: 10px 16px; max-width: 1180px; margin: 0 auto; color: #5F6368; }
-/* selector de língua no rodapé: as mesmas bandeiras do simulador, sobre
-   fundo claro (o anel é escuro em vez de branco). */
-.langs { display: inline-flex; gap: 6px; margin-left: auto; align-items: center; }
-.langs button { padding: 0; border: 0; background: none; border-radius: 3px; cursor: pointer; line-height: 0; font-size: 0; opacity: .45; transition: opacity .15s; }
-.langs button svg { display: block; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.28); transition: box-shadow .15s; }
-.langs button[data-lang="pt"] svg { width: 26.25px; }
-.langs button[data-lang="en"] svg { width: 30px; }
-.langs button:hover { opacity: .9; }
-.langs button.on { opacity: 1; }
-.langs button.on svg { box-shadow: 0 0 0 1.5px #424242; }
-
+#status { padding: 10px 16px; max-width: 1180px; margin: 0 auto; color: #475569; }
 .err { color: #B3261E; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Tema escuro do sistema: só a página (fundo e texto solto). Os cartões e as
- * células das tabelas mantêm as cores da folha original, que são a informação. */
-@media (prefers-color-scheme: dark) {
-  body { background: #0b1120; color: #e2e8f0; }
-  .card .v, table.tb td, table.tb th.grp, table.tb th.plain, table.tb th.lbl { color: #1e293b; }
-  .caption, .note, #status { color: #cbd5e1; }
-  .partial { color: #fdba74; }
-  .err { color: #fca5a5; }
-  .langs button.on svg { box-shadow: 0 0 0 1.5px #e2e8f0; }
-}
+/* Tema escuro: segue data-theme="dark" (theme.js). Os cartões e as células
+ * das tabelas mantêm as cores da folha original, que são a informação. */
+:root[data-theme="dark"] body { background: #0b1120; color: #e2e8f0; }
+:root[data-theme="dark"] .card .v,
+:root[data-theme="dark"] table.tb td,
+:root[data-theme="dark"] table.tb th.grp,
+:root[data-theme="dark"] table.tb th.plain,
+:root[data-theme="dark"] table.tb th.lbl { color: #1e293b; }
+:root[data-theme="dark"] .caption,
+:root[data-theme="dark"] .note,
+:root[data-theme="dark"] .scale-leg,
+:root[data-theme="dark"] #status { color: #cbd5e1; }
+:root[data-theme="dark"] .partial { color: #fdba74; }
+:root[data-theme="dark"] .err { color: #fca5a5; }
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap" style="max-width:1180px">
+  <a class="logo" href="/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="hdrTitle">Estatísticas OMIE</span></a>
+  <nav><a href="/simulador" id="nSim">Simulador</a><a href="/omie" class="on" aria-current="page">OMIE</a></nav>
+  <span class="langs" role="group" aria-label="Idioma / Language"><button data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button><button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="oJack"><path d="M0,0 H60 V30 H0 Z"/></clipPath></defs><g clip-path="url(#oJack)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/></g><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg></button></span>
+  <button id="themeBtn" class="themebtn" type="button"></button>
+</div></header>
 <h1 id="h1" class="sr"></h1>
 <main class="grid">
-  <aside class="cards" id="cards"></aside>
+  <div>
+    <div class="cards-ctrl"><button type="button" id="toggleFormulas" class="f-toggle" aria-pressed="false"></button></div>
+    <aside class="cards" id="cards"></aside>
+  </div>
   <section class="tables">
     <div class="caption" id="capAnnual"></div>
-    <table class="tb" id="tbAnnual"></table>
+    <div class="scale-leg" id="legAnnual"></div>
+    <div class="tbwrap" role="region" aria-labelledby="capAnnual" tabindex="0"><table class="tb" id="tbAnnual"></table></div>
     <div class="caption" id="capMonthly"></div>
-    <table class="tb" id="tbMonthly"></table>
+    <div class="scale-leg" id="legMonthly"></div>
+    <div class="tbwrap" role="region" aria-labelledby="capMonthly" tabindex="0"><table class="tb" id="tbMonthly"></table></div>
     <p class="note" id="notePartial"></p>
   </section>
 </main>
 <p id="status"></p>
-<p id="paleta" class="note" style="max-width:1180px;margin:0 auto;padding:0 16px 10px;display:flex;align-items:center;gap:8px;">
+<p id="paleta" class="note" style="max-width:1180px;margin:0 auto;padding:0 16px 14px;display:flex;align-items:center;gap:8px;">
   <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
     <input type="checkbox" id="cvd" style="cursor:pointer;">
     <span id="cvdLabel"></span>
   </label>
-  <span class="langs" role="group" aria-label="Idioma / Language"><button data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button><button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="oJack"><path d="M0,0 H60 V30 H0 Z"/></clipPath></defs><g clip-path="url(#oJack)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/></g><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg></button></span>
 </p>
 <script>window.__LANG__=null;</script>
 <script src="/strings.js"></script>
@@ -302,10 +327,13 @@ function aplicarPaleta(modo) {
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+let showFormulas = false;
 function card(cls, title, meta, value, tip) {
   return `<div class="card ${esc(cls)}" title="${esc(tip || '')}"><div class="t">${esc(title)}</div>` +
     (meta ? `<div class="m">${meta}</div>` : '') +
-    `<div class="v">${esc(value)}</div></div>`;
+    `<div class="v">${esc(value)}</div>` +
+    (showFormulas && tip ? `<div class="fnote">${esc(tip)}</div>` : '') +
+    `</div>`;
 }
 
 // O período que a previsão cobre, para não se ler como "o mês todo" quando
@@ -392,17 +420,17 @@ function drawCards(d) {
 // seguintes são as séries (Simples + dois ciclos, cada um com Vazio/Cheia).
 function head() {
   return `<thead><tr>
-    <th class="plain">${t('thOmie')}</th>
-    <th class="grp">${t('simple')}</th>
-    <th class="grp" colspan="2">${t('thWeekly')}</th>
-    <th class="grp" colspan="2">${t('thDaily')}</th>
+    <th class="plain mk" scope="col">${t('thOmie')}</th>
+    <th class="grp" scope="col">${t('simple')}</th>
+    <th class="grp" colspan="2" scope="colgroup">${t('thWeekly')}</th>
+    <th class="grp" colspan="2" scope="colgroup">${t('thDaily')}</th>
   </tr><tr>
-    <th class="grp">${t('thMonth')}</th>
-    <th class="sub">${t('thAvg')}</th>
-    <th class="sub">${t('thOff')}</th>
-    <th class="sub">${t('thPeak')}</th>
-    <th class="sub">${t('thOff')}</th>
-    <th class="sub">${t('thPeak')}</th>
+    <th class="grp mk" scope="col">${t('thMonth')}</th>
+    <th class="sub" scope="col">${t('thAvg')}</th>
+    <th class="sub" scope="col">${t('thOff')}</th>
+    <th class="sub" scope="col">${t('thPeak')}</th>
+    <th class="sub" scope="col">${t('thOff')}</th>
+    <th class="sub" scope="col">${t('thPeak')}</th>
   </tr></thead>`;
 }
 
@@ -421,14 +449,14 @@ function drawAnnual(d) {
       const col = ramp(RAMP, r[c], min, mid, max);
       return `<td style="background:${col}">${nf(r[c])}</td>`;
     }).join('');
-    return `<tr><td class="mk">${r.label}${r.partial ? ' *' : ''}</td>${tds}</tr>`;
+    return `<tr><th class="mk" scope="row" style="background:var(--row-label);text-align:left;font-weight:400">${r.label}${r.partial ? ' *' : ''}</th>${tds}</tr>`;
   }).join('');
   const total = COLS.map(c => {
     const col = ramp(RAMP, d.total[c], min, mid, max);
     return `<td style="background:${col}">${nf(d.total[c])}</td>`;
   }).join('');
   document.getElementById('tbAnnual').innerHTML = head() +
-    `<tbody>${body}<tr class="total"><td class="mk">${t('thTotal')}</td>${total}</tr></tbody>`;
+    `<tbody>${body}<tr class="total"><th class="mk" scope="row" style="background:var(--head-soft);text-align:left;font-weight:700">${t('thTotal')}</th>${total}</tr></tbody>`;
 }
 
 // Tabela "mês-a-mês": a coluna Simples com a escala fixa em 60 €/MWh; as
@@ -441,14 +469,14 @@ function drawMonthly(d) {
     const line = [r.semVazio, r.semCheia, r.diaVazio, r.diaCheia];
     const lmin = Math.min(...line), lmax = Math.max(...line), lmid = median(line);
     const tds = line.map(v => `<td style="background:${ramp(DIV, v, lmin, lmid, lmax)}">${nf(v)}</td>`).join('');
-    return `<tr><td class="mk">${r.label}${r.partial ? ' *' : ''}</td>` +
+    return `<tr><th class="mk" scope="row" style="background:var(--row-label);text-align:left;font-weight:400">${r.label}${r.partial ? ' *' : ''}</th>` +
       `<td style="background:${ramp(RAMP, r.media, cmin, 60, cmax)}">${nf(r.media)}</td>${tds}</tr>`;
   }).join('');
   const tv = COLS.map(c => d.total[c]);
   const tmin = Math.min(...tv), tmax = Math.max(...tv), tmid = median(tv);
   const total = COLS.map(c => `<td style="background:${ramp(DIV, d.total[c], tmin, tmid, tmax)}">${nf(d.total[c])}</td>`).join('');
   document.getElementById('tbMonthly').innerHTML = head() +
-    `<tbody>${body}<tr class="total"><td class="mk">${t('thTotal')}</td>${total}</tr></tbody>`;
+    `<tbody>${body}<tr class="total"><th class="mk" scope="row" style="background:var(--head-soft);text-align:left;font-weight:700">${t('thTotal')}</th>${total}</tr></tbody>`;
 }
 
 function draw(d) {
@@ -459,6 +487,10 @@ function draw(d) {
   document.getElementById('capAnnual').textContent = t('capAnnual');
   const cvdLbl = document.getElementById('cvdLabel'); if (cvdLbl) cvdLbl.textContent = t('cvdToggle');
   document.getElementById('capMonthly').textContent = t('capMonthly');
+  const legA = document.getElementById('legAnnual');
+  if (legA) legA.innerHTML = `<span>${esc(t('scaleLow'))}</span><span class="scale-bar" aria-hidden="true"></span><span>${esc(t('scaleHigh'))}</span>`;
+  const legM = document.getElementById('legMonthly');
+  if (legM) legM.innerHTML = `<span>${esc(t('scaleLow'))}</span><span class="scale-bar div" aria-hidden="true"></span><span>${esc(t('scaleHigh'))}</span> <small>(${esc(t('scaleMid'))})</small>`;
   drawCards(d);
   drawAnnual(d);
   drawMonthly(d);
@@ -503,14 +535,31 @@ const REFRESH_MS = 60_000;
 
 // --- língua: as bandeiras do rodapé, com a mesma persistência do simulador
 // (`ceme:lang` em localStorage; o simulador e esta página partilham a escolha).
+function paintChrome() {
+  const ht = document.getElementById('hdrTitle'); if (ht) ht.textContent = t('docTitle');
+  const ns = document.getElementById('nSim'); if (ns) ns.textContent = t('navSim');
+  const fb = document.getElementById('toggleFormulas');
+  if (fb) {
+    fb.textContent = t(showFormulas ? 'hideFormulas' : 'showFormulas');
+    fb.setAttribute('aria-pressed', showFormulas ? 'true' : 'false');
+  }
+  const cvdLbl = document.getElementById('cvdLabel'); if (cvdLbl) cvdLbl.textContent = t('cvdToggle');
+  if (window.CEME_THEME) CEME_THEME.paint();
+}
 function setLang(l, persist = true) {
   LANG = l === 'en' ? 'en' : 'pt';
   if (persist) { try { localStorage.setItem('ceme:lang', LANG); } catch (e) {} }
   document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-PT';
-  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
-  const lbl = document.getElementById('cvdLabel'); if (lbl) lbl.textContent = t('cvdToggle');
+  document.querySelectorAll('[data-lang]').forEach(b => {
+    const on = b.dataset.lang === LANG;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  paintChrome();
   if (lastData) draw(lastData);
 }
+const fBtn = document.getElementById('toggleFormulas');
+if (fBtn) fBtn.onclick = () => { showFormulas = !showFormulas; paintChrome(); if (lastData) drawCards(lastData); };
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
 setLang(LANG, false);
 
@@ -541,7 +590,7 @@ if (cvdCb) cvdCb.addEventListener('change', (e) => {
   setInterval(async () => {
     try {
       const d = await api('/v1/omie/stats');
-      status.innerHTML = '';   // limpa um erro anterior
+      status.replaceChildren();   // limpa um erro anterior
       draw(d);
     } catch (e) { /* fica o que está no ecrã */ }
   }, REFRESH_MS);

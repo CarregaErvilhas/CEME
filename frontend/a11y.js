@@ -35,7 +35,7 @@
   function tr() { return T[root.lang === 'en' ? 'en' : 'pt']; }
   var EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 
-  var btn, panel, skip;
+  var btn, panel, skip, hasPopover = false;
   function box(k, label, hint) {
     return '<label><input type="checkbox" data-k="' + k + '"' + (value(k) === ON[k] ? ' checked' : '') + '><span>' + label + '<small>' + hint + '</small></span></label>';
   }
@@ -55,8 +55,14 @@
     if (btn.classList.contains('fab')) { panel.style.top = 'auto'; panel.style.bottom = (g.innerHeight - r.top + 8) + 'px'; }
     else { panel.style.bottom = 'auto'; panel.style.top = (r.bottom + 8) + 'px'; }
   }
+  function isOpen() { return hasPopover ? panel.matches(':popover-open') : !panel.hidden; }
   function open(on) {
-    if (on) { build(); panel.hidden = false; place(); var f = panel.querySelector('input'); if (f) f.focus(); }
+    if (hasPopover) {
+      if (on) { build(); panel.showPopover(); if (!(g.CSS && CSS.supports && CSS.supports('position-anchor', '--a11y-btn'))) place(); var f = panel.querySelector('input'); if (f) f.focus(); }
+      else { panel.hidePopover(); }
+      return;
+    }
+    if (on) { build(); panel.hidden = false; place(); var f2 = panel.querySelector('input'); if (f2) f2.focus(); }
     else { panel.hidden = true; }
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
@@ -77,11 +83,20 @@
     var theme = document.getElementById('themeBtn');
     if (theme && theme.parentNode) theme.parentNode.insertBefore(btn, theme.nextSibling);
     else { btn.className += ' fab'; document.body.appendChild(btn); }
-    panel = document.createElement('div');
-    panel.className = 'a11ypanel'; panel.setAttribute('role', 'dialog'); panel.hidden = true;
+    panel = document.createElement('dialog');
+    panel.className = 'a11ypanel';
+    hasPopover = typeof panel.showPopover === 'function';
+    if (hasPopover) {
+      panel.setAttribute('popover', 'auto');
+      panel.addEventListener('toggle', function (e) {
+        btn.setAttribute('aria-expanded', e.newState === 'open' ? 'true' : 'false');
+      });
+    } else {
+      panel.hidden = true;
+    }
     document.body.appendChild(panel);
     label();
-    btn.onclick = function () { open(panel.hidden); };
+    btn.onclick = function () { open(!isOpen()); };
     panel.addEventListener('change', function (e) {
       var k = e.target && e.target.dataset && e.target.dataset.k;
       if (!k) return;
@@ -97,11 +112,13 @@
         apply(); build(); document.dispatchEvent(new CustomEvent('ceme:paleta'));
       }
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { open(false); btn.focus(); } });
-    document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) open(false); });
-    g.addEventListener('resize', function () { if (!panel.hidden) place(); });
+    if (!hasPopover) {
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { open(false); btn.focus(); } });
+      document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) open(false); });
+    }
+    g.addEventListener('resize', function () { if (isOpen() && (!hasPopover || !(g.CSS && CSS.supports && CSS.supports('position-anchor', '--a11y-btn')))) place(); });
     // a língua muda sem recarregar: reler o rótulo
-    new MutationObserver(function () { label(); if (!panel.hidden) build(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(function () { label(); if (isOpen()) build(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   g.CEME_A11Y = { apply: apply };

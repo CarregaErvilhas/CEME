@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/install.css">
@@ -16,7 +18,8 @@
 <meta name="twitter:card" content="summary">
 <meta name="description" content="Descubra o tarifário de carregamento mais barato da rede Mobi.E em três passos.">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#22c55e">
+<meta name="theme-color" content="#db2777">
+<script src="/theme.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -30,27 +33,32 @@
   --bg0: #F7F7F7; --bg1: #EDEDED;
   --card: #FBFBFB;
   --ink: #1E1E1E;
-  --mute: #6F6F6F;
+  --mute: #475569;
   --line: #D8D8D8;
   --line2: #B9B9B9;
   --soft: #E9E9E9;
   --land: #DADADA;
-  --charge: #3C9A5F;
+  --charge: #db2777;
+  --acc: #db2777;
+  --accText: #fff;
   --have: #C4C4C4;
   --r: 6px;
   --gap: 16px;
-  color-scheme: light;
+  color-scheme: light dark;
 }
 :root[data-theme="dark"] {
   --bg0: #1C1C1C; --bg1: #121212;
   --card: #202020;
   --ink: #E9E9E9;
-  --mute: #9B9B9B;
+  --mute: #cbd5e1;
   --line: #333333;
   --line2: #4A4A4A;
   --soft: #2A2A2A;
   --land: #3C3C3C;
   --have: #4E4E4E;
+  --charge: #f472b6;
+  --acc: #f472b6;
+  --accText: #0f172a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -82,7 +90,7 @@ button { cursor: pointer; }
 .lang button[aria-pressed="true"] { color: var(--ink); }
 .progress { display: flex; gap: 5px; flex: 1; max-width: 120px; }
 .progress i { flex: 1; height: 2px; border-radius: 1px; background: var(--line); }
-.progress i.on { background: var(--ink); }
+.progress i.on { background: var(--charge); }
 main { flex: 1; display: flex; flex-direction: column; }
 .screen { flex: 1; display: flex; flex-direction: column; animation: enter .28s ease-out; }
 @keyframes enter { from { opacity: 0; transform: translateX(10px); } }
@@ -95,9 +103,9 @@ h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.01e
 .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); margin-top: auto; background: linear-gradient(to bottom, transparent, var(--bg1) 30%); }
 .foot .lbl { font-size: 13px; color: var(--mute); }
-.next { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--ink); background: var(--card); display: grid; place-items: center; transition: background .15s; }
-.next svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.next:active { background: var(--soft); }
+.next { min-width: 48px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--charge); background: var(--charge); color: var(--accText); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; transition: filter .15s; }
+.next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.next:active { filter: brightness(.95); }
 
 /* ---------- landing ---------- */
 .landing { text-align: center; justify-content: center; align-items: center; padding-bottom: 32px; }
@@ -119,11 +127,11 @@ h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.01e
 .readout .pct .arr { color: var(--mute); font-weight: 400; margin: 0 8px; font-size: 22px; }
 .readout .kwh { text-align: right; color: var(--mute); font-size: 13px; }
 .readout .kwh .v { display: flex; align-items: baseline; justify-content: flex-end; color: var(--ink); font-size: 20px; font-weight: 500; }
-/* valores editáveis: campo sem caixa, só um traço quando está em foco */
-.ed { display: inline-flex; align-items: baseline; border-bottom: 1px solid transparent; }
+/* valores editáveis: traço subtil por omissão para evidenciar edição */
+.ed { display: inline-flex; align-items: baseline; border-bottom: 1px dashed var(--line2); padding-bottom: 1px; }
 .ed input { min-width: 1ch; border: 0; background: none; padding: 0; text-align: right; font: inherit; color: inherit; -moz-appearance: textfield; outline: none; }
 .ed input::-webkit-inner-spin-button, .ed input::-webkit-outer-spin-button { -webkit-appearance: none; }
-.ed:has(input:focus) { border-bottom-color: var(--ink); }
+.ed:has(input:focus) { border-bottom: 2px solid var(--charge); }
 .readout .kwh .ed input { width: 2.6em; }
 .batt { --from: 20; --to: 80; position: relative; display: flex; align-items: center; margin: 0 2px; }
 .batt-body { position: relative; flex: 1; height: 40px; border: 1.25px solid var(--line2); border-radius: var(--r); padding: 3px; }
@@ -147,14 +155,14 @@ h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.01e
   pointer-events: auto; width: 22px; height: 56px; border: 0; border-radius: 0; cursor: grab;
   background: linear-gradient(to right, transparent 10px, var(--ink) 10px, var(--ink) 12px, transparent 12px);
 }
-.batt input[type=range]:focus-visible { outline: none; }
+.batt:has(input[type=range]:focus-visible) .batt-body { outline: 2px solid var(--ink); outline-offset: 3px; }
 .batt-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); margin: 8px 9px 0 2px; }
 .legend { display: flex; gap: 16px; font-size: 12px; color: var(--mute); margin-top: 14px; }
 .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 .field-label { font-size: 13px; color: var(--mute); margin: 30px 0 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); font-size: 14px; }
-.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--soft); }
+.chip[aria-pressed="true"] { border-color: var(--charge); background: var(--soft); font-weight: 600; }
 /* 16px: abaixo disto o Safari do iOS faz zoom ao focar e não desfaz. */
 .chip input { width: 46px; font-size: 16px; border: 0; background: none; outline: none; padding: 0; -moz-appearance: textfield; }
 .chip input::-webkit-inner-spin-button { -webkit-appearance: none; }
@@ -169,8 +177,8 @@ h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.01e
 .tile .land { fill: var(--land); stroke: var(--line2); stroke-width: .75; stroke-linejoin: round; transition: fill .2s, stroke .2s; }
 .tile .name { font-weight: 500; font-size: 14px; margin-top: 8px; }
 .tile .sub { font-size: 12px; color: var(--mute); }
-.tile[aria-pressed="true"] { border-color: var(--ink); background: var(--soft); }
-.tile[aria-pressed="true"] .land { fill: var(--ink); stroke: var(--ink); }
+.tile[aria-pressed="true"] { border-color: var(--charge); background: var(--soft); }
+.tile[aria-pressed="true"] .land { fill: var(--charge); stroke: var(--charge); }
 
 /* ---------- quando ---------- */
 .whens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -180,16 +188,17 @@ h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.01e
 .when .fill { fill: var(--ink); }
 .when .name { font-weight: 500; margin-top: 12px; font-size: 14px; }
 .when .sub { font-size: 12px; color: var(--mute); }
-.when[aria-pressed="true"] { border-color: var(--ink); background: var(--soft); }
-.start { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.when[aria-pressed="true"] { border-color: var(--charge); background: var(--soft); }
+.start { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); flex-wrap: wrap; }
 .start label { color: var(--mute); font-size: 13px; }
+.start .tz { font-size: 12px; color: var(--mute); width: 100%; }
 .start input { border: 0; background: none; font-size: 16px; font-weight: 500; text-align: right; padding: 0; outline: none; color: var(--ink); }
 .start input:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
 
 /* ---------- resultados ---------- */
 .summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
 .summary .chip { height: 32px; font-size: 13px; padding: 0 10px; }
-.best { border: 1px solid var(--ink); border-radius: var(--r); padding: 18px; background: var(--card); }
+.best { border: 1.5px solid var(--charge); border-radius: var(--r); padding: 18px; background: var(--card); }
 .best .who { display: flex; align-items: center; gap: 12px; }
 .best .price { font-size: 38px; font-weight: 500; letter-spacing: -.02em; margin: 16px 0 2px; line-height: 1.1; }
 .best .per { color: var(--mute); font-size: 13px; }
@@ -270,9 +279,8 @@ let LANG = store.get('ceme:lang')
   || (typeof window.__LANG__ === 'string' ? window.__LANG__ : null)
   || ((navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'pt');
 LANG = LANG === 'en' ? 'en' : 'pt';
-// Tema: claro por omissão em cada visita; a escolha dura só a sessão.
-let THEME = 'light';
-try { if (sessionStorage.getItem('ceme:theme') === 'dark') THEME = 'dark'; } catch {}
+// Tema: gerido por /theme.js (localStorage 'ceme.theme' + prefers-color-scheme).
+const isDark = () => document.documentElement.dataset.theme === 'dark';
 const t = (k, v = {}) => (STR[LANG][k] ?? STR.pt[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const loc = () => (LANG === 'en' ? 'en-GB' : 'pt-PT');
@@ -385,22 +393,31 @@ const ICON = {
   custom: '<svg viewBox="0 0 56 36"><rect class="stroke" x="13" y="7" width="30" height="25" rx="3"/><path class="stroke" d="M13 15h30M21 4v6M35 4v6"/><circle class="fill" cx="23" cy="23" r="1.4"/><circle class="fill" cx="28" cy="23" r="1.4"/><circle class="fill" cx="33" cy="23" r="1.4"/></svg>',
 };
 const ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const AUTO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>';
 const SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>';
 const MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 
 /* ---------- moldura ---------- */
 const STEPS = ['onde', 'quanto', 'quando'];
+function themePref() {
+  const v = store.get('ceme.theme');
+  return v === 'dark' || v === 'light' ? v : null;
+}
 function header(step) {
   const i = STEPS.indexOf(step);
   const left = step === 'landing'
     ? '<a class="home" href="#/"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28">CEME</a>'
     : `<button class="iconbtn back" data-act="back" aria-label="${t('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`;
-  const mid = i >= 0 ? `<div class="progress" aria-label="${i + 1} / 3">${STEPS.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>` : '';
+  const mid = i >= 0 ? `<div class="progress" aria-label="${i + 1} / 3">${STEPS.map((_, j) => `<i class="${j <= i ? 'on' : ''}" aria-current="${j === i ? 'step' : 'false'}"></i>`).join('')}</div>` : '';
+  const pref = window.CEME_THEME ? window.CEME_THEME.pref() : themePref();
+  const tKey = pref === 'dark' ? 'themeDark' : pref === 'light' ? 'themeLight' : 'themeAuto';
+  const tIco = pref === 'dark' ? MOON : pref === 'light' ? SUN : AUTO_ICO;
   document.getElementById('top').innerHTML = `${left}${mid}<span class="spacer"></span>
     <div class="lang">${['pt', 'en'].map(l => `<button data-lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join('')}</div>
-    <button class="iconbtn" data-act="theme" aria-label="${t('theme')}">${THEME === 'dark' ? SUN : MOON}</button>`;
+    <button class="iconbtn" id="themeBtn" data-act="theme" title="${t(tKey)}" aria-label="${t(tKey)}" data-theme-state="${pref || 'auto'}">${tIco}</button>`;
+  if (window.CEME_THEME) window.CEME_THEME.paint();
 }
-const nextBtn = (go, label) => `<div class="foot">${label ? `<span class="lbl">${label}</span>` : ''}<button class="next" data-go="${go}" aria-label="${label || t('next')}">${ARROW}</button></div>`;
+const nextBtn = (go, label) => `<div class="foot"><button class="next" data-go="${go}">${label || t('next')} ${ARROW}</button></div>`;
 
 /* ---------- ecrãs ---------- */
 function vLanding() {
@@ -417,7 +434,7 @@ function vWhere() {
       ${mapSvg(k, k === 'CONT' ? 120 : 140, k === 'CONT' ? 220 : 80)}
       <span class="name">${REGIONS[k][LANG].curto}</span><span class="sub">${REGIONS[k][LANG].iva}</span></button>`;
   return `<section class="screen">
-    <h1>${t('whereH')}</h1><p class="lede">${t('whereL')}</p>
+    <h1 tabindex="-1">${t('whereH')}</h1><p class="lede">${t('whereL')}</p>
     <div class="maps">${tile('CONT')}${tile('MAD')}${tile('AZO')}</div>
     ${nextBtn('quanto')}
   </section>`;
@@ -425,7 +442,7 @@ function vWhere() {
 function vHow() {
   const caps = [40, 60, 75, 100];
   return `<section class="screen">
-    <h1>${t('howH')}</h1><p class="lede">${t('howL')}</p>
+    <h1 tabindex="-1">${t('howH')}</h1><p class="lede">${t('howL')}</p>
     <div class="readout">
       <div class="pct num"><label class="ed"><input id="iFrom" type="number" inputmode="numeric" min="0" max="99" value="${P.from}" aria-label="${t('from')}">%</label><span class="arr">→</span><label class="ed"><input id="iTo" type="number" inputmode="numeric" min="1" max="100" value="${P.to}" aria-label="${t('to')}">%</label></div>
       <div class="kwh">${t('add')}<div class="v num"><label class="ed"><input id="iKwh" type="number" inputmode="decimal" min="0.5" step="0.5" value="${kwh()}" aria-label="${t('kwhIn')}">&nbsp;kWh</label></div></div>
@@ -451,9 +468,9 @@ function vWhen() {
     : P.when === 'tomorrow' ? `<label for="startT">${t('startsAt')}</label><input type="time" id="startT" value="${P.tTomorrow}">`
     : P.when === 'custom' ? `<label for="startD">${t('startsAt')}</label><input type="datetime-local" id="startD" value="${def}">` : '';
   return `<section class="screen">
-    <h1>${t('whenH')}</h1><p class="lede">${t('whenL')}</p>
+    <h1 tabindex="-1">${t('whenH')}</h1><p class="lede">${t('whenL')}</p>
     <div class="whens">${opt('now', hhmm(new Date()))}${opt('tonight', `${t('from_')} ${P.tTonight}`)}${opt('tomorrow', `${t('from_')} ${P.tTomorrow}`)}${opt('custom', t('pickSub'))}</div>
-    ${field ? `<div class="start">${field}</div>` : ''}
+    ${field ? `<div class="start">${field}<span class="tz">${esc(REGIONS[P.region][LANG].fuso)}</span></div>` : ''}
     ${nextBtn('resultados', t('see'))}
   </section>`;
 }
@@ -489,7 +506,7 @@ function vResults() {
   if (LOADING || !LAST && !FAILED) return `<section class="screen">${summary}<div class="loading"><div><div class="bar"><i></i></div>${t('calc')}</div></div>${foot}</section>`;
   if (FAILED) return `<section class="screen">${summary}<p class="empty">${t('err')}</p><button class="btn wide" data-act="retry">${t('retry')}</button>${foot}</section>`;
   const items = LAST.filter(r => (!P.nobundle || !r.bundle) && (!P.green || r.green) && (!P.popular || r.popular));
-  const tags = r => `${r.popular ? `<span class="tag">${t('tagPopular')}</span>` : ''}${r.bundle ? `<span class="tag">${t('tagBundle')}</span>` : ''}${r.green ? `<span class="tag">${t('tagGreen')}</span>` : ''}${r.billing === 'MEDIA_SESSAO' ? `<span class="tag" title="${t('sessionTip')}">${t('tagSession')}</span>` : ''}`;
+  const tags = r => `${r.popular ? `<span class="tag">${t('tagPopular')}</span>` : ''}${r.bundle ? `<span class="tag">${t('tagBundle')}</span>` : ''}${r.green ? `<span class="tag">${t('tagGreen')}</span>` : ''}${r.notes ? `<span class="tag" title="${esc(t('noteACDC'))}">${t('acOnly')}</span>` : ''}${!((',' + (r.avail || 'CONT') + ',').includes(',' + P.region + ',')) ? `<span class="tag">${t('soldIn', { r: esc(r.avail) })}</span>` : ''}${r.billing === 'MEDIA_SESSAO' ? `<span class="tag" title="${t('sessionTip')}">${t('tagSession')}</span>` : ''}`;
   const price = r => `${r.estimated ? '~' : ''}${eur(r.totalEur)}`;
   const brand = r => (/^#[0-9a-f]{6}$/i.test(r.brand || '') ? `<i class="brand" style="background:${r.brand}" aria-hidden="true"></i>` : '');
   const best = items[0], rest = items.slice(1), shown = P.all ? rest : rest.slice(0, 8);
@@ -505,6 +522,7 @@ function vResults() {
   // O aviso dos indexados facturados pela média da sessão, uma vez, se algum
   // aparece na lista (a etiqueta de cada um leva o mesmo texto no title).
   const sessionNote = [best, ...shown].some(r => r?.billing === 'MEDIA_SESSAO') ? `<p class="scope">${t('sessionTip')}</p>` : '';
+  const acNote = [best, ...shown].some(r => r?.notes === 'AC_DC_FLAT') ? `<p class="scope">${t('noteACDC')}</p>` : '';
   return `<section class="screen">${summary}
     ${bestHtml}
     <div class="list-head"><h2>${t('others')}</h2></div>
@@ -517,7 +535,7 @@ function vResults() {
         <div class="p num">${price(r)}<small>${eur(r.totalEur / kwh())}/kWh</small></div></li>`).join('')}</ul>
       ${!P.all && rest.length > shown.length ? `<button class="btn wide more" data-act="all">${t('showAll', { n: items.length })}</button>` : ''}`
       : `<p class="empty">${t('none')}</p>`}
-    ${sessionNote}
+    ${sessionNote}${acNote}
     <a class="go-full" href="${esc(fullHref())}"><div><b>${t('fullH')}</b><span>${t('fullP')}</span></div><span class="go-arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     <p class="full"><a href="/simulador">${t('fullSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/contactos">${t('navContactos')}</a> · <a href="/privacidade">${t('navPriv')}</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>${t('installOpen')}</button></p>
     ${foot}
@@ -540,19 +558,21 @@ function render() {
   const step = stepOf();
   saveP();
   document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-PT';
-  document.documentElement.dataset.theme = THEME;
   document.title = t('docTitle');
   header(step);
   const app = document.getElementById('app');
   app.innerHTML = { onde: vWhere, quanto: vHow, quando: vWhen, resultados: vResults }[step]?.() ?? vLanding();
   if (step === 'quanto') bindBattery();
   if (step === 'landing') playScene();
+  else {
+    const h = app.querySelector && app.querySelector('h1[tabindex]');
+    if (h && h.focus) h.focus({ preventScroll: true });
+  }
 }
 // Cena da landing animada por requestAnimationFrame, com atributos SVG: nem
 // CSS nem SMIL animam de forma fiável em todos os browsers móveis. Sequência:
 // o carro chega (0–2.4 s), o cabo liga (2.5–3.4 s), a luz acende (3.4–3.9 s).
-// Toca sempre, mesmo com «reduzir movimento» activo no sistema: é a única
-// animação da página, curta, uma vez só, e é a apresentação do produto.
+// Respeita `prefers-reduced-motion: reduce`, saltando para o estado final.
 function playScene() {
   const svg = document.querySelector('.scene');
   if (!svg) return;
@@ -562,6 +582,10 @@ function playScene() {
     cable.setAttribute('stroke-dashoffset', dash.toFixed(1));
     lights.forEach(e => e.setAttribute('opacity', on.toFixed(2)));
   };
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    paint(0, 0, 1);
+    return;
+  }
   const ease = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3), t0 = performance.now();
   const frame = now => {
     const t = (now - t0) / 1000;
@@ -612,7 +636,28 @@ document.addEventListener('click', e => {
   if (!el) return;
   const d = el.dataset;
   if (d.lang) { LANG = d.lang; store.set('ceme:lang', LANG); return render(); }
-  if (d.act === 'theme') { THEME = THEME === 'dark' ? 'light' : 'dark'; try { sessionStorage.setItem('ceme:theme', THEME); } catch {} return render(); }
+  if (d.act === 'theme') {
+    if (window.CEME_THEME) window.CEME_THEME.toggle();
+    else {
+      const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      const sysDark = !!(mq && mq.matches);
+      const cur = themePref();
+      const first = sysDark ? 'light' : 'dark';
+      const second = sysDark ? 'dark' : 'light';
+      let next = null;
+      if (!cur) next = first;
+      else if (cur === first) next = second;
+      try {
+        if (next) localStorage.setItem('ceme.theme', next);
+        else localStorage.removeItem('ceme.theme');
+      } catch {}
+      document.documentElement.dataset.theme = next || (sysDark ? 'dark' : 'light');
+      document.documentElement.dataset.themePref = next || 'auto';
+      const m = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+      if (m && m.setAttribute) m.setAttribute('content', next || 'light dark');
+    }
+    return render();
+  }
   if (d.go) { if (d.go === 'resultados') LAST = null; location.hash = '#/' + d.go; return; }
   if (d.region) { P.region = d.region; document.querySelectorAll('[data-region]').forEach(x => x.setAttribute('aria-pressed', x === el)); return; }
   if (d.cap) { P.cap = +d.cap; P.capOther = false; return render(); }

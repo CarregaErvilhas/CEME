@@ -2,6 +2,8 @@
 <html lang="pt-PT">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/install.css">
@@ -15,22 +17,8 @@
 <meta property="og:locale" content="pt_PT">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#22c55e">
-<script>
-// Tema antes do primeiro desenho, para não piscar em claro: a escolha feita
-// no botão (aqui ou no assistente) nesta sessão, senão o tema do sistema (e
-// segue-o se mudar).
-(function () {
-  var mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
-  function apply() {
-    var t = null;
-    try { t = sessionStorage.getItem('ceme:theme'); } catch (e) {}
-    document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : (mq && mq.matches ? 'dark' : 'light');
-  }
-  apply();
-  if (mq && mq.addEventListener) mq.addEventListener('change', apply);
-})();
-</script>
+<meta name="theme-color" content="#db2777">
+<script src="/theme.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -40,25 +28,22 @@
 <style>
 @font-face { font-family: "Nunito"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/nunito-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-  :root{color-scheme:light;
-    --ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9;
-    --acc:#22c55e;--accD:#15803d;--gold:#f59e0b;--rose:#ef4444;
+  :root{color-scheme:light dark;
+    --ink:#0f172a;--mut:#475569;--line:#e2e8f0;--bg:#f1f5f9;
+    --acc:#db2777;--accD:#be185d;--accText:#fff;--gold:#f59e0b;--rose:#ef4444;
     --card:#ffffff;--soft:#f8fafc;
     /* superfícies e realces que mudam com o tema */
-    --field:#fff;--seg:#e9eef3;--track:#edf0f3;--hi:#f0fdf4;--th:#f8fafc;
-    --link:#166534;--yes:#15803d;--no:#b91c1c;--star:#cbd5e1;
+    --field:#fff;--seg:#e9eef3;--track:#edf0f3;--hi:#fdf2f8;--th:#f8fafc;
+    --link:#be185d;--yes:#15803d;--no:#b91c1c;--star:#cbd5e1;
     --cIdx:#1d4ed8;--cIdxOff:#93c5fd;--cFix:#16a34a;--cFixOff:#86efac;--cWarn:#b45309;--grid:#eef2f5;
   }
-  /* Tema escuro: segue o sistema (prefers-color-scheme), ou a escolha feita no
-     botão de tema nesta sessão (sessionStorage `ceme:theme`, partilhada com o
-     assistente). Quem decide é o
-     script no <head>, que põe data-theme no <html>. A header e o hero já são
-     escuros nos dois temas. */
+  /* Tema escuro: segue o sistema (prefers-color-scheme), ou a escolha guardada
+     em localStorage (`ceme.theme`, partilhada com todas as páginas). */
   :root[data-theme="dark"]{color-scheme:dark;
-    --ink:#e2e8f0;--mut:#94a3b8;--line:#253147;--bg:#0b1120;
-    --accD:#4ade80;--card:#131c2e;--soft:#1b2639;
-    --field:#0f1729;--seg:#0b1120;--track:#253147;--hi:#12271f;--th:#18223a;
-    --link:#4ade80;--yes:#4ade80;--no:#f87171;--star:#475569;
+    --ink:#e2e8f0;--mut:#cbd5e1;--line:#253147;--bg:#0b1120;
+    --acc:#f472b6;--accD:#f472b6;--accText:#0f172a;--card:#131c2e;--soft:#1b2639;
+    --field:#0f1729;--seg:#0b1120;--track:#253147;--hi:#2b1223;--th:#18223a;
+    --link:#f472b6;--yes:#4ade80;--no:#f87171;--star:#475569;
     --cIdx:#60a5fa;--cIdxOff:#2563eb;--cFix:#4ade80;--cFixOff:#16a34a;--cWarn:#fbbf24;--grid:#253147;
   }
   :root[data-theme="dark"] .badge{background:#1f2a3e;color:#cbd5e1}
@@ -76,7 +61,7 @@
   :root[data-theme="dark"] .mg .mi.fav{background:#2a2508}
   :root[data-theme="dark"] footer a{color:#93c5fd}
   :root[data-theme="dark"] .seg button.on{box-shadow:0 2px 8px rgba(0,0,0,.4)}
-  :root[data-theme="dark"] .card,:root[data-theme="dark"] .favside .fs-card{box-shadow:0 4px 20px rgba(0,0,0,.25)}
+  :root[data-theme="dark"] .card{box-shadow:0 4px 20px rgba(0,0,0,.25)}
   *{box-sizing:border-box;margin:0}
   html,body{height:100%}
   body{font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -118,24 +103,24 @@
   .langs button:hover{opacity:.9;background:none}
   .langs button.on{opacity:1;background:none;color:inherit;border:0}
   .langs button.on svg{box-shadow:0 0 0 1.5px #fff}
-  nav a.on{background:#22c55e;color:#052e16;font-weight:800}
+  nav a.on{background:var(--acc);color:var(--accText);font-weight:800}
   /* botão de tema: na header, que é escura nos dois temas */
   .themebtn{flex:0 0 auto;width:32px;height:32px;padding:0;margin-left:4px;border:0;border-radius:8px;background:none;color:#cbd5e1;display:grid;place-items:center}
   .themebtn:hover{background:rgba(255,255,255,.08);color:#fff}
   .themebtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
   /* ---------- hero ---------- */
-  .hero{position:relative;overflow:hidden;background:radial-gradient(1200px 400px at 15% -10%,#1f6f3a 0%,transparent 60%),radial-gradient(900px 300px at 95% 10%,#1e3a8a 0%,transparent 55%),linear-gradient(135deg,#052e16 0%,#0b3b20 45%,#0c2a4a 100%);color:#fff}
+  .hero{position:relative;overflow:hidden;background:radial-gradient(1200px 400px at 15% -10%,#9d174d 0%,transparent 60%),radial-gradient(900px 300px at 95% 10%,#1e3a8a 0%,transparent 55%),linear-gradient(135deg,#2d0a1f 0%,#1e1b4b 55%,#0f172a 100%);color:#fff}
   .hero .in{max-width:820px;margin:0 auto;padding:30px 16px 24px}
   .hero h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.6px}
-  .hero h1 span{background:linear-gradient(90deg,#4ade80,#86efac);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{margin:8px 0 0;color:#a7f3d0;font-size:14px}
-  .hero p.scope-hint{font-size:12.5px;margin-top:9px;padding:7px 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:10px;color:#e8f5ec;display:inline-block;line-height:1.5}
+  .hero h1 span{background:linear-gradient(90deg,#f472b6,#fbcfe8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:8px 0 0;color:#fbcfe8;font-size:14px}
+  .hero p.scope-hint{font-size:12.5px;margin-top:9px;padding:7px 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:10px;color:#fce7f3;display:inline-flex;align-items:center;gap:7px;line-height:1.5}
   .hero p.scope-hint u{text-decoration-color:#fbbf24;text-underline-offset:2px}
   .live{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 13px;font-size:13px;display:flex;align-items:center;gap:6px}
-  .pill b{color:#4ade80}
-  .livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2);animation:pl 2s infinite}
+  .pill b{color:#f9a8d4}
+  .livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f472b6;box-shadow:0 0 0 3px rgba(244,114,182,.25);animation:pl 2s infinite}
   @keyframes pl{50%{opacity:.3}}
 
   main{max-width:820px;margin:0 auto;padding:14px 14px 70px}
@@ -147,58 +132,35 @@
   .grow{flex:1}
   label.fl{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:5px;font-weight:600}
   input,select{padding:10px 12px;border-radius:11px;border:1px solid var(--line);font-size:14px;background:var(--field);color:var(--ink);transition:border .15s,box-shadow .15s}
-  input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+  input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(219,39,119,.2)}
+  input:user-invalid{border-color:var(--no);box-shadow:0 0 0 3px rgba(185,28,28,.16)}
+  .field-err{color:var(--no);font-size:12px;font-weight:600;margin-top:4px}
   input[type=range]{padding:0;accent-color:var(--acc);cursor:pointer}
   button{border-radius:11px;border:1px solid var(--line);padding:9px 15px;background:var(--field);font-size:14px;cursor:pointer;color:var(--ink);font-weight:600;transition:.15s}
   button:hover{background:var(--soft)}
   button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-  /* Dica do «★ populares» (popHint): salto + anel dourado, estrelas que se
-     soltam, brilho que atravessa e um «toque fantasma» (desliga/liga). */
-  #fPop{position:relative;isolation:isolate}
-  #fPop.pop-hint{animation:popJump 2.6s cubic-bezier(.3,1.4,.5,1) both}
-  #fPop.pop-hint::before{content:"";position:absolute;inset:-2px;border-radius:13px;pointer-events:none;
-    box-shadow:0 0 0 0 rgba(245,158,11,.7);animation:popRing 2.6s ease-out both}
-  #fPop.pop-hint::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
-    background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 48%,rgba(253,224,71,.6) 52%,transparent 70%) no-repeat;
-    background-size:250% 100%;background-position:150% 0;mix-blend-mode:overlay;animation:popShine 2.6s ease-in-out both}
-  .pop-star{position:absolute;left:50%;top:50%;font-style:normal;font-size:var(--sz);line-height:1;color:var(--gold);
-    pointer-events:none;z-index:2;opacity:0;text-shadow:0 0 6px rgba(245,158,11,.6);
-    animation:popStar 1.1s cubic-bezier(.2,.8,.3,1) calc(.25s + var(--dl)) both}
-  @keyframes popJump{
-    0%{transform:scale(1)} 10%{transform:scale(1.14) rotate(-3deg)} 18%{transform:scale(.97) rotate(2deg)}
-    26%{transform:scale(1.04)} 34%,52%{transform:scale(1)}
-    /* toque fantasma: carrega, desliga, carrega, volta a ligar. As cores
-       ficam fixas fora do toque, senão interpolavam ao longo de segundos. */
-    0%,56%,76%,100%{background:var(--ink);color:var(--card);border-color:var(--ink)}
-    56%{transform:scale(.92)}
-    60%,72%{background:var(--field);color:var(--ink);border-color:var(--gold)}
-    60%{transform:scale(1)} 70%{transform:scale(1)} 74%{transform:scale(.92)}
-    80%{transform:scale(1.07)} 88%,100%{transform:scale(1)}}
-  @keyframes popRing{
-    0%{box-shadow:0 0 0 0 rgba(245,158,11,.75)} 30%{box-shadow:0 0 0 12px rgba(245,158,11,0)}
-    74%{box-shadow:0 0 0 0 rgba(245,158,11,.6)} 100%{box-shadow:0 0 0 14px rgba(245,158,11,0)}}
-  @keyframes popShine{0%,20%{opacity:0;background-position:150% 0} 24%{opacity:1} 48%{opacity:1} 52%,100%{opacity:0;background-position:-60% 0}}
-  @keyframes popStar{
-    0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}
-    20%{opacity:1}
-    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1)}}
-  @media (prefers-reduced-motion:reduce){
-    #fPop.pop-hint{animation:none}
-    #fPop.pop-hint::after,.pop-star{display:none}
-  }
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .presets button{padding:5px 10px;font-size:12px;border-radius:999px}
+  .presets button.on{background:var(--acc);color:var(--accText);border-color:var(--acc)}
+  .filterbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-size:12.5px;color:var(--mut)}
+  .filterbar button{padding:4px 10px;font-size:12px;border-radius:999px;background:var(--hi);color:var(--accD);border-color:var(--acc)}
+  .delta{font-size:12.5px;font-weight:700;color:var(--mut);margin-left:8px;vertical-align:middle}
+  .tip-btn{padding:0 5px;margin-left:4px;border-radius:999px;font-size:10px;line-height:1.4;border:1px solid currentColor;background:transparent;color:inherit;vertical-align:baseline}
+  [popover].tip-pop{max-width:min(340px,calc(100vw - 24px));padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;line-height:1.45;box-shadow:0 12px 30px rgba(15,23,42,.22)}
   .seg{display:flex;background:var(--seg);border-radius:13px;padding:4px;gap:3px}
   .seg button{border:none;background:none;flex:1;padding:9px 6px;border-radius:10px;line-height:1.25;font-weight:600;color:var(--mut)}
   .seg button small{display:block;font-size:10px;font-weight:500}
   .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.12)}
   small{color:var(--mut)}
   .sec{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin:20px 2px 6px}
+  h2.sec-t{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--mut);margin:18px 2px 6px}
   /* ---------- ranking ---------- */
   .tcard{position:relative;overflow:hidden;border-left:none;padding:16px 16px 14px 18px}
   .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--brand,#666)}
   .tcard.first{border:2px solid var(--acc);background:linear-gradient(180deg,var(--hi) 0%,var(--card) 40%)}
-  .rank{font-size:12px;font-weight:800;color:#fff;background:#94a3b8;border-radius:9px;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
-  .tcard.first .rank{background:var(--acc);box-shadow:0 2px 8px rgba(34,197,94,.5)}
-  .ribbon{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:7px;padding:3px 9px;margin-left:8px;vertical-align:middle;box-shadow:0 2px 6px rgba(34,197,94,.4)}
+  .rank{font-size:12px;font-weight:800;color:#fff;background:#64748b;border-radius:9px;min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
+  .tcard.first .rank{background:var(--acc);color:var(--accText);box-shadow:0 2px 8px rgba(219,39,119,.45)}
+  .ribbon{display:inline-block;font-size:11px;font-weight:800;color:var(--accText);background:var(--acc);border-radius:7px;padding:3px 9px;margin-left:8px;vertical-align:middle;box-shadow:0 2px 6px rgba(219,39,119,.35)}
   .total{font-size:26px;font-weight:800;letter-spacing:-.6px}
   .per{font-size:13px;color:var(--mut);font-weight:500}
   .tname{font-size:14.5px;margin-top:3px}
@@ -220,7 +182,7 @@
   details td,details th{border-bottom:1px solid var(--line);padding:6px 2px;text-align:right;font-variant-numeric:tabular-nums}
   details td:first-child,details th:first-child{text-align:left}
   details tr.aplicado{background:var(--hi)}
-  details tr.aplicado td:first-child{box-shadow:inset 3px 0 0 #16a34a}
+  details tr.aplicado td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
   details tr.sub td{font-size:12px;color:var(--mut)}
   details table.cost td:last-child{text-align:right;white-space:nowrap}
   .tag-aplicado{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#166534;background:#dcfce7;border-radius:999px;padding:2px 7px;white-space:nowrap}
@@ -245,12 +207,15 @@
   table.q tr.cheap td{background:var(--hi);font-weight:700}
   table.q th{background:var(--th);position:sticky;top:0;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
   footer{max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:var(--mut)}
-  .scope{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:14px;padding:13px 15px;margin-bottom:14px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
-  .scope h3{margin:0 0 6px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;cursor:pointer}
-  .scope h3 .caret{font-size:11px;color:var(--mut);transition:transform .15s}
-  .scope.closed h3 .caret{transform:rotate(-90deg)}
-  .scope.closed>div{display:none}
-  .scope h3:hover{color:var(--accD)}
+  .scope{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:14px;padding:12px 15px;margin-bottom:14px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+  .scope-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .scope-head h2{margin:0;font-size:14px;font-weight:800}
+  .scope-sum{margin:3px 0 0;font-size:12.5px;color:var(--mut)}
+  .scope-btn{padding:6px 11px;font-size:12.5px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+  .scope-btn .caret{font-size:10px;color:var(--mut);transition:transform .15s}
+  .scope.closed .scope-btn .caret{transform:rotate(-90deg)}
+  .scope.closed .scope-body{display:none}
+  .scope-body{margin-top:8px}
   .scope .hint{font-size:12.5px;color:var(--mut);margin:0 0 8px;line-height:1.5}
   .scope table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
   .scope td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
@@ -261,12 +226,16 @@
   .scope a{color:var(--link);font-weight:600}
   .scope .more{margin-top:9px;font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
   .empty{padding:26px;text-align:center;color:var(--mut)}
-  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-  .modal.on{display:flex}
-  .modal .mbox{background:var(--card);border-radius:18px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
-  .modal .mhead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-  .modal .mbody{padding:14px 16px;overflow:auto;flex:1}
-  .modal .mfoot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+  dialog.modal-dlg{margin:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:720px;width:min(720px,calc(100vw - 24px));max-height:85dvh;box-shadow:0 20px 60px rgba(0,0,0,.28);overscroll-behavior:contain}
+  dialog.modal-dlg[open]{display:flex;flex-direction:column}
+  dialog.modal-dlg::backdrop{background:rgba(15,23,42,.55);overscroll-behavior:contain}
+  dialog.modal-dlg .mhead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  dialog.modal-dlg .mbody{padding:14px 16px;overflow:auto;flex:1}
+  dialog.modal-dlg .mfoot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+  .sum-tbl{margin-top:8px}
+  .sum-tbl table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .sum-tbl th,.sum-tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+  .sum-tbl td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   .mg{margin-bottom:12px}
   .mg h4{font-size:13px;font-weight:700;margin:8px 0 4px;display:flex;align-items:center;gap:6px}
   .mg .mi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px}
@@ -274,21 +243,6 @@
   .mg .mi .nm{flex:1;min-width:0}
   .mg .mi .meta{font-size:11px;color:var(--mut)}
   .mg .mi.fav{background:#fef9c3}
-  .favside{max-width:820px;margin:0 auto 40px;padding:0 14px}
-  .favside .fs-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 4px 20px rgba(15,23,42,.05)}
-  .favside h3{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:0 0 8px}
-  .favside .fs-group{margin-bottom:10px}
-  .favside .fs-group h4{font-size:12px;font-weight:700;margin:6px 0 4px;display:flex;align-items:center;gap:6px}
-  .favside .fs-item{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
-  .favside .fs-item:last-child{border-bottom:none}
-  .favside .fs-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .favside .fs-item .pr{font-weight:700;color:var(--accD);white-space:nowrap}
-  .favside .fs-item button{border:none;background:none;cursor:pointer;color:var(--star);font-size:16px;padding:0 2px}
-  .favside .fs-item button:hover{color:#ef4444}
-  .favside .empty{font-size:12px;color:var(--mut);text-align:center;padding:14px}
-  @media (min-width: 980px) {
-    aside.favside{position:fixed;right:20px;top:70px;width:280px;max-height:calc(100vh - 80px);overflow:auto;margin:0;padding:0}
-  }
   @media (max-width: 520px) {
     .hero .in{padding:22px 14px 18px}
     .hero h1{font-size:24px}
@@ -324,23 +278,21 @@
 <header class="top"><div class="wrap"><a class="logo" href="#/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="logoTxt">Comparador CEME <b>@ O Carro Elétrico</b></span></a><nav><a href="#/" id="nHome">Simular</a><a href="#/comparar" id="nCmp">Indexado vs fixo</a><a href="/assistente" id="nSimple">Assistente</a><a href="/sobre" id="nSobre">Sobre</a><a href="/contactos" id="nContactos">Contactos</a></nav><span class="langs" role="group" aria-label="Idioma / Language"><button data-lang="pt" class="on" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button><button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="uJack"><path d="M0,0 H60 V30 H0 Z"/></clipPath></defs><g clip-path="url(#uJack)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/></g><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg></button></span><button id="themeBtn" class="themebtn" type="button"></button></div></header>
 <div class="hero"><div class="in" id="hero"><h1>Quanto custa <span>carregar agora?</span></h1><p>A ligar ao simulador…</p></div></div>
 <main id="app"></main>
-<div id="favModal" class="modal">
-  <div class="mbox">
-    <div class="mhead"><b id="fmTitle">★ Gerir favoritos</b><button id="closeFavModal">✕</button></div>
-    <div class="mbody">
-      <div class="row" style="margin-bottom:10px">
-        <input id="favSearch" type="search" style="flex:1">
-      </div>
-      <div class="row" style="margin-bottom:10px">
-        <button id="fmPop"></button>
-        <button id="fmBundle"></button>
-        <button id="fmGreen"></button>
-      </div>
-      <div id="favModalList"></div>
+<dialog id="favModal" class="modal-dlg" closedby="any" aria-labelledby="fmTitle">
+  <div class="mhead"><b id="fmTitle">★ Gerir favoritos</b><form method="dialog"><button id="closeFavModal" type="submit" aria-label="Fechar">✕</button></form></div>
+  <div class="mbody">
+    <div class="row" style="margin-bottom:10px">
+      <input id="favSearch" type="search" style="flex:1">
     </div>
-    <div class="mfoot" id="fmFoot"></div>
+    <div class="row" style="margin-bottom:10px">
+      <button id="fmPop" type="button"></button>
+      <button id="fmBundle" type="button"></button>
+      <button id="fmGreen" type="button"></button>
+    </div>
+    <div id="favModalList"></div>
   </div>
-</div>
+  <div class="mfoot" id="fmFoot"></div>
+</dialog>
 <footer id="foot"></footer>
 <script>window.__LANG__=null;</script>
 <script src="/strings.js"></script>
@@ -459,25 +411,50 @@ function setLang(l, persist = true) {
   L = l === 'en' ? 'en' : 'pt';
   document.documentElement.lang = L === 'en' ? 'en' : 'pt-PT';
   if (persist) { try { localStorage.setItem('ceme:lang', L); } catch (e) {} }
-  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === L));
+  document.querySelectorAll('[data-lang]').forEach(b => {
+    const on = b.dataset.lang === L;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   applyChrome();
 }
-// Tema: o <head> já o aplicou; o botão troca-o e guarda a escolha só nesta
-// sessão, como no assistente (mesma chave, por isso as duas páginas
-// concordam).
+// Tema: o <head> (/theme.js) já o aplicou; toggleTheme delega a CEME_THEME
+// com fallback local de 3 estados (auto / claro / escuro) para testes isolados.
+const AUTO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>';
 const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>';
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-const isDark = () => document.documentElement.dataset.theme === 'dark';
+function themePref() {
+  try { const v = localStorage.getItem('ceme.theme'); if (v === 'dark' || v === 'light') return v; } catch (e) {}
+  return null;
+}
 function paintThemeBtn() {
+  if (window.CEME_THEME) { window.CEME_THEME.paint(); return; }
   const b = document.getElementById('themeBtn');
   if (!b) return;
-  b.innerHTML = isDark() ? SUN : MOON;
-  b.title = i18n('theme'); b.setAttribute('aria-label', i18n('theme'));
+  const pref = themePref();
+  const label = i18n(pref === 'dark' ? 'themeDark' : pref === 'light' ? 'themeLight' : 'themeAuto');
+  b.innerHTML = pref === 'dark' ? MOON : pref === 'light' ? SUN : AUTO_ICO;
+  b.title = label; b.setAttribute('aria-label', label);
+  b.dataset.themeState = pref || 'auto';
 }
 function toggleTheme() {
-  const t = isDark() ? 'light' : 'dark';
-  document.documentElement.dataset.theme = t;
-  try { sessionStorage.setItem('ceme:theme', t); } catch (e) {}
+  if (window.CEME_THEME) { window.CEME_THEME.toggle(); return; }
+  const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+  const sysDark = !!(mq && mq.matches);
+  const cur = themePref();
+  const first = sysDark ? 'light' : 'dark';
+  const second = sysDark ? 'dark' : 'light';
+  let next = null;
+  if (!cur) next = first;
+  else if (cur === first) next = second;
+  try {
+    if (next) localStorage.setItem('ceme.theme', next);
+    else localStorage.removeItem('ceme.theme');
+  } catch (e) {}
+  document.documentElement.dataset.theme = next || (sysDark ? 'dark' : 'light');
+  document.documentElement.dataset.themePref = next || 'auto';
+  const m = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+  if (m && m.setAttribute) m.setAttribute('content', next || 'light dark');
   paintThemeBtn();
 }
 function initialLang() {
@@ -496,6 +473,7 @@ function applyChrome() {
   set('nHome', i18n('navHome')); set('nCmp', i18n('navCmp')); set('nSimple', i18n('navAssistant'));
   set('nSobre', i18n('navSobre')); set('nContactos', i18n('navContactos'));
   set('fmTitle', i18n('fmTitle')); set('fmFoot', i18n('fmFoot'));
+  const cfm = document.getElementById('closeFavModal'); if (cfm) cfm.setAttribute('aria-label', i18n('installClose'));
   ph('favSearch', i18n('fmPh'));
   const f = document.getElementById('foot');
   if (f) f.innerHTML = i18n('footScope') + ' <a href="https://www.mobie.pt/custo-do-carregamento" target="_blank" rel="noopener">' + (L === 'en' ? 'Official breakdown ↗' : 'Ver a estrutura oficial ↗') + '</a> · <a href="https://www.mobie.pt/pt/carregarveiculo/faq" target="_blank" rel="noopener">FAQ Mobi.E ↗</a><br><br>' + i18n('footRest') +
@@ -529,6 +507,10 @@ function loadS() {
     S.batCap = num(o.batCap, S.batCap);
     S.batMin = num(o.batMin, S.batMin);
     S.batMax = num(o.batMax, S.batMax);
+    if (S.batMax < 5) S.batMax = 5;
+    if (S.batMax > 100) S.batMax = 100;
+    if (S.batMin < 0) S.batMin = 0;
+    if (S.batMin > S.batMax - 5) S.batMin = Math.max(0, S.batMax - 5);
     S.region = str(o.region, S.region, ['CONT', 'MAD', 'AZO']);
     S.ramal = str(o.ramal, S.ramal, ['BT', 'MT']);
     S.energyMode = str(o.energyMode, S.energyMode, ['kwh', 'bat']);
@@ -573,9 +555,9 @@ function applyQuery() {
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
 }
 function saveS() { try { localStorage.setItem('ceme:S', JSON.stringify(S)); } catch (e) {} }
-const S = { kwh: 40, region: 'CONT', scopeClosed: false, omie: 0.20, omieAuto: true, omieVazio: 0.20, omieFora: 0.20, volt: '', ramal: 'BT', green: false, nobundle: false, popular: true, popularPicked: false, favonly: false, q: '', idx: 'luzigas-casa-mt', fix: 'atlante-mt',
+const S = { kwh: 40, region: 'CONT', scopeClosed: true, omie: 0.20, omieAuto: true, omieVazio: 0.20, omieFora: 0.20, volt: '', ramal: 'BT', green: false, nobundle: false, popular: true, popularPicked: false, favonly: false, q: '', idx: 'luzigas-casa-mt', fix: 'atlante-mt',
   energyMode: 'kwh', batCap: 60, batMin: 20, batMax: 80,
-  chargeAt: null, forceServerTime: false, serverNow: null };
+  chargeAt: null, forceServerTime: false, serverNow: null, whenPick: false };
 
 // O fuso do browser: a hora de relógio que se mostra ao utilizador é a
 // dele. O backend guarda tudo em UTC e só converte aqui, na apresentação.
@@ -609,8 +591,13 @@ function perWhen() {
 function toIsoDisplay(iso) {
   return CEME_TZ.toWall(iso ? new Date(iso) : new Date(), regionTz());
 }
+function toLocalInput(iso) {
+  const wall = toIsoDisplay(iso);
+  return wall ? wall.replace(/\//g, '-').replace(' ', 'T') : '';
+}
 function fromIsoDisplay(v) {
-  const at = CEME_TZ.fromWall(v, regionTz());
+  const norm = String(v || '').trim().replace(/-/g, '/').replace('T', ' ');
+  const at = CEME_TZ.fromWall(norm, regionTz());
   return at ? at.toISOString() : null;
 }
 
@@ -620,22 +607,26 @@ function fromIsoDisplay(v) {
 const NOTE_KEY = { AC_DC_FLAT: 'noteACDC' };
 function noteText(code) { return i18n(NOTE_KEY[code] || code); }
 
+function tipBadge(id, cls, label, tip) {
+  const pid = 'tip-' + esc(id);
+  return `<span class="badge ${cls}" title="${esc(tip)}">${label}<button type="button" class="tip-btn" popovertarget="${pid}" data-action="tip" data-id="${pid}" aria-label="${esc(label)}">?</button></span><div id="${pid}" popover="auto" class="tip-pop">${esc(tip)}</div>`;
+}
 function badges(q) {
   let b = `<span class="badge">${q.schedule === 'SIMPLES' ? i18n('simple') : i18n('biHourly', { c: esc(cycName(q.cycle)) })}</span>`;
   b += `<span class="badge ${q.kind === 'INDEXED' ? 'idx' : ''}">${q.kind === 'INDEXED' ? i18n('idxOmie') : i18n('fixedPrice')}</span>`;
   if (q.kind === 'INDEXED') b += `<span class="badge idx">K = ${fmtNum(q.k)}</span>`;
   if (q.green) b += `<span class="badge grn">${i18n('green')}</span>`;
   if (q.popular) b += `<span class="badge">${i18n('tagPopular')}</span>`;
-  if (q.bundle) b += `<span class="badge bnd" title="${i18n('bundleTip')}">${i18n('needsHome')}</span>`;
-  if (q.notes) b += `<span class="badge ac" title="${esc(noteText(q.notes))}">${i18n('acOnly')}</span>`;
+  if (q.bundle) b += tipBadge(q.id + '-bnd', 'bnd', i18n('needsHome'), i18n('bundleTip'));
+  if (q.notes) b += tipBadge(q.id + '-ac', 'ac', i18n('acOnly'), noteText(q.notes));
   // activation_stale: o CEME ainda publica a taxa de activação legal do ano
   // anterior. Mostra-se um aviso, mas a conta usa o valor publicado.
-  if (q.activation_stale) b += `<span class="badge wr" title="${i18n('egmeStaleTip', { act: fmtNum(q.activation), legal: fmtNum(q.egme_legal) })}">${i18n('egmeStale')}</span>`;
+  if (q.activation_stale) b += tipBadge(q.id + '-egme', 'wr', i18n('egmeStale'), i18n('egmeStaleTip', { act: fmtNum(q.activation), legal: fmtNum(q.egme_legal) }));
   if (q.warning) b += `<span class="badge wr">${esc(i18n(q.warning === 'OMIE_CONT_REF' ? 'warnOmieCont' : q.warning))}</span>`;
   // O CEME factura pela média do OMIE da sessão; aqui só se cota um quarto.
-  if (q.billing === 'MEDIA_SESSAO') b += `<span class="badge wr" title="${i18n('sessionTip')}">${i18n('tagSession')}</span>`;
+  if (q.billing === 'MEDIA_SESSAO') b += tipBadge(q.id + '-ses', 'wr', i18n('tagSession'), i18n('sessionTip'));
   if (!((',' + (q.avail || 'CONT') + ',').includes(',' + S.region + ','))) b += `<span class="badge">${i18n('soldIn', { r: esc(q.avail) })}</span>`;
-  if (q.estimated) b += `<span class="badge est" title="${i18n('estTip')}">~</span>`;
+  if (q.estimated) b += tipBadge(q.id + '-est', 'est', '~', i18n('estTip'));
   return b;
 }
 // A conta, linha a linha: as mesmas parcelas arredondadas que dão o total
@@ -710,17 +701,18 @@ function heatOf(preco, lo, hi) {
   return Math.log(preco / lo) / Math.log(hi / lo);
 }
 
-function card(q, i, max, lo, hi) {
+function card(q, i, max, lo, hi, bestTotal) {
   const on = favs().includes(q.id);
   const first = i === 0;
+  const delta = !first && Number.isFinite(bestTotal) && q.totalEur > bestTotal ? `<span class="delta">${i18n('moreThanBest', { d: fmtNum((q.totalEur - bestTotal).toFixed(2)) })}</span>` : '';
   return `<div class="card tcard ${first ? 'first' : ''}" style="--brand:${safeBrand(q.brand)}">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div style="display:flex;gap:12px;align-items:flex-start;flex:1"><span class="rank">${i + 1}</span>
-      <div style="flex:1"><div><span class="total">${eur(q.totalEur)}</span>${first ? `<span class="ribbon">${i18n('cheapest')}</span>` : ''}</div>
+      <div style="flex:1"><div><span class="total">${eur(q.totalEur)}</span>${first ? `<span class="ribbon">${i18n('cheapest')}</span>` : delta}</div>
         <div class="per">${perWhen()} <b>${esc(perName(q.period))}</b> · ${kwhe(q.totalEur / effKwh())} ${i18n('inclVat')} · ${kwhTxt()} kWh</div>
         <div class="tname"${q.notes ? ` title="${esc(noteText(q.notes))}"` : ''}><b>${esc(q.ceme)}</b> — ${esc(tariffName(q.name))}</div>
         <div>${badges(q)}</div></div></div>
-      <button class="favbtn ${on ? 'f' : ''}" data-action="fav" data-id="${esc(q.id)}" title="${i18n('saveFav')}">${on ? '★' : '☆'}</button>
+      <button type="button" class="favbtn ${on ? 'f' : ''}" data-action="fav" data-id="${esc(q.id)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${i18n('saveFav')}" title="${i18n('saveFav')}">${on ? '★' : '☆'}</button>
     </div>
     <div class="bar"><i style="width:${Math.max(4, Math.round(100 * q.totalEur / max))}%;background:${heatColor(heatOf(q.totalEur, lo, hi))}"></i></div>${detail(q)}</div>`;
 }
@@ -755,8 +747,8 @@ function filtered() {
 function heroHome(items) {
   const best = items[0];
   document.getElementById('hero').innerHTML = `<h1>${i18n('h1a')}<span>${i18n('h1b')}</span></h1>
-    <p>${kwhTxt()} kWh · <b>${R().nome}</b> <small style="color:#9fc3ae">(${R().iva} · ${R().fuso})</small> · ${AT ? locDate(AT) : ''}</p>
-    <p class="scope-hint" data-action="scopeHint" style="cursor:pointer">${i18n('scopeHint')}</p>
+    <p>${kwhTxt()} kWh · <b>${R().nome}</b> <small style="color:#fbcfe8">(${R().iva} · ${R().fuso})</small> · ${AT ? locDate(AT) : ''}</p>
+    <p class="scope-hint" data-action="scopeHint" style="cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${i18n('scopeHint')}</span></p>
     <div class="live">${best ? `<span class="pill"><span class="livedot"></span>${i18n('nowPrefix')} <b>${esc(best.ceme)}</b> ${eur(best.totalEur)}</span>` : ''}
     <span class="pill">${i18n('avg')} <b>${AVG != null ? eur(AVG) : '—'}</b></span>
     <span class="pill">${items.length} ${i18n('nTariffs')}</span></div>`;
@@ -766,23 +758,24 @@ const CUSTO_MOBIE = 'https://www.mobie.pt/custo-do-carregamento';
 
 // Aviso de âmbito: o simulador só cobre a parcela de energia. É a peça
 // mais fácil de ler à pressa e a mais fácil de interpretar mal, por isso
-// fica sempre visível (resumida no hero, detalhada aqui).
+// fica sempre visível (resumida no hero e em 1 linha aqui; detalhada ao expandir).
 function scopeBox() {
   return `<div class="scope${S.scopeClosed ? ' closed' : ''}" id="scopeBox">
-    <h3 data-action="scopeToggle">
-      <span class="caret">▼</span> ${i18n('scopeTitle')}
-    </h3>
-    <div>
+    <div class="scope-head">
+      <div><h2>${i18n('scopeTitle')}</h2><p class="scope-sum">${i18n('scopeSummary')}</p></div>
+      <button type="button" class="scope-btn" id="scopeToggle" data-action="scopeToggle" aria-expanded="${S.scopeClosed ? 'false' : 'true'}"><span class="caret" aria-hidden="true">▼</span> <span id="scopeBtnTxt">${i18n(S.scopeClosed ? 'scopeOpen' : 'scopeHide')}</span></button>
+    </div>
+    <div class="scope-body">
       <p class="hint">${i18n('scopeHint2')}</p>
       <table>
-        <tr><td>${i18n('rowCeme')}</td><td class="yes">✅ ${i18n('yes')}</td></tr>
-        <tr><td>${i18n('rowTar')}</td><td class="yes">✅ ${i18n('yesTar')}</td></tr>
-        <tr><td>${i18n('rowIec')}</td><td class="yes">✅ ${i18n('yes')}</td></tr>
-        <tr><td>${i18n('rowVat', { rate: R().vat + '%' })}</td><td class="yes">✅ ${i18n('yes')}</td></tr>
-        <tr><td>${i18n('rowEgme')}</td><td class="yes">✅ ${i18n('yesEgme')}</td></tr>
-        <tr><td>${i18n('rowOpc')}</td><td class="no">❌ ${i18n('no')}</td></tr>
-        <tr><td>${i18n('rowOpcEgme')}</td><td class="no">❌ ${i18n('no')}</td></tr>
-        <tr><td>${i18n('rowOther')}</td><td class="no">❌ ${i18n('no')}</td></tr>
+        <tr><td>${i18n('rowCeme')}</td><td class="yes">✓ ${i18n('yes')}</td></tr>
+        <tr><td>${i18n('rowTar')}</td><td class="yes">✓ ${i18n('yesTar')}</td></tr>
+        <tr><td>${i18n('rowIec')}</td><td class="yes">✓ ${i18n('yes')}</td></tr>
+        <tr><td>${i18n('rowVat', { rate: R().vat + '%' })}</td><td class="yes">✓ ${i18n('yes')}</td></tr>
+        <tr><td>${i18n('rowEgme')}</td><td class="yes">✓ ${i18n('yesEgme')}</td></tr>
+        <tr><td>${i18n('rowOpc')}</td><td class="no">× ${i18n('no')}</td></tr>
+        <tr><td>${i18n('rowOpcEgme')}</td><td class="no">× ${i18n('no')}</td></tr>
+        <tr><td>${i18n('rowOther')}</td><td class="no">× ${i18n('no')}</td></tr>
       </table>
       <div class="warn">${i18n('scopeWarn')}</div>
       <div class="more">
@@ -793,49 +786,91 @@ function scopeBox() {
   </div>`;
 }
 
-function vHome() {
-  const items = filtered();
+function filterBarHtml(items) {
+  const total = dedupByRamal(LAST).length;
+  if (!total) return '';
+  if (S.popular && items.length < total) {
+    return `<div class="filterbar" id="filterBar"><span>${i18n('showingPop', { n: items.length, total })}</span><button type="button" data-action="showAll">${i18n('showAllBtn')}</button></div>`;
+  }
+  return `<div class="filterbar" id="filterBar"><span>${i18n('showingCount', { n: items.length, total })}</span></div>`;
+}
+function listHtml(items) {
   const prices = LAST.map(q => q.totalEur).filter(Number.isFinite);
   const max = Math.max(...prices, 1), lo = Math.min(...prices), hi = Math.max(...prices);
+  const bestTotal = items[0]?.totalEur;
+  return items.map((q, i) => card(q, i, max, lo, hi, bestTotal)).join('') || `<div class="empty">${i18n('noRes')}</div>`;
+}
+function renderList() {
+  const items = filtered();
+  heroHome(items);
+  const fb = document.getElementById('filterBar');
+  if (fb) fb.outerHTML = filterBarHtml(items);
+  const lst = document.getElementById('list');
+  if (lst) lst.innerHTML = listHtml(items);
+}
+function whenPresetAt(kind) {
+  const tz = regionTz();
+  const wall = CEME_TZ.toWall(new Date(S.serverNow || Date.now()), tz);
+  const [dPart] = wall.split(' ');
+  const [y, mo, d] = dPart.split('/').map(Number);
+  if (kind === 'tonight') return CEME_TZ.zoned(y, mo, d, 23, 0, tz).toISOString();
+  if (kind === 'tomorrow') {
+    const nxt = new Date(Date.UTC(y, mo - 1, d + 1));
+    return CEME_TZ.zoned(nxt.getUTCFullYear(), nxt.getUTCMonth() + 1, nxt.getUTCDate(), 9, 0, tz).toISOString();
+  }
+  return null;
+}
+function vHome() {
+  const items = filtered();
   heroHome(items);
   const kwhView = S.energyMode === 'kwh';
-  return scopeBox() + `<div class="card" style="background:linear-gradient(180deg,var(--hi) 0%,var(--card) 60%)">
+  const whenVal = S.chargeAt ? toLocalInput(S.chargeAt) : toLocalInput(S.serverNow || new Date().toISOString());
+  const whenMode = !S.chargeAt ? 'now' : (S.whenPick ? 'pick' : 'custom');
+  return scopeBox() + `<form id="simForm" class="card" style="background:linear-gradient(180deg,var(--hi) 0%,var(--card) 60%)" novalidate>
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <div><small style="color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:1px">${i18n('kwhIn')}</small>
         <div class="bigkwh" style="font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--accD)">${kwhTxt()} <span style="font-size:18px;color:var(--mut)">kWh</span></div></div>
-      <div class="seg" style="min-width:220px"><button data-em="kwh" class="${S.energyMode==='kwh'?'on':''}">${i18n('modeKwh')}</button><button data-em="bat" class="${S.energyMode==='bat'?'on':''}">${i18n('modeBat')}</button></div>
-      <div class="seg" style="min-width:120px"><button data-ramal="BT" class="${S.ramal === 'BT' ? 'on' : ''}" title="${i18n('ramalTip')}">BT</button><button data-ramal="MT" class="${S.ramal === 'MT' ? 'on' : ''}" title="${i18n('ramalTip')}">MT</button></div>
+      <div class="seg" style="min-width:220px"><button type="button" data-em="kwh" aria-pressed="${S.energyMode==='kwh'?'true':'false'}" class="${S.energyMode==='kwh'?'on':''}">${i18n('modeKwh')}</button><button type="button" data-em="bat" aria-pressed="${S.energyMode==='bat'?'true':'false'}" class="${S.energyMode==='bat'?'on':''}">${i18n('modeBat')}</button></div>
+      <div class="seg" style="min-width:120px"><button type="button" data-ramal="BT" aria-pressed="${S.ramal==='BT'?'true':'false'}" class="${S.ramal === 'BT' ? 'on' : ''}" title="${i18n('ramalTip')}">BT</button><button type="button" data-ramal="MT" aria-pressed="${S.ramal==='MT'?'true':'false'}" class="${S.ramal === 'MT' ? 'on' : ''}" title="${i18n('ramalTip')}">MT</button></div>
     </div>
     ${kwhView ? `
-      <div class="row" style="margin-top:10px"><label class="fl grow">${i18n('kwh')}<input id="kwh" type="number" value="${esc(S.kwh)}" min="1" step="0.5" style="font-size:18px;font-weight:700"></label>
-      <label class="fl grow">${i18n('search')}<input id="q" type="search" value="${esc(S.q)}" placeholder="${i18n('searchPh')}"></label></div>` :
+      <div class="row" style="margin-top:10px"><div class="grow"><label class="fl">${i18n('kwh')}<input id="kwh" type="number" inputmode="decimal" value="${esc(S.kwh)}" min="0.1" max="1000" step="0.5" style="font-size:18px;font-weight:700"></label>
+        <div class="presets">${[20, 40, 60].map(v => `<button type="button" data-kwh-preset="${v}" class="${Number(S.kwh) === v ? 'on' : ''}">${v} kWh</button>`).join('')}</div></div>
+      <search class="grow"><label class="fl grow">${i18n('search')}<input id="q" type="search" value="${esc(S.q)}" placeholder="${i18n('searchPh')}"></label></search></div>` :
       `<div style="margin-top:10px">
-        <div class="row"><label class="fl" style="width:110px">${i18n('capacity')}<input id="batCap" type="number" value="${esc(S.batCap)}" min="1" step="1"></label>
+        <div class="row"><label class="fl" style="width:110px">${i18n('capacity')}<input id="batCap" type="number" inputmode="numeric" value="${esc(S.batCap)}" min="1" max="300" step="1"></label>
         <div class="grow" style="display:flex;flex-direction:column;gap:6px">
-          <label class="fl">${i18n('min')} ${esc(S.batMin)}%<input id="batMin" type="range" min="0" max="100" step="5" value="${esc(S.batMin)}"></label>
-          <label class="fl">${i18n('max')} ${esc(S.batMax)}%<input id="batMax" type="range" min="0" max="100" step="5" value="${esc(S.batMax)}"></label>
+          <label class="fl">${i18n('min')} <span id="batMinV">${esc(S.batMin)}</span>%<input id="batMin" type="range" min="0" max="95" step="5" value="${esc(S.batMin)}"></label>
+          <label class="fl">${i18n('max')} <span id="batMaxV">${esc(S.batMax)}</span>%<input id="batMax" type="range" min="5" max="100" step="5" value="${esc(S.batMax)}"></label>
         </div></div>
         <small id="batNote" style="display:block;margin-top:4px">${i18n('chargingFrom', { a: esc(S.batMin), b: esc(S.batMax), c: kwhTxt() })}</small>
-        <div class="row" style="margin-top:6px"><label class="fl grow">${i18n('search')}<input id="q" type="search" value="${esc(S.q)}" placeholder="${i18n('searchPh')}"></label></div>
+        <search class="row" style="margin-top:6px"><label class="fl grow">${i18n('search')}<input id="q" type="search" value="${esc(S.q)}" placeholder="${i18n('searchPh')}"></label></search>
       </div>`}
     <div class="row" style="margin-top:10px"><div class="seg grow" role="group" aria-label="${i18n('region')}">
-      ${Object.entries(REG()).map(([k, v]) => `<button data-r="${k}" class="${k === S.region ? 'on' : ''}">${v.nome}<small>${v.iva}</small></button>`).join('')}
+      ${Object.entries(REG()).map(([k, v]) => `<button type="button" data-r="${k}" aria-pressed="${k === S.region ? 'true' : 'false'}" class="${k === S.region ? 'on' : ''}">${v.nome}<small>${v.iva}</small></button>`).join('')}
     </div></div>
     <div class="row" style="margin-top:10px">
-      <button id="fGreen" class="${S.green ? 'on' : ''}">${i18n('fGreen')}</button>
-      <button id="fPop" class="${S.popular ? 'on' : ''}">${i18n('fPopular')}</button>
-      <button id="fBundle" class="${S.nobundle ? 'on' : ''}">${i18n('fNoBundle')}</button>
-      <button id="fFav">${S.favonly ? i18n('fFavOn') : i18n('fFavOff')}</button>
-      <button id="openFavModal">${i18n('fFavMgr', { n: favs().length })}</button>
+      <button type="button" id="fGreen" aria-pressed="${S.green ? 'true' : 'false'}" class="${S.green ? 'on' : ''}">${i18n('fGreen')}</button>
+      <button type="button" id="fPop" aria-pressed="${S.popular ? 'true' : 'false'}" class="${S.popular ? 'on' : ''}">${i18n('fPopular')}</button>
+      <button type="button" id="fBundle" aria-pressed="${S.nobundle ? 'true' : 'false'}" class="${S.nobundle ? 'on' : ''}">${i18n('fNoBundle')}</button>
+      <button type="button" id="fFav" aria-pressed="${S.favonly ? 'true' : 'false'}" class="${S.favonly ? 'on' : ''}">${S.favonly ? i18n('fFavOn') : i18n('fFavOff')}</button>
+      <button type="button" id="openFavModal">${i18n('fFavMgr', { n: favs().length })}</button>
     </div>
-    <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
-      <label class="fl grow">${i18n('when')}<input id="when" type="text" value="${S.chargeAt ? toIsoDisplay(S.chargeAt) : toIsoDisplay(S.serverNow || new Date().toISOString())}" placeholder="${i18n('whenPh')}" pattern="\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}" style="width:100%"></label>
-      <button id="nowBtn" style="align-self:flex-end">${i18n('now')}</button>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+      <div class="presets" style="margin-bottom:8px">
+        <button type="button" id="nowBtn" data-when="now" class="${whenMode === 'now' ? 'on' : ''}">${i18n('now')}</button>
+        <button type="button" data-when="tonight">${i18n('tonight')} (23:00)</button>
+        <button type="button" data-when="tomorrow">${i18n('tomorrow')} (09:00)</button>
+        <button type="button" data-when="pick" class="${whenMode === 'pick' ? 'on' : ''}">${i18n('pick')}</button>
+      </div>
+      <label class="fl grow">${i18n('when')} (${esc(R().fuso)})<input id="when" type="datetime-local" value="${esc(whenVal)}" aria-describedby="whenErr" style="width:100%"></label>
+      <div id="whenErr" class="field-err" hidden></div>
     </div>
     <small style="display:block;margin-top:4px">${S.chargeAt ? i18n('tFixed') : (S.forceServerTime ? i18n('tSkew') : i18n('tBrowser')) + i18n('tMode')}</small>
-  </div>
-    <div class="sec-t">${i18n('ranking')} · ${R().nome}</div>
-    <div id="list">${items.map((q, i) => card(q, i, max, lo, hi)).join('') || `<div class="empty">${i18n('noRes')}</div>`}</div>`;
+  </form>
+    <h2 class="sec-t">${i18n('ranking')} · ${R().nome}</h2>
+    ${filterBarHtml(items)}
+    <div id="list">${listHtml(items)}</div>`;
 }
 const FM = { q: '', volt: '', pop: false, bundle: false, green: false };
 function renderFavModal() {
@@ -849,10 +884,9 @@ function renderFavModal() {
     (!FM.bundle || tf.bundle) &&
     (!FM.green || tf.green) &&
     (!q || searchText(tf).toLowerCase().includes(q)));
-  const groups = {};
-  for (const tf of items) (groups[tf.ceme] = groups[tf.ceme] || []).push(tf);
-  box.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'pt')).map(ceme => {
-    const qs = [...groups[ceme]].sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+  const groups = Object.groupBy ? Object.groupBy(items, tf => tf.ceme) : items.reduce((acc, tf) => ((acc[tf.ceme] = acc[tf.ceme] || []).push(tf), acc), {});
+  box.innerHTML = Object.keys(groups).toSorted((a, b) => a.localeCompare(b, 'pt')).map(ceme => {
+    const qs = groups[ceme].toSorted((a, b) => a.name.localeCompare(b.name, 'pt'));
     const color = safeBrand(qs[0].brand);
     return `<div class="mg"><h4><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${color}"></span>${esc(ceme)} <small style="color:var(--mut)">(${qs.length})</small></h4>` +
       qs.map(tf => `<div class="mi ${fav.includes(tf.id)?'fav':''}" data-action="fav" data-id="${esc(tf.id)}"><span class="nm">${esc(tariffName(tf.name))}<br><span class="meta">${tf.kind==='INDEXED'?i18n('kIndexed'):i18n('kFixed')}${tf.bundle?' · '+i18n('tagBundle'):''}${tf.popular?' · '+i18n('tagPopular'):''}${tf.green?' · '+i18n('tagGreen'):''}</span></span><span>${fav.includes(tf.id)?'★':'☆'}</span></div>`).join('') +
@@ -865,23 +899,35 @@ function toggleFav(id) {
   try { localStorage.setItem('ceme:favs', JSON.stringify(f)); } catch (e) {} // idem modo privado
   saveS();
   route();
-  if (document.getElementById('favModal')?.classList.contains('on')) renderFavModal();
+  const dlg = document.getElementById('favModal');
+  if (dlg && (dlg.open || dlg.classList.contains('on'))) renderFavModal();
 }
 
 // Cliques nos elementos que os templates desenham (cartões, modal de
 // favoritos, aviso de âmbito): cada um leva data-action, e data-id quando
-// precisa, e este listener único faz o resto. Não há onclick= no HTML porque o
-// CSP da página só deixa correr os scripts com o hash autorizado
-// (PAGE_SECURITY em backend/src/http/pages.js). Um listener no document
-// também serve o que for desenhado depois: não é preciso ligar nada de novo a
-// cada render.
+// precisa, e este listener único faz o resto.
 const ACTIONS = {
   fav: el => toggleFav(el.dataset.id),
   scopeHint: () => document.getElementById('scopeBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
   scopeToggle: () => {
     S.scopeClosed = !S.scopeClosed;
     saveS();
-    document.getElementById('scopeBox').classList.toggle('closed', S.scopeClosed);
+    const box = document.getElementById('scopeBox');
+    if (box) box.classList.toggle('closed', S.scopeClosed);
+    const btn = document.getElementById('scopeToggle');
+    if (btn) btn.setAttribute('aria-expanded', S.scopeClosed ? 'false' : 'true');
+    const txt = document.getElementById('scopeBtnTxt');
+    if (txt) txt.textContent = i18n(S.scopeClosed ? 'scopeOpen' : 'scopeHide');
+  },
+  showAll: () => {
+    S.popular = false;
+    S.popularPicked = true;
+    saveS();
+    route();
+  },
+  tip: el => {
+    const p = document.getElementById(el.dataset.id);
+    if (p && typeof p.showPopover !== 'function') p.hidden = !p.hidden;
   },
   reload: () => location.reload(),
 };
@@ -896,7 +942,7 @@ document.addEventListener('click', e => {
 // a lista mudar de ordem ao trocar a bandeira.
 const byAlpha = (a, b) => a.ceme.localeCompare(b.ceme, 'pt') || a.name.localeCompare(b.name, 'pt');
 function opt(list, sel) {
-  return [...list].sort(byAlpha).map(q => `<option value="${esc(q.id)}" ${q.id === sel ? 'selected' : ''}>${esc(q.ceme)} — ${esc(tariffName(q.name))}</option>`).join('');
+  return list.toSorted(byAlpha).map(q => `<option value="${esc(q.id)}" ${q.id === sel ? 'selected' : ''}>${esc(q.ceme)} — ${esc(tariffName(q.name))}</option>`).join('');
 }
 function vCmp() {
   document.getElementById('hero').innerHTML = `<h1>${i18n('cmpH1a')}<span>${i18n('cmpH1b')}</span></h1><p>${i18n('cmpSub', { r: R().nome, v: R().iva })}</p>`;
@@ -914,31 +960,31 @@ function vCmp() {
   return `<div class="card"><div class="row">
     <label class="fl grow">${i18n('lIndexed')}<select id="cmpIdx" style="width:100%">${opt(idx, S.idx)}</select></label>
     <label class="fl grow">${i18n('lFixed')}<select id="cmpFix" style="width:100%">${opt(fix, S.fix)}</select></label></div>
-    <div class="row" style="margin-top:8px"><label class="fl grow">${i18n('omieRef')}<input id="cmpOmie" type="range" min="0.05" max="0.40" step="0.005" value="${esc(S.omie)}" style="width:100%"></label><b id="cmpOmieV">${esc(Number(S.omie).toFixed(3))}</b></div>
+    <div class="row" style="margin-top:8px"><label class="fl grow">${i18n('omieRef')}<input id="cmpOmie" type="range" min="0.05" max="0.40" step="0.005" value="${esc(S.omie)}" style="width:100%"></label><b id="cmpOmieV">${esc(Number(S.omie).toFixed(3))}</b>${S.omieAuto === false ? `<button type="button" id="resetOmieAuto" style="padding:5px 10px;font-size:12px">${i18n('backAutoOmie')}</button>` : ''}</div>
     <div class="kpi" id="cmpKpi" style="margin-top:10px"></div></div>
-    <div class="sec-t">${i18n('last60')}</div>
+    <h2 class="sec-t">${i18n('last60')}</h2>
     <div id="cmpChart"><div class=card>${i18n('calcHist')}</div></div>
-    <div class="sec-t">${i18n('whenCharge')}</div>
+    <h2 class="sec-t" id="qHead">${i18n('whenCharge')}</h2>
     <div id="cmpQ"><div class=card>${i18n('calcQ')}</div></div>
 `;
 }
 function svgChart(days, a, b) {
-  const W = 680, H = 230, P = 36;
+  const W = 680, H = 240, P = 42;
   const all = days.flatMap(d => [d.vaz, d.fora, b.vaz, b.fora]).filter(Number.isFinite);
   const lo = Math.min(...all), hi = Math.max(...all), span = (hi - lo) || 1;
   const X = i => P + i * (W - 2 * P) / Math.max(days.length - 1, 1);
   const Y = v => H - P - (v - lo) / span * (H - 2 * P);
   const line = (f, c, dash) => `<polyline fill="none" style="stroke:${c}" stroke-width="2.2" ${dash ? `stroke-dasharray="${dash}"` : ''} points="${days.map((d, i) => `${X(i).toFixed(1)},${Y(f(d)).toFixed(1)}`).join(' ')}"/>`;
   const wins = days.map((d, i) => d.fora < b.fora ? i : -1).filter(i => i >= 0);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(i18n('last60'))}">
     <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1d4ed8" stop-opacity=".35"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></linearGradient></defs>
-    <text x="${P}" y="15" font-size="11" style="fill:var(--mut)">${esc(days[0].date)} → ${esc(days[days.length - 1].date)} · ${cycName(a.cycle)}${i18n('chartDays', { n: days.length })}</text>
-    <text x="4" y="${Y(hi)}" font-size="10" style="fill:var(--mut)">${hi.toFixed(2)}</text>
-    <text x="4" y="${Y(lo) + 10}" font-size="10" style="fill:var(--mut)">${lo.toFixed(2)}</text>
+    <text x="${P}" y="18" font-size="12" style="fill:var(--mut)">${esc(days[0].date)} → ${esc(days[days.length - 1].date)} · ${cycName(a.cycle)}${i18n('chartDays', { n: days.length })}</text>
+    <text x="4" y="${Y(hi) + 4}" font-size="12" style="fill:var(--mut)">${hi.toFixed(2)}</text>
+    <text x="4" y="${Y(lo) + 4}" font-size="12" style="fill:var(--mut)">${lo.toFixed(2)}</text>
     ${[0.25, 0.5, 0.75].map(f => { const y = P + f * (H - 2 * P); return `<line x1="${P}" y1="${y}" x2="${W - 8}" y2="${y}" style="stroke:var(--grid)"/>`; }).join('')}
     ${line(d => d.fora, 'var(--cIdx)')}${line(d => d.vaz, 'var(--cIdxOff)')}
     ${line(() => b.fora, 'var(--cFix)', '7 4')}${line(() => b.vaz, 'var(--cFixOff)', '7 4')}
-    ${wins.map(i => `<circle cx="${X(i).toFixed(1)}" cy="${Y(days[i].fora).toFixed(1)}" r="3" style="fill:var(--cIdx)"/>`).join('')}
+    ${wins.map(i => `<circle cx="${X(i).toFixed(1)}" cy="${Y(days[i].fora).toFixed(1)}" r="3.2" style="fill:var(--cIdx)"/>`).join('')}
   </svg><div class="legend"><span style="color:var(--cIdx)">━ ${i18n('legendIdxPeak')}</span> · <span style="color:var(--cIdxOff)">━ ${i18n('legendIdxOff')}</span> · <span style="color:var(--cFix)">┄ ${i18n('legendFixed')}</span> · <span style="color:var(--cIdx)">●</span> ${i18n('legendWins')}</div>`;
 }
 // Colapsa quartos em faixas contíguas: 10:30, 10:45, 11:00 -> "10:30–11:15".
@@ -947,7 +993,7 @@ function svgChart(days, a, b) {
 // rótulos misturava-os), e na de Março o relógio salta das 00:45 para as
 // 02:00 sem que haja buraco nenhum.
 function ranges(quarters) {
-  const qs = [...quarters].sort((a, b) => (a.utc < b.utc ? -1 : 1));
+  const qs = quarters.toSorted((a, b) => (a.utc < b.utc ? -1 : 1));
   const out = [];
   let first = null, last = null;
   for (const q of qs) {
@@ -966,7 +1012,7 @@ async function loadQuarters(a, date) {
     // As horas mostram-se no relógio da região do carregamento, que é onde se
     // lêem os períodos (vazio/fora).
     const q = await api(`/v1/indexed/quarters?tariff=${a.id}&region=${S.region}&tz=${encodeURIComponent(regionTz())}${S.fix ? '&fixed=' + S.fix : ''}${date ? '&date=' + date : ''}`);
-    const byPrice = [...q.quarters].sort((x, y) => x.price - y.price);
+    const byPrice = q.quarters.toSorted((x, y) => x.price - y.price);
     const wins = ranges(byPrice.slice(0, 8));
 
     // "Onde o indexado ganha ao fixo" é diferente de "os 8 mais baratos": o
@@ -977,22 +1023,25 @@ async function loadQuarters(a, date) {
       : q.wins.idx ? i18n('vsFixed', { w: q.wins.idx, n: q.wins.total }) + (faixasIdx.length ? ' — ' + faixasIdx.join(' · ') : '')
       : i18n('vsFixedNone');
 
-    const show = (window._qOrder === 'price' ? byPrice : q.quarters);
+    const baseShow = (window._qOrder === 'price' ? byPrice : q.quarters);
+    const show = (temFixo && window._qOnlyIdx) ? baseShow.filter(x => x.winner === 'IDX') : baseShow;
     box.innerHTML = `<div class=card><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px">
       <div><b style="font-size:16px">${esc(q.date)}</b> · ${esc(a.ceme)} — ${esc(tariffName(a.name))} <small>(K=${fmtNum(q.k)}, CGS=${fmtNum(q.cgs)})</small>${q.estimated ? ` <span class="badge bnd">${i18n('omipEst')}</span>` : q.estimatedFrom ? ` <span class="badge bnd">${i18n('omipFrom', { t: q.estimatedFrom })}</span>` : ''}</div>
       <small style="color:var(--mut)">${esc(q.source)}</small></div>
       <div class="row" style="margin:8px 0">
-        <div style="flex:1;display:flex;gap:4px;flex-wrap:wrap">${(q.days || []).map(d => `<button data-d="${esc(d)}" class="${d === q.date ? 'on' : ''}" style="padding:5px 9px;font-size:12px">${esc(d.slice(5))}</button>`).join('')}</div>
-        <div style="display:flex;gap:4px"><button id="qTime" style="padding:5px 9px;font-size:12px" class="${window._qOrder !== 'price' ? 'on' : ''}">${i18n('byTime')}</button><button id="qPrice" style="padding:5px 9px;font-size:12px" class="${window._qOrder === 'price' ? 'on' : ''}">${i18n('cheapestQ')}</button></div>
+        <div style="flex:1;display:flex;gap:4px;flex-wrap:wrap">${(q.days || []).map(d => `<button type="button" data-d="${esc(d)}" class="${d === q.date ? 'on' : ''}" style="padding:5px 9px;font-size:12px">${esc(d.slice(5))}</button>`).join('')}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap"><button type="button" id="qTime" style="padding:5px 9px;font-size:12px" class="${window._qOrder !== 'price' ? 'on' : ''}">${i18n('byTime')}</button><button type="button" id="qPrice" style="padding:5px 9px;font-size:12px" class="${window._qOrder === 'price' ? 'on' : ''}">${i18n('cheapestQ')}</button>${temFixo ? `<button type="button" id="qOnlyIdx" aria-pressed="${window._qOnlyIdx ? 'true' : 'false'}" style="padding:5px 9px;font-size:12px" class="${window._qOnlyIdx ? 'on' : ''}">${i18n('onlyIdxWins')}</button>` : ''}</div>
       </div>
       <small style="display:block;margin-top:6px">${i18n('eightCheap')} <b>${wins.join(' · ') || '—'}</b></small>
       <small style="display:block;margin-top:4px;color:${temFixo ? 'var(--ink)' : 'var(--mut)'}">${resumo}</small>
-      <div class="qwrap" style="margin-top:8px"><table class="q"><tr><th>${i18n('thTime')}</th><th${temFixo ? ` title="${i18n('thCycTip')}"` : ''}>${i18n(temFixo ? 'thCyc' : 'period')}</th><th>${i18n('thOmie')}</th><th>${i18n('thIdx')}</th>${temFixo ? `<th>${i18n('thFix')}</th><th>${i18n('thWin')}</th>` : ''}</tr>
+      <div class="qwrap" role="region" tabindex="0" aria-labelledby="qHead" style="margin-top:8px"><table class="q"><tr><th>${i18n('thTime')}</th><th${temFixo ? ` title="${i18n('thCycTip')}"` : ''}>${i18n(temFixo ? 'thCyc' : 'period')}</th><th>${i18n('thOmie')}</th><th>${i18n('thIdx')}</th>${temFixo ? `<th>${i18n('thFix')}</th><th>${i18n('thWin')}</th>` : ''}</tr>
       ${show.map(x => `<tr class="${x.winner === 'IDX' ? 'win-idx' : x.winner === 'FIX' ? 'win-fix' : ''}${x.cheap ? ' cheap' : ''}"><td>${x.start}–${x.end}${x.cheap ? ' ★' : ''}</td><td>${temFixo ? `${perShort(x.period)}·${perShort(x.fixPeriod || x.period)}` : perName(x.period)}</td><td>${x.omieMwh.toFixed(1)}</td><td class="p-idx">${x.price.toFixed(4)}</td>${temFixo ? `<td class="p-fix">${x.fixed == null ? '—' : x.fixed.toFixed(4)}</td><td class="w">${x.winner === 'IDX' ? i18n('winIdx') : x.winner === 'FIX' ? i18n('winFix') : x.winner === 'EQ' ? i18n('winEq') : '—'}</td>` : ''}</tr>`).join('')}
       </table></div>
       ${temFixo ? `<small style="display:block;margin-top:6px">${i18n('qCompareNote')}</small>` : ''}</div>`;
     document.getElementById('qTime').onclick = () => { window._qOrder = 'time'; loadQuarters(a, q.date); };
     document.getElementById('qPrice').onclick = () => { window._qOrder = 'price'; loadQuarters(a, q.date); };
+    const qOnly = document.getElementById('qOnlyIdx');
+    if (qOnly) qOnly.onclick = () => { window._qOnlyIdx = !window._qOnlyIdx; loadQuarters(a, q.date); };
     box.querySelectorAll('[data-d]').forEach(x => x.onclick = () => loadQuarters(a, x.dataset.d));
   } catch (e) {
     box.innerHTML = `<div class=card>${i18n('qUnavailable')}</div>`;
@@ -1027,8 +1076,18 @@ async function loadCmp() {
     // breakeven: a mesma fórmula ao contrário (espelha breakevenOmie no backend)
     const be = yn ? ((fixedFora - a.cgs - (tar.FORA_VAZIO || 0)) / loss) - a.k
       : ((fixedFora - (tar.FORA_VAZIO || 0)) / loss) - a.k - a.cgs;
+    const foras = days.map(x => x.fora).filter(Number.isFinite);
+    const dMin = foras.length ? Math.min(...foras).toFixed(4) : '—';
+    const dMax = foras.length ? Math.max(...foras).toFixed(4) : '—';
+    const dAvg = foras.length ? (foras.reduce((s, v) => s + v, 0) / foras.length).toFixed(4) : '—';
     document.getElementById('cmpChart').innerHTML = svgChart(days, a, { vaz: b.prices.VAZIO ?? b.prices.UNICO, fora: fixedFora }) +
-      `<div class=card><small>${i18n('winsTxt', { w: wins, d: days.length, be: be.toFixed(3), src: esc(daily.source), cache: daily.cached ? i18n('cache') : '' })}</small></div>`;
+      `<div class=card><small>${i18n('winsTxt', { w: wins, d: days.length, be: be.toFixed(3), src: esc(daily.source), cache: daily.cached ? i18n('cache') : '' })}</small>
+      <details class="sum-tbl"><summary>${i18n('chartTableBtn')}</summary><table>
+        <tr><td>${i18n('chartStatMin')}</td><td>${dMin} €/kWh</td></tr>
+        <tr><td>${i18n('chartStatAvg')}</td><td>${dAvg} €/kWh</td></tr>
+        <tr><td>${i18n('chartStatMax')}</td><td>${dMax} €/kWh</td></tr>
+        <tr><td>${i18n('chartStatBe')}</td><td>${be.toFixed(3)} €/kWh</td></tr>
+      </table></details></div>`;
   } catch (e) {
     document.getElementById('cmpChart').innerHTML = `<div class=card>${i18n('histUnavail')}</div>`;
   }
@@ -1059,66 +1118,108 @@ async function refresh() {
 }
 async function route() {
   const cmp = location.hash.startsWith('#/comparar');
-  document.getElementById('nHome').classList.toggle('on', !cmp);
-  document.getElementById('nCmp').classList.toggle('on', cmp);
+  const nH = document.getElementById('nHome'), nC = document.getElementById('nCmp');
+  nH.classList.toggle('on', !cmp);
+  nC.classList.toggle('on', cmp);
+  nH.setAttribute('aria-current', !cmp ? 'page' : 'false');
+  nC.setAttribute('aria-current', cmp ? 'page' : 'false');
   document.getElementById('app').innerHTML = cmp ? vCmp() : vHome();
   if (!cmp) {
+    const simForm = document.getElementById('simForm');
+    if (simForm) simForm.onsubmit = e => e.preventDefault();
     const R2 = () => refresh().catch(e => console.warn('[ceme] refresh falhou:', e.message)).then(route);
-    // Mudar kWh <-> bateria muda a energia, logo obriga a recalcular. O botão
-    // marca-se logo, e o resto redesenha-se quando chega a resposta.
+    // Mudar kWh <-> bateria muda a energia, logo obriga a recalcular.
     document.querySelectorAll('[data-em]').forEach(x => x.onclick = () => {
       S.energyMode = x.dataset.em;
-      document.querySelectorAll('[data-em]').forEach(b => b.classList.toggle('on', b === x));
+      document.querySelectorAll('[data-em]').forEach(b => { b.classList.toggle('on', b === x); b.setAttribute('aria-pressed', b === x ? 'true' : 'false'); });
       R2();
     });
     const kwhEl = document.getElementById('kwh');
-    if (kwhEl) kwhEl.onchange = e => { S.kwh = Number(e.target.value || 40); R2(); };
+    if (kwhEl) kwhEl.onchange = e => { const v = Number(e.target.value); if (Number.isFinite(v) && v >= 0.1) { S.kwh = Math.min(1000, v); R2(); } };
+    document.querySelectorAll('[data-kwh-preset]').forEach(b => b.onclick = () => { S.kwh = Number(b.dataset.kwhPreset); R2(); });
     const batCapEl = document.getElementById('batCap');
     if (batCapEl) batCapEl.onchange = e => { S.batCap = Number(e.target.value || 60); R2(); };
     const batMinEl = document.getElementById('batMin');
-    // Durante o arrasto do slider só se mexem os números que dependem dele.
-    // Redesenhar tudo substituía o próprio slider a meio do gesto. O
-    // redesenho completo fica para o `change`, quando o utilizador larga.
+    const batMaxEl = document.getElementById('batMax');
     const liveKwh = () => {
       const big = document.querySelector('.bigkwh');
       if (big) big.innerHTML = `${kwhTxt()} <span style="font-size:18px;color:var(--mut)">kWh</span>`;
       const note = document.getElementById('batNote');
       if (note) note.textContent = i18n('chargingFrom', { a: S.batMin, b: S.batMax, c: kwhTxt() });
+      const minV = document.getElementById('batMinV'); if (minV) minV.textContent = String(S.batMin);
+      const maxV = document.getElementById('batMaxV'); if (maxV) maxV.textContent = String(S.batMax);
     };
-    if (batMinEl) batMinEl.oninput = e => { S.batMin = Number(e.target.value); liveKwh(); };
-    const batMaxEl = document.getElementById('batMax');
-    if (batMaxEl) batMaxEl.oninput = e => { S.batMax = Number(e.target.value); liveKwh(); };
+    if (batMinEl) batMinEl.oninput = e => {
+      S.batMin = Math.min(Number(e.target.value), S.batMax - 5);
+      e.target.value = String(S.batMin);
+      liveKwh();
+    };
+    if (batMaxEl) batMaxEl.oninput = e => {
+      S.batMax = Math.max(Number(e.target.value), S.batMin + 5);
+      e.target.value = String(S.batMax);
+      liveKwh();
+    };
     if (batMinEl) batMinEl.onchange = () => R2();
     if (batMaxEl) batMaxEl.onchange = () => R2();
     document.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { S.region = x.dataset.r; R2(); });
     const q = document.getElementById('q');
-    if (q) q.oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; route(); const q2 = document.getElementById('q'); if (q2) { q2.focus(); q2.setSelectionRange(pos, pos); } };
+    if (q) q.oninput = e => { S.q = e.target.value; renderList(); saveS(); };
     document.querySelectorAll('[data-ramal]').forEach(x => x.onclick = () => { S.ramal = x.dataset.ramal; route(); });
     const fG = document.getElementById('fGreen'); if (fG) fG.onclick = () => { S.green = !S.green; route(); };
     const fP = document.getElementById('fPop'); if (fP) fP.onclick = () => { S.popular = !S.popular; S.popularPicked = true; fP.classList.toggle('on', S.popular); route(); };
     const fB = document.getElementById('fBundle'); if (fB) fB.onclick = () => { S.nobundle = !S.nobundle; route(); };
     const fF = document.getElementById('fFav'); if (fF) fF.onclick = () => { S.favonly = !S.favonly; route(); };
+    const dlg = document.getElementById('favModal');
     const ofm = document.getElementById('openFavModal');
-    if (ofm) ofm.onclick = () => { document.getElementById('favModal').classList.add('on'); renderFavModal(); };
+    if (ofm && dlg) ofm.onclick = () => {
+      renderFavModal();
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.classList.add('on');
+    };
+    if (dlg) {
+      dlg.onclose = () => route();
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        dlg.onclick = e => {
+          if (e.target !== dlg) return;
+          const r = dlg.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+        };
+      }
+    }
     const cfm = document.getElementById('closeFavModal');
-    if (cfm) cfm.onclick = () => { document.getElementById('favModal').classList.remove('on'); route(); };
+    if (cfm && dlg) cfm.onclick = () => { if (typeof dlg.close === 'function') dlg.close(); else { dlg.classList.remove('on'); route(); } };
     const fsm = document.getElementById('favSearch');
     if (fsm) fsm.oninput = e => { FM.q = e.target.value; renderFavModal(); };
     const fmPop = document.getElementById('fmPop'); if (fmPop) fmPop.onclick = () => { FM.pop = !FM.pop; fmPop.classList.toggle('on', FM.pop); renderFavModal(); };
     const fmBun = document.getElementById('fmBundle'); if (fmBun) fmBun.onclick = () => { FM.bundle = !FM.bundle; fmBun.classList.toggle('on', FM.bundle); renderFavModal(); };
     const fmGrn = document.getElementById('fmGreen'); if (fmGrn) fmGrn.onclick = () => { FM.green = !FM.green; fmGrn.classList.toggle('on', FM.green); renderFavModal(); };
     const whenEl = document.getElementById('when');
-    // Uma data ilegível fica marcada como erro e não recalcula (em vez de
-    // voltar em silêncio a "agora").
+    const whenErr = document.getElementById('whenErr');
     if (whenEl) whenEl.onchange = e => {
       const at = fromIsoDisplay(e.target.value);
-      if (!at) { e.target.setCustomValidity(i18n('whenBad')); e.target.reportValidity(); return; }
+      if (!at) {
+        e.target.setCustomValidity(i18n('whenBad'));
+        e.target.setAttribute('aria-invalid', 'true');
+        if (whenErr) { whenErr.textContent = i18n('whenBad'); whenErr.hidden = false; }
+        return;
+      }
       e.target.setCustomValidity('');
+      e.target.removeAttribute('aria-invalid');
+      if (whenErr) { whenErr.textContent = ''; whenErr.hidden = true; }
+      S.whenPick = true;
       S.chargeAt = at; R2();
     };
-    if (whenEl) whenEl.oninput = e => e.target.setCustomValidity('');
-    const nowBtn = document.getElementById('nowBtn');
-    if (nowBtn) nowBtn.onclick = () => { S.chargeAt = null; R2(); };
+    if (whenEl) whenEl.oninput = e => {
+      e.target.setCustomValidity('');
+      e.target.removeAttribute('aria-invalid');
+      if (whenErr) { whenErr.textContent = ''; whenErr.hidden = true; }
+    };
+    document.querySelectorAll('[data-when]').forEach(b => b.onclick = () => {
+      const k = b.dataset.when;
+      if (k === 'now') { S.chargeAt = null; S.whenPick = false; R2(); }
+      else if (k === 'tonight' || k === 'tomorrow') { S.chargeAt = whenPresetAt(k); S.whenPick = false; R2(); }
+      else if (k === 'pick') { S.whenPick = true; if (whenEl) whenEl.focus(); }
+    });
   } else {
     // Com a lista ainda a carregar, vCmp() não desenha os dropdowns, por
     // isso os elementos abaixo podem não existir.
@@ -1127,11 +1228,12 @@ async function route() {
     if (cmpFix) cmpFix.onchange = e => { S.fix = e.target.value; loadCmp(); };
     if (cmpOmie) {
       cmpOmie.oninput = e => { document.getElementById('cmpOmieV').textContent = Number(e.target.value).toFixed(3); };
-      cmpOmie.onchange = e => { S.omie = Number(e.target.value); S.omieVazio = S.omie; S.omieFora = S.omie; S.omieAuto = false; refresh().catch(e => console.warn('[ceme] refresh falhou:', e.message)).then(loadCmp); };
+      cmpOmie.onchange = e => { S.omie = Number(e.target.value); S.omieVazio = S.omie; S.omieFora = S.omie; S.omieAuto = false; refresh().catch(e => console.warn('[ceme] refresh falhou:', e.message)).then(() => { const b = document.getElementById('resetOmieAuto'); if (!b) route(); else loadCmp(); }); };
     }
+    const rAuto = document.getElementById('resetOmieAuto');
+    if (rAuto) rAuto.onclick = () => { S.omieAuto = true; loadOmieRef().then(route); };
     if (cmpIdx) loadCmp();
   }
-  watchPopHint();
   saveS();
 }
 // Vai buscar o OMIE de referência em segundo plano: com a BD vazia pode
@@ -1178,64 +1280,6 @@ async function init() {
   }
   route();           // pinta já
   await loadOmieRef(); // e depois acerta o OMIE e repinta
-  // Só depois do último redesenho automático: um route() a meio cortava a
-  // animação.
-  armPopHint();
-}
-// Dica animada no botão «★ populares»: a lista vem filtrada por omissão e
-// quem chega não percebe que pode ver todos os tarifários. Toca nas primeiras
-// visitas (POP_HINT_MAX), nunca mais depois de o utilizador mexer no botão, e
-// só quando o botão está à vista (no telemóvel fica abaixo da dobra).
-// Sequência (~2,6 s, CSS em .pop-hint): o botão salta com um anel dourado,
-// soltam-se estrelas, um brilho atravessa-o e faz um «toque fantasma»
-// (desliga e volta a ligar) para mostrar que é um interruptor.
-const POP_HINT_MAX = 3;
-let popArmed = false, popObs = null;
-function armPopHint() {
-  try {
-    if (S.popularPicked || !(Number(localStorage.getItem('ceme:popHint') || 0) < POP_HINT_MAX)) return;
-  } catch (e) { return; }
-  popArmed = true;
-  watchPopHint();
-}
-// route() substitui o botão a cada redesenho, por isso volta-se a observar o
-// novo (chamado no fim de route()).
-function watchPopHint() {
-  if (!popArmed) return;
-  if (popObs) popObs.disconnect();
-  const b = document.getElementById('fPop');
-  if (!b) return;
-  if (typeof IntersectionObserver !== 'function') { popArmed = false; playPopHint(); return; }
-  popObs = new IntersectionObserver(es => {
-    if (!es.some(e => e.isIntersecting)) return;
-    popObs.disconnect(); popArmed = false;
-    setTimeout(playPopHint, 350); // deixa o olho chegar ao botão
-  }, { threshold: 1 });
-  popObs.observe(b);
-}
-function playPopHint() {
-  try {
-    const b = document.getElementById('fPop');
-    if (!b || S.popularPicked) return;
-    localStorage.setItem('ceme:popHint', String(Number(localStorage.getItem('ceme:popHint') || 0) + 1));
-    const stars = [];
-    for (let i = 0; i < 9; i++) {
-      const s = document.createElement('i');
-      s.className = 'pop-star';
-      s.setAttribute('aria-hidden', 'true');
-      s.textContent = '★';
-      // em leque à volta do botão, com distâncias e tamanhos um pouco ao acaso
-      const a = (i / 9) * Math.PI * 2 + Math.random() * 0.5, d = 34 + Math.random() * 26;
-      s.style.setProperty('--dx', `${(Math.cos(a) * d * 1.6).toFixed(0)}px`);
-      s.style.setProperty('--dy', `${(Math.sin(a) * d).toFixed(0)}px`);
-      s.style.setProperty('--rot', `${(Math.random() * 360 - 180).toFixed(0)}deg`);
-      s.style.setProperty('--sz', `${(9 + Math.random() * 8).toFixed(0)}px`);
-      s.style.setProperty('--dl', `${(Math.random() * 0.15).toFixed(2)}s`);
-      b.appendChild(s); stars.push(s);
-    }
-    b.classList.add('pop-hint');
-    setTimeout(() => { b.classList.remove('pop-hint'); stars.forEach(s => s.remove()); }, 2800);
-  } catch (e) { /* sem localStorage ou sem DOM: fica sem dica */ }
 }
 window.addEventListener('hashchange', route);
 init();</script>

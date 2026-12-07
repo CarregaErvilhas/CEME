@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/a11y.js"></script>
@@ -15,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="description" content="Como contactar o Comparador CEME: email, Messenger e GitHub issues para reportar problemas e sugestões.">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#22c55e">
+<meta name="theme-color" content="#db2777">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,7 +34,7 @@
     <a href="/simulador" id="nSim"></a>
     <a href="/assistente" id="nAssistant"></a>
     <a href="/sobre" id="nSobre"></a>
-    <a href="/contactos" id="nContactos" class="on"></a>
+    <a href="/contactos" id="nContactos" class="on" aria-current="page"></a>
   </nav>
   <span class="langs" role="group" aria-label="Idioma / Language">
     <button data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button>
@@ -70,7 +72,7 @@ function chrome() {
   set('nAssistant', t('navAssistant'));
   set('nSobre', t('navSobre'));
   set('nContactos', t('navContactos'));
-  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  document.querySelectorAll('[data-lang]').forEach(b => { const on = b.dataset.lang === LANG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   if (window.CEME_THEME) CEME_THEME.paint();
 }
 

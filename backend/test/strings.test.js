@@ -117,8 +117,8 @@ describe('dicionário partilhado (strings.js)', () => {
   }
 
   it('nenhuma chave é declarada sem uso em nenhuma página', () => {
-    // pwa.js monta o «Instalar app» com as chaves install* do `common`.
-    const tudo = Object.values(PAGES).join('\n') + read('pwa.js');
+    // pwa.js monta o «Instalar app» e theme.js pinta os rótulos dos 3 estados do tema.
+    const tudo = Object.values(PAGES).join('\n') + read('pwa.js') + read('theme.js');
     const mortas = [];
     for (const ns of NS) {
       for (const k of chaves(ns, 'pt')) {
