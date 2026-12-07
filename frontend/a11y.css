@@ -64,6 +64,8 @@ html:root[data-paleta="daltonismo"][data-theme="dark"] {
   --charge: #56b4e9;
 }
 html:root[data-paleta="daltonismo"] nav a.on { background: #56B4E9; color: #00243a; }
+html:root[data-paleta="daltonismo"] .next { color: #fff; }
+html:root[data-paleta="daltonismo"][data-theme="dark"] .next { color: #00243a; }
 
 /* ---------- contraste elevado ---------- */
 html:root[data-contraste="mais"] {

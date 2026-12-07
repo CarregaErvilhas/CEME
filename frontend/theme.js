@@ -18,10 +18,15 @@
     pt: { themeAuto: 'Tema: automático (sistema)', themeLight: 'Tema: claro', themeDark: 'Tema: escuro' },
     en: { themeAuto: 'Theme: automatic (system)', themeLight: 'Theme: light', themeDark: 'Theme: dark' }
   };
-  function chosen() {
-    try { var t = localStorage.getItem(KEY); if (t === 'dark' || t === 'light') return t; } catch (e) {}
-    return null;
+  var memPref = null;
+  function readStorage() {
+    try {
+      var t = localStorage.getItem(KEY);
+      memPref = (t === 'dark' || t === 'light') ? t : null;
+    } catch (e) {}
+    return memPref;
   }
+  function chosen() { return memPref; }
   function syncScheme(pref) {
     var m = document.querySelector && document.querySelector('meta[name="color-scheme"]');
     if (m && m.setAttribute) m.setAttribute('content', pref || 'light dark');
@@ -49,23 +54,25 @@
     var pref = chosen();
     var first = sysDark ? 'light' : 'dark';
     var second = sysDark ? 'dark' : 'light';
+    var next = !pref ? first : (pref === first ? second : null);
+    memPref = next;
     try {
-      if (!pref) localStorage.setItem(KEY, first);
-      else if (pref === first) localStorage.setItem(KEY, second);
+      if (next) localStorage.setItem(KEY, next);
       else localStorage.removeItem(KEY);
     } catch (e) {}
     apply();
   }
+  readStorage();
   apply();
   if (mq && mq.addEventListener) mq.addEventListener('change', apply);
   if (g.addEventListener) {
     g.addEventListener('storage', function (e) {
-      if (!e || e.key === KEY || e.key === null) apply();
+      if (!e || e.key === KEY || e.key === null) { readStorage(); apply(); }
     });
   }
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.getElementById('themeBtn');
-    if (b) b.onclick = toggle;
+    if (b && !(b.dataset && b.dataset.act)) b.onclick = toggle;
     paint();
   });
   g.CEME_THEME = { paint: paint, toggle: toggle, apply: apply, pref: chosen };

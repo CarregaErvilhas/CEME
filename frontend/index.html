@@ -607,9 +607,10 @@ function fromIsoDisplay(v) {
 const NOTE_KEY = { AC_DC_FLAT: 'noteACDC' };
 function noteText(code) { return i18n(NOTE_KEY[code] || code); }
 
+const HAS_POPOVER = typeof HTMLElement === 'function' && 'popover' in HTMLElement.prototype;
 function tipBadge(id, cls, label, tip) {
   const pid = 'tip-' + esc(id);
-  return `<span class="badge ${cls}" title="${esc(tip)}">${label}<button type="button" class="tip-btn" popovertarget="${pid}" data-action="tip" data-id="${pid}" aria-label="${esc(label)}">?</button></span><div id="${pid}" popover="auto" class="tip-pop">${esc(tip)}</div>`;
+  return `<span class="badge ${cls}" title="${esc(tip)}">${label}<button type="button" class="tip-btn" popovertarget="${pid}" data-action="tip" data-id="${pid}" aria-label="${esc(label)}">?</button></span><div id="${pid}" popover="auto" class="tip-pop"${HAS_POPOVER ? '' : ' hidden'}>${esc(tip)}</div>`;
 }
 function badges(q) {
   let b = `<span class="badge">${q.schedule === 'SIMPLES' ? i18n('simple') : i18n('biHourly', { c: esc(cycName(q.cycle)) })}</span>`;
@@ -810,7 +811,8 @@ function renderList() {
 }
 function whenPresetAt(kind) {
   const tz = regionTz();
-  const wall = CEME_TZ.toWall(new Date(S.serverNow || Date.now()), tz);
+  const base = S.forceServerTime && S.serverNow ? new Date(S.serverNow) : new Date();
+  const wall = CEME_TZ.toWall(base, tz);
   const [dPart] = wall.split(' ');
   const [y, mo, d] = dPart.split('/').map(Number);
   if (kind === 'tonight') return CEME_TZ.zoned(y, mo, d, 23, 0, tz).toISOString();

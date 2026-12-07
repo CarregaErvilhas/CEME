@@ -45,8 +45,8 @@
     tr.ilha td { background: color-mix(in srgb, var(--acc) 6%, transparent); }
     tr.futuro td { font-style: italic; opacity: .78; }
     @container (width < 640px) {
-      table, thead, tbody, tr, th, td { display: block; }
-      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      table, tbody, tr, td { display: block; }
+      thead { display: none; }
       tbody tr { border-bottom: 2px solid var(--line); padding: 8px 10px; }
       tbody tr:last-child { border-bottom: 0; }
       tbody td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 10px; text-align: right; white-space: normal; }
@@ -229,6 +229,7 @@
       chrome();
       const sortOpts = [
         ['ceme', t('thCeme')], ['name', t('thTariff')], ['volt', t('thVolt')],
+        ['op', t('thOp')], ['cycle', t('thCycle')],
         ['peak', t('thCheias')], ['off', t('thVazio')], ['act', t('thAct')],
         ['pop', t('thPop')], ['bundle', t('thBundle')], ['id', t('thId')],
       ];
