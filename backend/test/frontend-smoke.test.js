@@ -132,7 +132,7 @@ describe('smoke do frontend', () => {
 
   it('a conta linha a linha: energia+TAR, IEC, ativação, IVA e total — e só separa o que se sabe', () => {
     const junto = run(`detail(q)`, `setLang('pt', false); const q = ${JSON.stringify(FIXED())};`);
-    for (const k of ['energia + TAR', 'IEC', 'Taxa de activação', 'total sem IVA', 'IVA (23%)', '9.11€']) {
+    for (const k of ['energia + TAR', 'IEC', 'Taxa de ativação', 'total sem IVA', 'IVA (23%)', '9.11€']) {
       assert.ok(junto.includes(k), `falta "${k}" na conta`);
     }
     assert.ok(!/<tr class="sub"><td>&nbsp;&nbsp;energia<\/td><td>\d/.test(junto), 'sem separação conhecida não há linha de energia à parte');

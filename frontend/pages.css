@@ -13,6 +13,7 @@
   --card: #fff; --soft: #f8fafc;
   --ital: #334155; --hi: #fdf2f8; --sep: #cbd5e1;
 }
+:root[data-theme="light"] { color-scheme: light; }
 /* Tema escuro: só nas páginas que carregam /theme.js, que põe data-theme no
    <html>. A header e o hero são escuros nos dois temas. */
 :root[data-theme="dark"] {
@@ -56,15 +57,11 @@ nav a.on { background: var(--acc); color: var(--accText); font-weight: 800; }
   nav { order: 3; flex: 1 0 100%; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   nav::-webkit-scrollbar { display: none; }
 }
-.langs { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
-.langs button { padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; font-size: 0; opacity: .45; transition: opacity .15s; }
-.langs button svg { display: block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); }
-.langs button svg { height: 15px; }
-.langs button[data-lang="pt"] svg { width: 26.25px; }
-.langs button[data-lang="en"] svg { width: 30px; }
-.langs button:hover { opacity: .9; }
-.langs button.on { opacity: 1; }
-.langs button.on svg { box-shadow: 0 0 0 1.5px #fff; }
+.langs { display: flex; gap: 4px; align-items: center; flex: 0 0 auto; }
+.langs button { min-width: 28px; min-height: 28px; padding: 4px 8px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 7px; background: none; color: #cbd5e1; font: 700 12.5px/1 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.langs button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.langs button.on, .langs button[aria-pressed="true"] { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .55); color: #fff; }
+@media (pointer: coarse) { .langs button { min-width: 44px; min-height: 44px; } }
 /* botão de tema (theme.js), na header escura */
 .themebtn { flex: 0 0 auto; width: 32px; height: 32px; padding: 0; margin-left: 4px; border: 0; border-radius: 8px; background: none; color: #cbd5e1; display: grid; place-items: center; cursor: pointer; }
 .themebtn:hover { background: rgba(255, 255, 255, .08); color: #fff; }

@@ -7,7 +7,7 @@
  * nomes das páginas nunca se cruzam, e um teste garante que nenhuma chave se
  * repete entre `common` e um namespace.
  *
- * Regras: PT e EN têm exactamente as mesmas chaves e os mesmos placeholders
+ * Regras: PT e EN têm exatamente as mesmas chaves e os mesmos placeholders
  * (`{n}`, `{v}`, …); nada de valores duplicados em dois sítios — se duas
  * páginas dizem o mesmo, a chave vive em `common`.
  */
@@ -37,17 +37,17 @@
       soldIn: 'comercializado em: {r}',
       search: 'Pesquisar',
       tonight: 'Esta noite', tomorrow: 'Amanhã de manhã', pick: 'Escolher',
-      // indexados que o CEME factura pela média do OMIE da sessão
+      // indexados que o CEME fatura pela média do OMIE da sessão
       // (`billing: 'MEDIA_SESSAO'` no /v1/simulate)
       tagSession: 'média OMIE da sessão',
-      sessionTip: 'Este CEME cobra o OMIE pela média simples do preço de cada hora em que o carro esteve ligado, do início ao fim da sessão — contam também as horas parado depois de carregar —, e não pelo quarto de hora em que cada kWh entrou. Este simulador cota só um quarto de hora (o do início), por isso o valor facturado pode ser bem diferente.',
+      sessionTip: 'Este CEME cobra o OMIE pela média simples do preço de cada hora em que o carro esteve ligado, do início ao fim da sessão — contam também as horas parado depois de carregar —, e não pelo quarto de hora em que cada kWh entrou. Este simulador cota só um quarto de hora (o do início), por isso o valor faturado pode ser bem diferente.',
       retry: 'Tentar outra vez', now: 'Agora', kwhIn: 'Energia a carregar',
       // chrome partilhado por todas as páginas
       logoA: 'Comparador CEME', logoB: '@ O Carro Elétrico',
       navSim: 'Simulador', navAssistant: 'Assistente',
       navSobre: 'Sobre', navContactos: 'Contactos', navPriv: 'Privacidade',
       footNote: 'Ferramenta comunitária, sem fins lucrativos.',
-      // links para os outros projectos d'O Carro Elétrico, no rodapé de todas
+      // links para os outros projetos d'O Carro Elétrico, no rodapé de todas
       // as páginas
       footSister: 'Também d\'O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/" target="_blank" rel="noopener">ohmigo</a>, o custo de carregar em cada posto, no ChatGPT e no Claude · <a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener">mapa dos postos de carregamento</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/grupo">todos os sites do grupo</a>',
       // «Instalar app» (pwa.js monta o aviso e os passos; install.js escolhe os do browser). As listas são passos numerados.
@@ -153,32 +153,32 @@
         // âmbito
         scopeTitle: 'Isto é só uma parte do custo de carregamento',
         scopeHint2: 'O custo de um carregamento na rede Mobi.E é composto por várias parcelas. Este simulador calcula <b>apenas a parcela de energia</b>.',
-        rowCeme: 'Tarifário do CEME (venda de electricidade)',
+        rowCeme: 'Tarifário do CEME (venda de eletricidade)',
         rowTar: 'TAR (Tarifas de Acesso às Redes)',
         rowIec: 'IEC (Imposto Especial sobre o Consumo)',
         rowVat: 'IVA ({rate} nesta região)',
-        rowEgme: 'EGME — taxa de activação da CEME',
+        rowEgme: 'EGME — taxa de ativação da CEME',
         rowOpc: '<b>Tarifa OPC — utilização do posto</b>',
-        rowOpcEgme: 'EGME cobrada pelo OPC directamente',
+        rowOpcEgme: 'EGME cobrada pelo OPC diretamente',
         rowOther: 'Outros serviços (ex. apps, seguros)',
         yes: 'sim', no: 'não',
         yesTar: 'incluída no €/kWh', yesEgme: 'embutida no tarifário',
-        scopeWarn: '<b>O valor apresentado é o mínimo da parcela de energia.</b> A factura final será maior, por causa da <b>tarifa de utilização do posto (OPC)</b> — cada operador define a sua e pode ser €/kWh, €/minuto ou €/sessão. O valor está sempre publicado no próprio posto, e varia de posto para posto dentro da mesma rede.',
+        scopeWarn: '<b>O valor apresentado é o mínimo da parcela de energia.</b> A fatura final será maior, por causa da <b>tarifa de utilização do posto (OPC)</b> — cada operador define a sua e pode ser €/kWh, €/minuto ou €/sessão. O valor está sempre publicado no próprio posto, e varia de posto para posto dentro da mesma rede.',
         linkCost: 'Estrutura oficial do custo ↗', linkFaq: 'FAQ da Mobi.E ↗',
         // energia
-        modeKwh: 'kWh directo', modeBat: 'bateria %',
-        ramalTip: 'Tensão da instalação (afecta a TAR). BT = baixa tensão, MT = média tensão.',
+        modeKwh: 'kWh direto', modeBat: 'bateria %',
+        ramalTip: 'Tensão da instalação (afeta a TAR). BT = baixa tensão, MT = média tensão.',
         kwh: 'kWh', searchPh: 'ex. luzigas, ACP, EDP…',
         capacity: 'Capacidade (kWh)', min: 'Mínimo', max: 'Máximo',
         chargingFrom: 'Carrega de {a}% a {b}% → {c} kWh',
         region: 'Região',
         fFavOn: '★ favoritos', fFavOff: '☆ favoritos', fFavMgr: '★ gerir favoritos ({n})',
         when: 'Data/hora do carregamento', whenBad: 'Data/hora inválida.',
-        tFixed: 'Hora fixa seleccionada — a usar o instante indicado.',
+        tFixed: 'Hora fixa selecionada — a usar o instante indicado.',
         tSkew: 'Relógio do browser desviado >5 min do servidor — a usar hora do servidor.',
         tBrowser: 'A usar hora do browser.', tMode: ' · modo “agora”.',
         ranking: 'Ranking', noRes: 'Sem resultados — ajusta os filtros.',
-        showingPop: 'A mostrar {n} de {total} tarifários (filtro populares activo)',
+        showingPop: 'A mostrar {n} de {total} tarifários (filtro populares ativo)',
         showingCount: 'A mostrar {n} de {total} tarifários',
         showAllBtn: 'Ver todos',
         moreThanBest: '+{d} € face ao #1',
@@ -186,13 +186,13 @@
         biHourly: 'Bi-horária · {c}', cycDaily: 'ciclo diário',
         cycWeekly: 'ciclo semanal', cycSimple: 'tarifa simples',
         idxOmie: 'Indexado OMIE', fixedPrice: 'Preço fixo', green: 'energia verde',
-        needsHome: 'preço com condições', bundleTip: 'Preço condicionado a ter outra relação com a CEME — contrato de electricidade doméstica, subscrição, associação, ou colaborador. Vem da coluna «Bundles» do simulador original: não significa só «cliente casa».',
+        needsHome: 'preço com condições', bundleTip: 'Preço condicionado a ter outra relação com a CEME — contrato de eletricidade doméstica, subscrição, associação, ou colaborador. Vem da coluna «Bundles» do simulador original: não significa só «cliente casa».',
         estTip: 'preço estimado, não retirado do tarifário publicado pelo CEME',
         cheapest: 'MAIS BARATO', rightNowIn: 'neste momento em', atTimeIn: 'às {t} em', inclVat: 'com IVA',
         saveFav: 'guardar nos favoritos',
         breakdown: 'Composição do preço', period: 'Período', noVat: '€/kWh s/ IVA*',
         periodUsed: 'aplicado', rowEnergy: 'energia', rowTar: 'TAR',
-        kwhVat: '{k} kWh s/ IVA', activation: 'Taxa de activação', formula: 'Fórmula',
+        kwhVat: '{k} kWh s/ IVA', activation: 'Taxa de ativação', formula: 'Fórmula',
         formulaVal: '(OMIE {o} + K {k} + CGS {c}) × (1 + perdas {l}) + TAR',
         costTitle: 'Conta deste carregamento ({k} kWh)', costEnergyTar: 'energia + TAR ({p})',
         costIec: 'IEC (imposto especial de consumo)', costSupport: 'apoio', costBase: 'total sem IVA',
@@ -211,7 +211,7 @@
         kIndexed: 'Indexado', kFixed: 'Fixo',
         // comparador
         cmpH1a: 'Indexado ', cmpH1b: 'vs fixo',
-        cmpSub: 'Histórico de 60 dias e valor actual · <b>{r}</b> <small>({v})</small>',
+        cmpSub: 'Histórico de 60 dias e valor atual · <b>{r}</b> <small>({v})</small>',
         loading: 'A carregar tarifários…', lIndexed: 'Indexado', lFixed: 'Fixo',
         omieRef: 'OMIE de referência (€/kWh)',
         backAutoOmie: 'Voltar ao OMIE automático',
@@ -229,21 +229,21 @@
         vsFixed: 'Indexado mais barato em {w} dos {n} quartos',
         vsFixedNone: 'Em nenhum quarto o indexado bate o fixo',
         vsFixedNoData: 'Sem tarifário fixo escolhido para comparar',
-        qCompareNote: 'Comparação do componente de energia (s/ IVA), mesmo período, mesmo instante. A tarifa de activação não entra: é um valor único e não se repete por quarto de hora.',
+        qCompareNote: 'Comparação do componente de energia (s/ IVA), mesmo período, mesmo instante. A tarifa de ativação não entra: é um valor único e não se repete por quarto de hora.',
         qUnavailable: 'Quartos-horários indisponíveis.',
         bootFail: 'Não consegui carregar a lista de tarifários.',
         bootFailWhy: 'O servidor pode estar a acordar (o primeiro pedido com cache fria pode demorar dezenas de segundos) ou a ligação falhou.',
-        egmeStale: 'Activ. > EGME 2026',
-        egmeStaleTip: 'A taxa de activação publicada por este CEME ({act} €/carregamento) está acima do valor legal em vigor 2026 ({legal} €/carregamento, Regul. ERSE 7/2026). É normal — vários CEMEs ainda não actualizaram o valor de 2025 (0,157 €) ou publicam valores próprios. O simulador mostra o publicado; a actualização é do CEME, não do cálculo.',
+        egmeStale: 'Ativ. > EGME 2026',
+        egmeStaleTip: 'A taxa de ativação publicada por este CEME ({act} €/carregamento) está acima do valor legal em vigor 2026 ({legal} €/carregamento, Regul. ERSE 7/2026). É normal — vários CEMEs ainda não atualizaram o valor de 2025 (0,157 €) ou publicam valores próprios. O simulador mostra o publicado; a atualização é do CEME, não do cálculo.',
 
         kIdx: 'indexado', kFix: 'fixo', diffNow: 'diferença agora',
         fixedWins: 'fixo ganha', idxWins: 'indexado ganha',
         winsTxt: 'Em <b>{w}/{d}</b> dias o indexado teria ganho em fora de vazio. Com OMIE abaixo de <b>{be}€/kWh</b>, o indexado ganha hoje. <br>Série: {src}{cache}.',
-        histUnavail: 'Histórico indisponível. O valor actual acima continua válido.',
+        histUnavail: 'Histórico indisponível. O valor atual acima continua válido.',
         // avisos do servidor
         warnOmieCont: 'ref. OMIE continental — ilustrativo',
         // rodapé
-        footScope: '<b>Âmbito:</b> o simulador calcula só a parcela de energia (tarifário do CEME + TAR + IEC + IVA + EGME). <b>Não inclui a tarifa de utilização do posto (OPC)</b>, que cada operador define e publica no próprio posto — por isso o valor final na factura será maior.',
+        footScope: '<b>Âmbito:</b> o simulador calcula só a parcela de energia (tarifário do CEME + TAR + IEC + IVA + EGME). <b>Não inclui a tarifa de utilização do posto (OPC)</b>, que cada operador define e publica no próprio posto — por isso o valor final na fatura será maior.',
         footRest: 'Valores com IVA da região de carregamento. <code>~</code> marca um preço estimado. Séries OMIE do omie.es (fonte oficial); classificação do período horário via dados.tiagofelicia.pt (CC BY 4.0). Favoritos ficam neste browser — sem conta, sem tracking.',
         cache: ' (cache)',
       },
@@ -356,16 +356,16 @@
     // Textos do assistente passo-a-passo (frontend/assistente.html).
     assistente: {
       pt: {
-        docTitle: 'Comparador CEME — o tarifário mais barato para carregar o carro eléctrico na Mobi.E',
+        docTitle: 'Comparador CEME — o tarifário mais barato para carregar o carro elétrico na Mobi.E',
         h1: 'Qual tarifário fica mais barato no seu carregamento?',
         lede: 'Três perguntas para comparar mais de 50 tarifários Mobi.E em Portugal.',
         start: 'Começar',
-        community: 'Projecto comunitário, sem fins lucrativos.', fullSim: 'Abrir o simulador completo',
+        community: 'Projeto comunitário, sem fins lucrativos.', fullSim: 'Abrir o simulador completo',
         back: 'Voltar', next: 'Continuar', see: 'Ver resultados',
         whereH: 'Onde vai carregar?', whereL: 'O IVA muda de região para região.',
         CONT: 'Continente', MAD: 'Madeira', AZO: 'Açores',
         howH: 'Quanto vai carregar?', howL: 'Arraste as pegas ou escreva os valores.',
-        from: 'Carga actual', to: 'Carregar até', have: 'Já tem', add: 'Vai carregar',
+        from: 'Carga atual', to: 'Carregar até', have: 'Já tem', add: 'Vai carregar',
         cap: 'Capacidade da bateria', other: 'Outra', capHint: 'Não sabe? 60 kWh é um valor comum.',
         whenH: 'Quando vai carregar?', whenL: 'O preço é calculado para a hora a que começa a carregar. Muitos tarifários são mais baratos à noite.',
         pickSub: 'data e hora',
@@ -408,7 +408,7 @@
         err: 'Could not calculate. Check your internet connection.',
       },
     },
-    // Página "Sobre" (frontend/about.html): de onde vem o projecto, o que
+    // Página "Sobre" (frontend/about.html): de onde vem o projeto, o que
     // faz, e porque é que é útil também a quem tem um ponto de carregamento.
     about: {
       pt: {
@@ -417,13 +417,13 @@
         lede: 'De onde veio o Comparador CEME, o que ele faz por ti, e porque é que também pode ser útil a quem tem um ponto de carregamento em casa ou na empresa.',
         // 1 — a história
         s1h: 'Tudo começou com uma folha de cálculo',
-        s1p1: 'O meu primeiro carregamento custou o que custam todos — mas o preço nunca é um só número. Depende do comercializador de energia (o CEME) que subscrevi, da hora a que carrego, do posto onde carrego e de um punhado de parcelas que ninguém explica em português claro. Por isso, depois de comprar o primeiro carro eléctrico, a pergunta foi inevitável: <i>isto vai custar-me quanto?</i>',
-        s1p2: 'A resposta apareceu numa folha de cálculo do Google que eu fiz: as ofertas de mobilidade eléctrica do simulador da ERSE, todas numa grelha, para eu ver de uma vez o que cada comercializador me estava a cobrar. Foi aí que entrou o <a href="https://twitter.com/ofelgueiras2" target="_blank" rel="noopener">@ofelgueiras2</a> — a inspiração, e a ajuda a validar os dados — e este projecto continua a lhe dever esse agradecimento. A folha funcionava, mas tinha os limites de uma folha: um retrato fixo dos preços, o OMIE escrito à mão, o cálculo enterrado em fórmulas, e nada que se pudesse partilhar, corrigir ou testar.',
+        s1p1: 'O meu primeiro carregamento custou o que custam todos — mas o preço nunca é um só número. Depende do comercializador de energia (o CEME) que subscrevi, da hora a que carrego, do posto onde carrego e de um punhado de parcelas que ninguém explica em português claro. Por isso, depois de comprar o primeiro carro elétrico, a pergunta foi inevitável: <i>isto vai custar-me quanto?</i>',
+        s1p2: 'A resposta apareceu numa folha de cálculo do Google que eu fiz: as ofertas de mobilidade elétrica do simulador da ERSE, todas numa grelha, para eu ver de uma vez o que cada comercializador me estava a cobrar. Foi aí que entrou o <a href="https://twitter.com/ofelgueiras2" target="_blank" rel="noopener">@ofelgueiras2</a> — a inspiração, e a ajuda a validar os dados — e este projeto continua a lhe dever esse agradecimento. A folha funcionava, mas tinha os limites de uma folha: um retrato fixo dos preços, o OMIE escrito à mão, o cálculo enterrado em fórmulas, e nada que se pudesse partilhar, corrigir ou testar.',
         s1p3: 'O Comparador CEME é a mesma ideia, feita a sério: os mesmos dados, mas numa base de dados versionada, com um motor de cálculo que tem testes, uma API e um site que se abre no telemóvel. A diferença entre uma folha que se parte ao fim de uns meses e um site em que se pode confiar.',
         // 2 — porquê que é difícil comparar
         s2h: 'Porque é que comparar um carregamento é tão difícil',
-        s2li1: '<b>O preço são várias parcelas.</b> O CEME vende-te a energia, o operador do posto (OPC) cobra pela utilização do posto, a Mobi.E cobra a EGME e o Estado põe o IEC e o IVA. A <a href="https://www.mobie.pt/custo-do-carregamento" target="_blank" rel="noopener">Mobi.E explica a estrutura melhor do que nós</a>, mas a ideia é esta: o preço de um tarifário nunca é a factura final.',
-        s2li2: '<b>Cada CEME põe as suas condições.</b> Um preço «com condições» pressupõe outra relação com o comercializador — um contrato de electricidade doméstica, uma subscrição, uma associação, ser colaborador. Lado a lado na mesma tabela parecem iguais, e não são.',
+        s2li1: '<b>O preço são várias parcelas.</b> O CEME vende-te a energia, o operador do posto (OPC) cobra pela utilização do posto, a Mobi.E cobra a EGME e o Estado põe o IEC e o IVA. A <a href="https://www.mobie.pt/custo-do-carregamento" target="_blank" rel="noopener">Mobi.E explica a estrutura melhor do que nós</a>, mas a ideia é esta: o preço de um tarifário nunca é a fatura final.',
+        s2li2: '<b>Cada CEME põe as suas condições.</b> Um preço «com condições» pressupõe outra relação com o comercializador — um contrato de eletricidade doméstica, uma subscrição, uma associação, ser colaborador. Lado a lado na mesma tabela parecem iguais, e não são.',
         s2li3: '<b>O preço muda de hora para hora.</b> Num tarifário indexado ao OMIE, o mesmo kWh pode custar o dobro à hora de ponta — e o OMIE muda todos os dias.',
         // 3 — o que o simulador faz
         s3h: 'O que o Comparador faz por ti',
@@ -433,30 +433,30 @@
         s3li4: '<b>Guardas só o que te interessa.</b> Os favoritos ficam no teu browser — sem conta, sem tracking, sem anúncios.',
         // 4 — DPC
         s4h: 'Serve também a quem tem um ponto de carregamento',
-        s4p1: 'Um <b>Detentor de Ponto de Carregamento (DPC)</b> é o titular de um ponto de carregamento num espaço privado — em casa, num condomínio, na empresa. No regime antigo, estar ligado à rede Mobi.E era a condição para ser DPC; com o novo regime da mobilidade eléctrica a integração deixou de ser obrigatória, mas quem se liga continua a ter as vantagens — os apoios do Fundo Ambiental, o cartão e a app da rede, a separação dos consumos. A <a href="https://www.mobie.pt/instalar-postos/detentores-de-pontos-de-carregamento" target="_blank" rel="noopener">Mobi.E explica o papel dos DPC</a> em detalhe; em duas linhas: o DPC é o dono do posto, e a energia que lá carrega é paga por quem carrega, através do CEME dele.',
-        s4p2: 'Para um DPC isto é especialmente útil, por uma razão simples: <b>no teu ponto não há OPC</b>. Não há taxa de utilização do posto — a energia é praticamente toda a factura. Logo, comparar os CEMEs aqui é comparar quase a totalidade do custo, sem o ruído.',
-        s4li1: '<b>Saber quanto custa um carregamento nocturno típico</b> — dos 20% aos 80% numa bateria de 60 kWh — em todos os CEMEs, para poderes informar quem carrega no teu posto.',
+        s4p1: 'Um <b>Detentor de Ponto de Carregamento (DPC)</b> é o titular de um ponto de carregamento num espaço privado — em casa, num condomínio, na empresa. No regime antigo, estar ligado à rede Mobi.E era a condição para ser DPC; com o novo regime da mobilidade elétrica a integração deixou de ser obrigatória, mas quem se liga continua a ter as vantagens — os apoios do Fundo Ambiental, o cartão e a app da rede, a separação dos consumos. A <a href="https://www.mobie.pt/instalar-postos/detentores-de-pontos-de-carregamento" target="_blank" rel="noopener">Mobi.E explica o papel dos DPC</a> em detalhe; em duas linhas: o DPC é o dono do posto, e a energia que lá carrega é paga por quem carrega, através do CEME dele.',
+        s4p2: 'Para um DPC isto é especialmente útil, por uma razão simples: <b>no teu ponto não há OPC</b>. Não há taxa de utilização do posto — a energia é praticamente toda a fatura. Logo, comparar os CEMEs aqui é comparar quase a totalidade do custo, sem o ruído.',
+        s4li1: '<b>Saber quanto custa um carregamento noturno típico</b> — dos 20% aos 80% numa bateria de 60 kWh — em todos os CEMEs, para poderes informar quem carrega no teu posto.',
         s4li2: '<b>Decidir se compensa um indexado ou um fixo</b> para os dias que vêm — e marcar o carregamento nas horas mais baratas, em vez de adivinhar a partir do passado.',
         s4li3: '<b>Acompanhar a subida da TAR.</b> A tarifa de acesso às redes muda todos os anos por decisão da ERSE, e o simulador recalcula os preços com o valor em vigor.',
         // 5 — dados
         s5h: 'De onde vêm os números',
-        s5p1: 'Os tarifários vêm da <a href="https://www.erse.pt/simuladores/mobilidade-eletrica/lista-de-ofertas-comerciais-de-mobilidade-eletrica/" target="_blank" rel="noopener">lista de ofertas comerciais de mobilidade eléctrica do simulador da ERSE</a>. Os preços de mercado (OMIE) vêm do OMIE/MIBEL, em séries diárias e de quarto de hora, publicados pelo <a href="https://dados.tiagofelicia.pt" target="_blank" rel="noopener">Tiago Felicia</a>. Cada tarifário mostra a data de captura dos dados e um link para a página do CEME, para ires confirmar.',
+        s5p1: 'Os tarifários vêm da <a href="https://www.erse.pt/simuladores/mobilidade-eletrica/lista-de-ofertas-comerciais-de-mobilidade-eletrica/" target="_blank" rel="noopener">lista de ofertas comerciais de mobilidade elétrica do simulador da ERSE</a>. Os preços de mercado (OMIE) vêm do OMIE/MIBEL, em séries diárias e de quarto de hora, publicados pelo <a href="https://dados.tiagofelicia.pt" target="_blank" rel="noopener">Tiago Felicia</a>. Cada tarifário mostra a data de captura dos dados e um link para a página do CEME, para ires confirmar.',
         s5p2: 'O código é aberto e a licença é não-comercial: <a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">no GitHub</a>, sob PolyForm Noncommercial 1.0.0.',
         // agradecimentos
         s8h: 'Agradecimentos',
-        s8p1: 'Este projecto é de todos, mas há duas pessoas a quem se deve mais do que uma linha de agradecimento. Ao <a href="https://dados.tiagofelicia.pt" target="_blank" rel="noopener">Tiago Felicia</a>, pelos dados: as séries do OMIE/MIBEL — diárias, de quartos-horários e os futuros — que alimentam o comparador. E ao <b>Miguel Simões</b>, pela inspiração, pelos dados e pelas discussões: o que está aqui saiu de muitas conversas — e das boas.',
+        s8p1: 'Este projeto é de todos, mas há duas pessoas a quem se deve mais do que uma linha de agradecimento. Ao <a href="https://dados.tiagofelicia.pt" target="_blank" rel="noopener">Tiago Felicia</a>, pelos dados: as séries do OMIE/MIBEL — diárias, de quartos-horários e os futuros — que alimentam o comparador. E ao <b>Miguel Simões</b>, pela inspiração, pelos dados e pelas discussões: o que está aqui saiu de muitas conversas — e das boas.',
         // 6 — limites
-        s9h: 'Outros projectos d\'O Carro Elétrico',
+        s9h: 'Outros projetos d\'O Carro Elétrico',
         s9li1: '<a href="https://ohmigo.ocarroeletrico.com/" target="_blank" rel="noopener"><b>ohmigo</b></a> — pergunta ao ChatGPT ou ao Claude onde é mais barato carregar: soma a energia do teu CEME (com os preços daqui), a tarifa OPC de cada posto e as alternativas sem CEME (app do operador, TPA).',
         s9li2: '<a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener"><b>Mapa dos postos (NAP)</b></a> — todos os postos de carregamento públicos de Portugal, com o estado em tempo real, potências e tarifas OPC, a partir do Ponto de Acesso Nacional.',
         s9li3: '<a href="https://ocarroeletrico.com/" target="_blank" rel="noopener"><b>O Carro Elétrico</b></a> — guias e boas práticas de carregamento.',
-        s6h: 'O que este projecto não é',
+        s6h: 'O que este projeto não é',
         s6li1: 'Não é um comercializador de energia. É uma ferramenta da comunidade, sem fins lucrativos: não vendemos nada, não há anúncios, e os teus favoritos não saem do teu browser.',
         s6li2: 'Não calcula a tarifa de utilização do posto (OPC) — cada operador publica a sua, no próprio posto. Para o custo total num posto concreto, com a tarifa OPC, há o <a href="https://ohmigo.ocarroeletrico.com/" target="_blank" rel="noopener">ohmigo</a>.',
         s6li3: 'Não substitui o CEME nem a ERSE. Em caso de dúvida, o valor que vale é o do teu comercializador.',
         // 7 — erros
         s7h: 'Encontraste um erro?',
-        s7p1: 'Conta-nos. As <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">issues no GitHub</a> são o caminho mais curto para uma correcção, e a <a href="/contactos">página de contactos</a> é boa para o resto. Se preferires mostrar como deve ser, a folha de cálculo original está aqui: <a href="https://docs.google.com/spreadsheets/d/1WMaiaShTwp1-QzWXi-SlcB3uTigp5nfYO-v3veCcn84/edit" target="_blank" rel="noopener">a folha</a>.',
+        s7p1: 'Conta-nos. As <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">issues no GitHub</a> são o caminho mais curto para uma correção, e a <a href="/contactos">página de contactos</a> é boa para o resto. Se preferires mostrar como deve ser, a folha de cálculo original está aqui: <a href="https://docs.google.com/spreadsheets/d/1WMaiaShTwp1-QzWXi-SlcB3uTigp5nfYO-v3veCcn84/edit" target="_blank" rel="noopener">a folha</a>.',
       },
       en: {
         docTitle: 'About the EV Tariff Comparison',
@@ -504,9 +504,9 @@
       pt: {
         docTitle: 'Contactos — Comparador CEME',
         h1: 'Fala connosco',
-        lede: 'Dúvidas, correcções, ideias — tudo é bem-vindo. E se encontraste um erro, ainda melhor.',
+        lede: 'Dúvidas, correções, ideias — tudo é bem-vindo. E se encontraste um erro, ainda melhor.',
         c1h: 'Encontraste um erro ou tens uma sugestão?',
-        c1p1: 'A forma mais rápida de veres uma coisa corrigida é abrir uma issue: <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">issues do Comparador CEME</a>. Se encontraste um tarifário desactualizado, um erro de cálculo ou uma ideia para o simulador, deixa o relato — e se puderes, junta um link.',
+        c1p1: 'A forma mais rápida de veres uma coisa corrigida é abrir uma issue: <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">issues do Comparador CEME</a>. Se encontraste um tarifário desatualizado, um erro de cálculo ou uma ideia para o simulador, deixa o relato — e se puderes, junta um link.',
         c1p2: 'Se preferires escrever por email, usa o endereço abaixo. Se for um caso de tarifário, põe no assunto o CEME e a data.',
         c2h: 'Email e Messenger',
         c2li1: 'Email — <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>: é o canal mais fiável, e é o mesmo que usamos para as questões de dados e de licença comercial.',
@@ -514,10 +514,10 @@
         c3h: 'Onde nos encontrar',
         c3li1: '<a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">O Carro Elétrico</a> — o sítio onde isto nasceu: guias de carregamento, a rede e a lista de simuladores.',
         c3li2: '<a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">Comparador CEME no GitHub</a> — o código, e o histórico de tudo o que foi mudado.',
-        c3li3: '<a href="https://www.mobie.pt/" target="_blank" rel="noopener">Mobi.E</a> — a rede nacional de carregamento e a explicação oficial das parcelas da factura.',
+        c3li3: '<a href="https://www.mobie.pt/" target="_blank" rel="noopener">Mobi.E</a> — a rede nacional de carregamento e a explicação oficial das parcelas da fatura.',
         c3li4: '<a href="https://www.erse.pt/simuladores/mobilidade-eletrica/lista-de-ofertas-comerciais-de-mobilidade-eletrica/" target="_blank" rel="noopener">Simulador da ERSE</a> — de onde saem as listas de ofertas que alimentam esta ferramenta.',
         c4h: 'O que vale a pena escrever',
-        c4p1: 'Se o problema é um tarifário, diz o CEME, o nome do tarifário e a data. Se é um erro de cálculo, diz a região, os kWh e a hora a que carregaste — com isso conseguimos reproduzir exactamente o que viste.',
+        c4p1: 'Se o problema é um tarifário, diz o CEME, o nome do tarifário e a data. Se é um erro de cálculo, diz a região, os kWh e a hora a que carregaste — com isso conseguimos reproduzir exatamente o que viste.',
         c4p2: 'E se for só uma dúvida sobre como isto funciona, o botão «Ver a estrutura oficial» leva-te à explicação da Mobi.E.',
         c5h: 'Um aviso',
         c5p1: 'O Comparador CEME é uma ferramenta da comunidade, mantida no tempo livre por pessoas que também carregam o carro na mesma rede que tu. Não é um comercializador de energia, não tem anúncios, e os teus favoritos ficam no teu browser.',
@@ -559,15 +559,15 @@
         p2li4: 'Cache da app (service worker): cópias dos ficheiros do site, para a app abrir sem rede.',
         p2p1: 'Nada disto é usado para te seguir nem é partilhado com ninguém; só o bilhete anónimo vai para o servidor. Como é estritamente necessário ou foi escolha tua, não pedimos consentimento (art. 5.º da Lei 41/2004). Podes apagar tudo nas definições do browser.',
         p3h: 'O que passa pelos servidores',
-        p3li1: 'O site corre no <a href="https://zerops.io/" target="_blank" rel="noopener">Zerops</a> (Praga, UE), com a <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare</a> à frente para HTTPS e protecção contra abusos. Como em qualquer site, o teu endereço IP chega a estes serviços, que o tratam por nossa conta. A Cloudflare é uma empresa dos EUA, aderente ao Quadro de Privacidade de Dados UE-EUA.',
+        p3li1: 'O site corre no <a href="https://zerops.io/" target="_blank" rel="noopener">Zerops</a> (Praga, UE), com a <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare</a> à frente para HTTPS e proteção contra abusos. Como em qualquer site, o teu endereço IP chega a estes serviços, que o tratam por nossa conta. A Cloudflare é uma empresa dos EUA, aderente ao Quadro de Privacidade de Dados UE-EUA.',
         p3li2: 'Usamos o IP para limitar pedidos abusivos. Fica só na memória do servidor, no máximo até ao próximo reinício, e nunca vai para a base de dados.',
         p3li3: 'Os valores que pões no simulador (energia, região, hora) vão para a API para fazer as contas e não são guardados.',
         p3p1: 'A base legal é o interesse legítimo em manter o site seguro e a funcionar (art. 6.º, n.º 1, alínea f) do RGPD).',
         p4h: 'Os teus direitos',
-        p4p1: 'Podes pedir acesso, correcção ou apagamento dos teus dados, ou opor-te ao tratamento, por <a href="mailto:info@ocarroeletrico.com">email</a>. Se achares que não respondemos bem, podes queixar-te à <a href="https://www.cnpd.pt/" target="_blank" rel="noopener">CNPD</a>.',
+        p4p1: 'Podes pedir acesso, correção ou apagamento dos teus dados, ou opor-te ao tratamento, por <a href="mailto:info@ocarroeletrico.com">email</a>. Se achares que não respondemos bem, podes queixar-te à <a href="https://www.cnpd.pt/" target="_blank" rel="noopener">CNPD</a>.',
         p5h: 'Mudanças',
         p5p1: 'Se o site passar a guardar alguma coisa nova, esta página muda primeiro. O histórico completo está no <a href="https://github.com/CarregaErvilhas/CEME/commits/main/frontend/privacy.html" target="_blank" rel="noopener">GitHub</a>.',
-        updated: 'Última actualização: 26 de Novembro de 2026.',
+        updated: 'Última atualização: 7 de dezembro de 2026.',
       },
       en: {
         docTitle: 'Privacy — EV Tariff Comparison',
@@ -589,7 +589,7 @@
         p4p1: 'You can ask for access, correction or erasure of your data, or object to its processing, by <a href="mailto:info@ocarroeletrico.com">email</a>. If you think we did not answer properly, you can complain to the Portuguese data protection authority, <a href="https://www.cnpd.pt/" target="_blank" rel="noopener">CNPD</a>.',
         p5h: 'Changes',
         p5p1: 'If the site starts storing anything new, this page changes first. The full history is on <a href="https://github.com/CarregaErvilhas/CEME/commits/main/frontend/privacy.html" target="_blank" rel="noopener">GitHub</a>.',
-        updated: 'Last updated: 26 November 2026.',
+        updated: 'Last updated: 7 December 2026.',
       },
     },
     // Página "O grupo" (frontend/grupo.html): aqui só a voz do comparador. Os
@@ -618,7 +618,7 @@
       pt: {
         docTitle: 'Estatísticas OMIE',
         // cartões da esquerda
-        cardNow: 'Valor OMIE à hora actual em Portugal',
+        cardNow: 'Valor OMIE à hora atual em Portugal',
         cardToday: 'Média OMIE de Hoje',
         cardLast: 'Média OMIE do último dia de mercado',
         cardTomorrow: 'Média OMIE de Amanhã (até às 23h)',
@@ -639,8 +639,8 @@
         capMonthly: 'Coloração mês-a-mês, expondo vazio vs cheias',
         // notas
         noteCutStart: 'o primeiro mês é parcial (a janela de 366 dias não começa no dia 1) e o mês corrente ainda não acabou.',
-        footData: 'Dados de {src}. Actualizados a pedido, no máximo de hora a hora; último dado: {d}.',
-        noteStale: 'A actualizar em segundo plano — estes ainda são os dados de {d}.',
+        footData: 'Dados de {src}. Atualizados a pedido, no máximo de hora a hora; último dado: {d}.',
+        noteStale: 'A atualizar em segundo plano — estes ainda são os dados de {d}.',
         err: 'Não foi possível ir buscar as estatísticas OMIE: {m}',
         cvdToggle: 'Cores para daltonismo',
         showFormulas: 'Ver fórmulas e fontes',
@@ -678,12 +678,12 @@
       },
     },
     // Página "Tabela de tarifários" (frontend/tabela.html, sem link no site):
-    // os tarifários em vigor, directamente da BD, numa grelha simples.
+    // os tarifários em vigor, diretamente da BD, numa grelha simples.
     tabela: {
       pt: {
         docTitle: 'Tabela — Comparador CEME',
         h1: 'Tabela de tarifários',
-        lede: 'Todos os tarifários em vigor e os que vão começar, directamente da base de dados — a grelha da folha, para comparar ao lado.',
+        lede: 'Todos os tarifários em vigor e os que vão começar, diretamente da base de dados — a grelha da folha, para comparar ao lado.',
         thId: 'ID',
         thIdTip: 'O número do tarifário na folha original (legacy_id na API). Uma linha BT/MT da folha dá dois tarifários com o mesmo número.',
         thCeme: 'CEME',
@@ -693,7 +693,7 @@
         thCycle: 'Ciclo',
         thCheias: 'Cheias (energia + TAR)',
         thVazio: 'Vazio (energia + TAR)',
-        thAct: 'Tarifa de Activação',
+        thAct: 'Tarifa de Ativação',
         thPop: 'Popular',
         thBundle: 'Bundle',
         thAccess: 'Meio',

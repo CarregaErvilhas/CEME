@@ -35,7 +35,8 @@
     'ios-other': steps('installIosOther') + note('installIosOtherNote'),
     'in-app': note('installInAppNote') + steps('installInApp') + note('installInAppCopy') +
       ['pt', 'en'].map((l) => `<p class="install-copy" data-l="${l}"><code data-install-url></code> ` +
-        `<button class="install-btn" type="button" data-install-copy data-copied="${I[l]['installCopied']}">${I[l]['installCopy']}</button></p>`).join(''),
+        `<button class="install-btn" type="button" data-install-copy data-copied="${I[l]['installCopied']}">${I[l]['installCopy']}</button>` +
+        `<span class="sr-only" role="status" data-install-status></span></p>`).join(''),
     'android-firefox': steps('installFirefox'),
     samsung: steps('installSamsung'),
     android: steps('installAndroid') + note('installAndroidNote'),

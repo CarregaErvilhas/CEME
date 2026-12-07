@@ -37,6 +37,7 @@
     --link:#be185d;--yes:#15803d;--no:#b91c1c;--star:#cbd5e1;
     --cIdx:#1d4ed8;--cIdxOff:#93c5fd;--cFix:#16a34a;--cFixOff:#86efac;--cWarn:#b45309;--grid:#eef2f5;
   }
+  :root[data-theme="light"]{color-scheme:light}
   /* Tema escuro: segue o sistema (prefers-color-scheme), ou a escolha guardada
      em localStorage (`ceme.theme`, partilhada com todas as páginas). */
   :root[data-theme="dark"]{color-scheme:dark;
@@ -90,19 +91,17 @@
   nav{display:flex;gap:4px;margin-left:10px;flex:0 0 auto}
   nav a{color:#94a3b8;text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 11px;border-radius:999px;transition:.15s;white-space:nowrap}
   nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
-  /* selector de lingua: tem de anular o chrome global dos botoes (radius 11px,
-     padding 9/15) senao a bandeira fica numa caixa enorme. */
-  .langs{display:flex;gap:6px;margin-left:10px;flex:0 0 auto;align-items:center}
-  .langs button{padding:0;border:0;background:none;box-shadow:none;border-radius:3px;cursor:pointer;line-height:0;font-size:0;opacity:.45;transition:opacity .15s}
-  .langs button svg{display:block;border-radius:2px;
-    box-shadow:0 0 0 1px rgba(255,255,255,.28);transition:box-shadow .15s}
-  /* altura igual, largura pela razao oficial de cada bandeira (PT 7:4, GB 2:1) */
-  .langs button svg{height:15px}
-  .langs button[data-lang="pt"] svg{width:26.25px}
-  .langs button[data-lang="en"] svg{width:30px}
-  .langs button:hover{opacity:.9;background:none}
-  .langs button.on{opacity:1;background:none;color:inherit;border:0}
-  .langs button.on svg{box-shadow:0 0 0 1.5px #fff}
+  /* seletor de língua textual PT / EN */
+  .langs{display:flex;gap:4px;margin-left:10px;flex:0 0 auto;align-items:center}
+  .langs button{min-width:28px;min-height:28px;padding:4px 8px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:none;box-shadow:none;color:#cbd5e1;font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .langs button:hover{background:rgba(255,255,255,.1);color:#fff}
+  .langs button.on,.langs button[aria-pressed="true"]{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55);color:#fff}
+  @media (pointer:coarse){.langs button{min-width:44px;min-height:44px}}
+  .nav-toggle{display:none;flex:0 0 auto;min-width:36px;min-height:36px;padding:4px 10px;border:1px solid rgba(255,255,255,.22);border-radius:8px;background:none;color:#fff;font-size:16px;line-height:1;align-items:center;justify-content:center;gap:6px}
+  .nav-toggle:hover{background:rgba(255,255,255,.1)}
+  .nav-pop{margin:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:#0f172a;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.45);min-width:220px;inset:56px 12px auto auto}
+  .nav-pop nav{display:flex;flex-direction:column;gap:4px;margin:0}
+  .nav-pop nav a{display:block;padding:10px 12px;border-radius:10px;font-size:14px}
   nav a.on{background:var(--acc);color:var(--accText);font-weight:800}
   /* botão de tema: na header, que é escura nos dois temas */
   .themebtn{flex:0 0 auto;width:32px;height:32px;padding:0;margin-left:4px;border:0;border-radius:8px;background:none;color:#cbd5e1;display:grid;place-items:center}
@@ -261,13 +260,11 @@
     .logo{font-size:14px;gap:5px;flex:1 1 auto}
     .logo .mark{width:22px;height:22px;font-size:12px;flex:0 0 auto}
     .langs{margin-left:auto}
-    /* Em duas linhas: o logo e as bandeiras em cima, a nav por baixo. Com
-       cinco links não cabia tudo numa linha, e espremer os rótulos ficava
-       ilegível — a nav desliza na horizontal, em vez disso. */
-    header .wrap{flex-wrap:wrap;row-gap:4px;padding:8px 12px}
-    nav{order:3;flex:1 0 100%;max-width:100%;margin-left:0;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    nav::-webkit-scrollbar{display:none}
-    nav #nHome{display:none}
+    /* Abaixo de 520px colapsa a navegação num botão com popover="auto" para não esconder «Simular». */
+    header .wrap{flex-wrap:nowrap;padding:8px 12px}
+    header nav.main-nav{display:none}
+    .nav-toggle{display:inline-flex}
+    @media (pointer:coarse){.nav-toggle{min-width:44px;min-height:44px}}
     table.q{font-size:12px}
     table.q td,table.q th{padding:4px 3px}
     .kpi>div{min-width:100%}
@@ -275,7 +272,8 @@
     .bigkwh{font-size:26px}
   }
 </style>
-<header class="top"><div class="wrap"><a class="logo" href="#/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="logoTxt">Comparador CEME <b>@ O Carro Elétrico</b></span></a><nav><a href="#/" id="nHome">Simular</a><a href="#/comparar" id="nCmp">Indexado vs fixo</a><a href="/assistente" id="nSimple">Assistente</a><a href="/sobre" id="nSobre">Sobre</a><a href="/contactos" id="nContactos">Contactos</a></nav><span class="langs" role="group" aria-label="Idioma / Language"><button data-lang="pt" class="on" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button><button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="uJack"><path d="M0,0 H60 V30 H0 Z"/></clipPath></defs><g clip-path="url(#uJack)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/></g><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg></button></span><button id="themeBtn" class="themebtn" type="button"></button></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="logoTxt">Comparador CEME <b>@ O Carro Elétrico</b></span></a><nav class="main-nav" aria-label="Navegação principal"><a href="#/" id="nHome">Simular</a><a href="#/comparar" id="nCmp">Indexado vs fixo</a><a href="/assistente" id="nSimple">Assistente</a><a href="/sobre" id="nSobre">Sobre</a><a href="/contactos" id="nContactos">Contactos</a></nav><span class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" class="on" aria-pressed="true" lang="pt">PT</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button></span><button id="themeBtn" class="themebtn" type="button"></button><button id="navMenuBtn" class="nav-toggle" type="button" popovertarget="navPop" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<div id="navPop" popover="auto" class="nav-pop"><nav aria-label="Menu de navegação"><a href="#/" id="mHome">Simular</a><a href="#/comparar" id="mCmp">Indexado vs fixo</a><a href="/assistente" id="mSimple">Assistente</a><a href="/sobre" id="mSobre">Sobre</a><a href="/contactos" id="mContactos">Contactos</a></nav></div>
 <div class="hero"><div class="in" id="hero"><h1>Quanto custa <span>carregar agora?</span></h1><p>A ligar ao simulador…</p></div></div>
 <main id="app"></main>
 <dialog id="favModal" class="modal-dlg" closedby="any" aria-labelledby="fmTitle">
@@ -472,12 +470,14 @@ function applyChrome() {
   set('logoTxt', i18n('logoA') + ' <b class="lg2">' + i18n('logoB') + '</b>');
   set('nHome', i18n('navHome')); set('nCmp', i18n('navCmp')); set('nSimple', i18n('navAssistant'));
   set('nSobre', i18n('navSobre')); set('nContactos', i18n('navContactos'));
+  set('mHome', i18n('navHome')); set('mCmp', i18n('navCmp')); set('mSimple', i18n('navAssistant'));
+  set('mSobre', i18n('navSobre')); set('mContactos', i18n('navContactos'));
   set('fmTitle', i18n('fmTitle')); set('fmFoot', i18n('fmFoot'));
   const cfm = document.getElementById('closeFavModal'); if (cfm) cfm.setAttribute('aria-label', i18n('installClose'));
   ph('favSearch', i18n('fmPh'));
   const f = document.getElementById('foot');
   if (f) f.innerHTML = i18n('footScope') + ' <a href="https://www.mobie.pt/custo-do-carregamento" target="_blank" rel="noopener">' + (L === 'en' ? 'Official breakdown ↗' : 'Ver a estrutura oficial ↗') + '</a> · <a href="https://www.mobie.pt/pt/carregarveiculo/faq" target="_blank" rel="noopener">FAQ Mobi.E ↗</a><br><br>' + i18n('footRest') +
-    '<br><br><a href="/sobre">' + i18n('navSobre') + '</a> · <a href="/contactos">' + i18n('navContactos') + '</a> · <a href="/privacidade">' + i18n('navPriv') + '</a> · <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">GitHub Issues ↗</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>' + i18n('installOpen') + '</button><br><br>' + i18n('footSister');
+    '<br><br><nav aria-label="' + (L === 'en' ? 'Footer navigation' : 'Navegação do rodapé') + '"><a href="/sobre">' + i18n('navSobre') + '</a> · <a href="/contactos">' + i18n('navContactos') + '</a> · <a href="/privacidade">' + i18n('navPriv') + '</a> · <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">GitHub Issues ↗</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>' + i18n('installOpen') + '</button><br><br>' + i18n('footSister') + '</nav>';
 }
 
 /* ================= estado ================= */
@@ -1119,10 +1119,11 @@ async function refresh() {
 async function route() {
   const cmp = location.hash.startsWith('#/comparar');
   const nH = document.getElementById('nHome'), nC = document.getElementById('nCmp');
-  nH.classList.toggle('on', !cmp);
-  nC.classList.toggle('on', cmp);
-  nH.setAttribute('aria-current', !cmp ? 'page' : 'false');
-  nC.setAttribute('aria-current', cmp ? 'page' : 'false');
+  const mH = document.getElementById('mHome'), mC = document.getElementById('mCmp');
+  for (const el of [nH, mH]) if (el) { el.classList.toggle('on', !cmp); el.setAttribute('aria-current', !cmp ? 'page' : 'false'); }
+  for (const el of [nC, mC]) if (el) { el.classList.toggle('on', cmp); el.setAttribute('aria-current', cmp ? 'page' : 'false'); }
+  const np = document.getElementById('navPop');
+  if (np && typeof np.hidePopover === 'function' && np.matches && np.matches(':popover-open')) np.hidePopover();
   document.getElementById('app').innerHTML = cmp ? vCmp() : vHome();
   if (!cmp) {
     const simForm = document.getElementById('simForm');
@@ -1269,6 +1270,8 @@ async function init() {
     setLang(initialLang(), false);
     document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { setLang(b.dataset.lang); route(); });
     const tb = document.getElementById('themeBtn'); if (tb) tb.onclick = toggleTheme;
+    const np = document.getElementById('navPop'), nb = document.getElementById('navMenuBtn');
+    if (np && nb) np.addEventListener('toggle', e => nb.setAttribute('aria-expanded', e.newState === 'open' ? 'true' : 'false'));
     await refresh();   // rápido: só o simulate, com o OMIE por omissão
   } catch (e) {
     // Se o primeiro pedido falhar, mostra o erro com um botão para tentar

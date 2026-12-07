@@ -53,6 +53,7 @@
   --card-today: #FFD666;
   --card-rest: #F9CB9C;
 }
+:root[data-theme="light"] { color-scheme: light; }
 /* Modo daltonismo: paleta alternativa, escolhida por medição (ver
  * backend/tools/cores.mjs). A tinta das células passa a #1A1A1A para manter
  * a legibilidade sobre os fundos saturados. */
@@ -180,8 +181,8 @@ table.tb tr.total td { font-weight: 700; }
 <body>
 <header class="top"><div class="wrap" style="max-width:1180px">
   <a class="logo" href="/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="hdrTitle">Estatísticas OMIE</span></a>
-  <nav><a href="/simulador" id="nSim">Simulador</a><a href="/omie" class="on" aria-current="page">OMIE</a></nav>
-  <span class="langs" role="group" aria-label="Idioma / Language"><button data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button><button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="oJack"><path d="M0,0 H60 V30 H0 Z"/></clipPath></defs><g clip-path="url(#oJack)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/></g><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg></button></span>
+  <nav aria-label="Navegação principal"><a href="/simulador" id="nSim">Simulador</a><a href="/omie" class="on" aria-current="page">OMIE</a></nav>
+  <span class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true" lang="pt">PT</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button></span>
   <button id="themeBtn" class="themebtn" type="button"></button>
 </div></header>
 <h1 id="h1" class="sr"></h1>
@@ -207,6 +208,7 @@ table.tb tr.total td { font-weight: 700; }
     <span id="cvdLabel"></span>
   </label>
 </p>
+<footer id="foot" style="max-width:1180px;margin:0 auto;padding:6px 16px 28px;font-size:12.5px;color:var(--mut,#475569)"></footer>
 <script>window.__LANG__=null;</script>
 <script src="/strings.js"></script>
 <script src="/api.js"></script>
@@ -544,6 +546,8 @@ function paintChrome() {
     fb.setAttribute('aria-pressed', showFormulas ? 'true' : 'false');
   }
   const cvdLbl = document.getElementById('cvdLabel'); if (cvdLbl) cvdLbl.textContent = t('cvdToggle');
+  const ft = document.getElementById('foot');
+  if (ft) ft.innerHTML = `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} <a href="/simulador">${t('navSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/privacidade">${t('navPriv')}</a><br>${t('footSister')}</nav>`;
   if (window.CEME_THEME) CEME_THEME.paint();
 }
 function setLang(l, persist = true) {

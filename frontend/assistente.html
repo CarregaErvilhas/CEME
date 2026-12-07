@@ -46,6 +46,7 @@
   --gap: 16px;
   color-scheme: light dark;
 }
+:root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] {
   --bg0: #1C1C1C; --bg1: #121212;
   --card: #202020;
@@ -85,9 +86,10 @@ button { cursor: pointer; }
 .iconbtn { width: 36px; height: 36px; border: 0; background: none; border-radius: var(--r); display: grid; place-items: center; color: var(--ink); }
 .iconbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .top .back { margin-left: -10px; }
-.lang { display: flex; gap: 2px; }
-.lang button { border: 0; background: none; padding: 6px 7px; border-radius: var(--r); font-size: 13px; color: var(--mute); }
-.lang button[aria-pressed="true"] { color: var(--ink); }
+.lang { display: flex; gap: 4px; }
+.lang button { min-width: 28px; min-height: 28px; border: 1px solid transparent; background: none; padding: 4px 8px; border-radius: var(--r); font-size: 13px; font-weight: 700; color: var(--mute); }
+.lang button[aria-pressed="true"] { color: var(--ink); border-color: var(--line2); background: var(--soft); }
+@media (pointer: coarse) { .lang button { min-width: 44px; min-height: 44px; } }
 .progress { display: flex; gap: 5px; flex: 1; max-width: 120px; }
 .progress i { flex: 1; height: 2px; border-radius: 1px; background: var(--line); }
 .progress i.on { background: var(--charge); }

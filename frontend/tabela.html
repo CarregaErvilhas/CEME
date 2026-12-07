@@ -11,7 +11,7 @@
 <script src="/a11y.js"></script>
   <title>Tabela — Comparador CEME</title>
   <meta name="description"
-    content="Os tarifários de mobilidade eléctrica em vigor, numa só grelha: preço final por período, energia+TAR, e a tarifa de activação.">
+    content="Os tarifários de mobilidade elétrica em vigor, numa só grelha: preço final por período, energia+TAR, e a tarifa de ativação.">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#db2777">
   <meta name="mobile-web-app-capable" content="yes">
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/pages.css">
   <script src="/theme.js"></script>
   <style>
+    :root[data-theme="light"] { color-scheme: light; }
     main.cont { max-width: 1220px; margin: 0 auto; padding: 14px 16px 32px; }
     p.meta { color: var(--mut); font-size: .9rem; margin: 0 0 10px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
@@ -57,15 +58,15 @@
   <header class="top">
     <div class="wrap">
       <a class="logo" href="/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="logoTxt"></span></a>
-      <nav>
+      <nav aria-label="Navegação principal">
         <a href="/simulador" id="nSim"></a>
         <a href="/assistente" id="nAssistant"></a>
         <a href="/sobre" id="nSobre"></a>
         <a href="/contactos" id="nContactos"></a>
       </nav>
       <span class="langs" role="group" aria-label="Idioma / Language">
-        <button data-lang="pt" title="Português" aria-label="Português"><svg viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="14" height="20" fill="#046A38"/><rect x="14" width="21" height="20" fill="#DA291C"/><circle cx="14" cy="10" r="4.8" fill="#FFCC00" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="10" r="2.2" fill="#DA291C"/></svg></button>
-        <button data-lang="en" title="English" aria-label="English"><svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="tJack"><path d="M0,0 H60 V30 H0 Z"/></clipPath></defs><g clip-path="url(#tJack)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/></g><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg></button>
+        <button type="button" data-lang="pt" aria-pressed="true" lang="pt">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
       </span>
       <button id="themeBtn" class="themebtn" type="button"></button>
     </div>
@@ -113,7 +114,7 @@
       set('nSobre', t('navSobre'));
       set('nContactos', t('navContactos'));
       set('hero', `<h1 id="h1">${t('h1')}</h1><p>${t('lede')}</p>`);
-      set('foot', `${t('footNote')} <a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a>`);
+      set('foot', `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} <a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a><br>${t('footSister')}</nav>`);
       document.querySelectorAll('[data-lang]').forEach(b => {
         const on = b.dataset.lang === LANG;
         b.classList.toggle('on', on);
