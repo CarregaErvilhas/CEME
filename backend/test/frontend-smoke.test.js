@@ -381,14 +381,24 @@ describe('smoke do frontend', () => {
     delete store.v['ceme:S'];
   });
 
-  it('o botão de tema troca claro/escuro e mostra o ícone do outro tema', () => {
+  it('o botão de tema cicla automático → escuro → claro → automático', () => {
     const html = ctx.document.documentElement;
+    delete store.v['ceme.theme'];
     html.dataset.theme = 'light';
+    html.dataset.themePref = 'auto';
     vm.runInContext('toggleTheme()', ctx);
     assert.equal(html.dataset.theme, 'dark');
-    assert.match(ctx.__els.themeBtn.innerHTML, /circle/);   // sol: volta ao claro
+    assert.equal(html.dataset.themePref, 'dark');
+    assert.equal(store.v['ceme.theme'], 'dark');
+    assert.match(ctx.__els.themeBtn.innerHTML, /M20 14\.5/); // lua: escuro explícito
     vm.runInContext('toggleTheme()', ctx);
     assert.equal(html.dataset.theme, 'light');
-    assert.doesNotMatch(ctx.__els.themeBtn.innerHTML, /circle/);
+    assert.equal(html.dataset.themePref, 'light');
+    assert.equal(store.v['ceme.theme'], 'light');
+    assert.match(ctx.__els.themeBtn.innerHTML, /circle cx="12" cy="12" r="4"/); // sol: claro explícito
+    vm.runInContext('toggleTheme()', ctx);
+    assert.equal(html.dataset.themePref, 'auto');
+    assert.equal(store.v['ceme.theme'], undefined);
+    assert.match(ctx.__els.themeBtn.innerHTML, /r="9"/); // automático (sistema)
   });
 });

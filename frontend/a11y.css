@@ -5,7 +5,13 @@
  * variáveis que cada página declara no seu <style>, venha este ficheiro antes
  * ou depois. */
 
+/* ---------- invariantes de grupo (hidden + esquema explícito) ---------- */
+[hidden] { display: none !important; }
+html:root[data-theme="light"] { color-scheme: light; }
+html:root[data-theme="dark"] { color-scheme: dark; }
+
 /* ---------- ligação «saltar para o conteúdo» ---------- */
+html { scroll-padding-top: 72px; }
 .skip { position: fixed; left: 12px; top: -64px; z-index: 1000; padding: 10px 16px; border-radius: 8px; background: #fff; color: #0f172a; font: 700 14px/1.2 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; text-decoration: none; box-shadow: 0 0 0 2px #0f172a; transition: top .12s; }
 .skip:focus { top: 12px; }
 main:focus { outline: none; }
@@ -14,13 +20,17 @@ main:focus { outline: none; }
 html:root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* ---------- botão e painel ---------- */
-.a11ybtn { flex: 0 0 auto; width: 32px; height: 32px; padding: 0; margin-left: 2px; border: 0; border-radius: 8px; background: none; color: #cbd5e1; display: grid; place-items: center; cursor: pointer; }
+.a11ybtn { flex: 0 0 auto; width: 32px; height: 32px; padding: 0; margin-left: 2px; border: 0; border-radius: 8px; background: none; color: #cbd5e1; display: grid; place-items: center; cursor: pointer; anchor-name: --a11y-btn; }
 .a11ybtn:hover, .a11ybtn[aria-expanded="true"] { background: rgba(255, 255, 255, .1); color: #fff; }
 .a11ybtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* Sem header com botão de tema (assistente, OMIE, guia da API): botão solto. */
 .a11ybtn.fab { position: fixed; z-index: 90; left: 12px; bottom: 12px; width: 40px; height: 40px; margin: 0; border-radius: 50%; background: #0f172a; color: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .25); }
 .a11ybtn.fab svg { width: 22px; height: 22px; }
-.a11ypanel { position: fixed; z-index: 1001; width: min(320px, calc(100vw - 24px)); padding: 14px 16px 12px; border-radius: 12px; background: #fff; color: #0f172a; border: 1px solid #94a3b8; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); font: 400 14px/1.45 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.a11ypanel { position: fixed; z-index: 1001; margin: 0; width: min(320px, calc(100vw - 24px)); padding: 14px 16px 12px; border-radius: 12px; background: #fff; color: #0f172a; border: 1px solid #94a3b8; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); font: 400 14px/1.45 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+@supports (position-anchor: --a11y-btn) {
+  .a11ypanel[popover] { position-anchor: --a11y-btn; inset: auto; top: calc(anchor(bottom) + 8px); left: anchor(left); position-try-fallbacks: flip-block, flip-inline; }
+  .a11ybtn.fab ~ .a11ypanel[popover] { top: auto; bottom: calc(anchor(top) + 8px); left: anchor(left); }
+}
 .a11ypanel[hidden] { display: none; }
 .a11ypanel h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
 .a11ypanel label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; cursor: pointer; }
@@ -42,7 +52,7 @@ html[data-texto="grande"] body { zoom: 1.15; }
  * da cor (✓/✗ e texto vão a par), mas isto tira o verde↔vermelho do caminho.
  * A página OMIE tem as suas escalas próprias (vê omie.html, data-paleta). */
 html:root[data-paleta="daltonismo"] {
-  --acc: #56B4E9; --accD: #005f93; --accH: #004b75; --hi: #e6f2fa; --link: #005f93;
+  --acc: #56B4E9; --accD: #005f93; --accH: #004b75; --accText: #00243a; --hi: #e6f2fa; --link: #005f93;
   --yes: #005f93; --no: #b34700; --rose: #d55e00; --gold: #e69f00;
   --cFix: #e69f00; --cFixOff: #f3cf80; --cIdx: #0072b2; --cIdxOff: #8fc4e4;
   --charge: #0072b2;
@@ -54,6 +64,8 @@ html:root[data-paleta="daltonismo"][data-theme="dark"] {
   --charge: #56b4e9;
 }
 html:root[data-paleta="daltonismo"] nav a.on { background: #56B4E9; color: #00243a; }
+html:root[data-paleta="daltonismo"] .next { color: #fff; }
+html:root[data-paleta="daltonismo"][data-theme="dark"] .next { color: #00243a; }
 
 /* ---------- contraste elevado ---------- */
 html:root[data-contraste="mais"] {
@@ -75,6 +87,6 @@ html:root[data-contraste="mais"] :where(.card, .fs-card, article, table, input, 
   html:root *, html:root *::before, html:root *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 
-/* O cabeçalho verde das páginas passa a azul-petróleo no modo daltonismo. */
+/* O cabeçalho magenta das páginas passa a azul-petróleo no modo daltonismo. */
 html:root[data-paleta="daltonismo"] .hero { background: radial-gradient(1200px 400px at 15% -10%, #0b5d8f 0%, transparent 60%), radial-gradient(900px 300px at 95% 10%, #7a3e00 0%, transparent 55%), linear-gradient(135deg, #06243a 0%, #0a3552 45%, #1c2a3a 100%); }
 html:root[data-paleta="daltonismo"] .hero :is(span, p) { color: #bfe3f8; }

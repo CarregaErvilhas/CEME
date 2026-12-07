@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/a11y.js"></script>
@@ -15,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="description" content="A practical guide for developers and AI agents integrating with the CEME comparison API.">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#22c55e">
+<meta name="theme-color" content="#db2777">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,6 +34,7 @@
   code { font: .92em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); border-radius: 4px; padding: 1px 4px; }
   pre code { background: none; padding: 0; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  .tbl-wrap { overflow-x: auto; max-width: 100%; }
   th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 8px; }
   th { white-space: nowrap; }
   .toc { display: flex; gap: 8px 16px; flex-wrap: wrap; }
@@ -42,7 +45,7 @@
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl">CEME Comparator</span></a>
-  <nav><a href="/">Site</a><a href="/api" class="on">API guide</a><a href="/sobre">About</a></nav>
+  <nav aria-label="Main navigation"><a href="/">Site</a><a href="/api" class="on" aria-current="page">API guide</a><a href="/sobre">About</a></nav>
   <button id="themeBtn" class="themebtn" type="button" aria-label="Theme"></button>
 </div></header>
 <div class="hero"><div class="in">
@@ -53,7 +56,7 @@
   <article>
     <h2>Quick start</h2>
     <p>The API is JSON over HTTPS. Use the site's origin as the base URL (for example, <code>https://ceme.ocarroeletrico.com</code>). All data routes under <code>/v1/</code> require authentication. For an app or backend integration, request an API key from the site operator and send it in the <code>X-API-Key</code> header. Do not put a private API key in browser code, a mobile app bundle, a public repository, or an LLM prompt.</p>
-    <pre><code>curl 'https://ceme.ocarroeletrico.com/v1/cemes' \
+    <pre tabindex="0" role="region" aria-label="Example request"><code>curl 'https://ceme.ocarroeletrico.com/v1/cemes' \
   -H 'X-API-Key: YOUR_API_KEY'</code></pre>
     <p>Responses are JSON. Successful list endpoints generally wrap results in <code>{"data": [...]}</code>. Errors use <code>{"error":{"code":"...","message":"..."}}</code>. Prices are in EUR; energy prices are EUR/kWh unless a field says otherwise.</p>
     <div class="note"><b>Read-only:</b> all documented endpoints only read or calculate data. <code>POST /v1/simulate</code> is still a calculation request; it does not change site data. Never call undocumented write routes.</div>
@@ -66,7 +69,7 @@
     <h2>Authentication</h2>
     <p><b>Recommended for integrations:</b> an operator-provisioned API key. Send it as <code>X-API-Key</code> on every <code>/v1/*</code> request except session creation. Keys can be expired or revoked; a rejected key returns HTTP 401.</p>
     <p><code>POST /v1/session</code> issues an anonymous web-session JWT valid for 24 hours. It is intended for the website's browser, not as a substitute for an app API key. If used, send <code>Authorization: Bearer TOKEN</code>. Session creation is rate-limited and production requires the server's JWT secret to be configured.</p>
-    <pre><code>curl -X POST 'https://ceme.ocarroeletrico.com/v1/session'
+    <pre tabindex="0" role="region" aria-label="Session token example"><code>curl -X POST 'https://ceme.ocarroeletrico.com/v1/session'
 
 # Then use the returned token:
 curl 'https://ceme.ocarroeletrico.com/v1/health' \
@@ -75,7 +78,7 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
   </article>
   <article id="endpoints">
     <h2>Read endpoints</h2>
-    <table><thead><tr><th>Method and path</th><th>Purpose / parameters</th></tr></thead><tbody>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Read endpoints"><table><thead><tr><th>Method and path</th><th>Purpose / parameters</th></tr></thead><tbody>
       <tr><td><code>GET /v1/health</code></td><td>Confirms authentication; reports credential kind and server time.</td></tr>
       <tr><td><code>GET /v1/cemes</code></td><td>Commercial energy suppliers (CEMEs).</td></tr>
       <tr><td><code>GET /v1/tariffs</code></td><td>Tariffs and the current tariff version where one is available. <code>?legacy_id=N</code> returns only the tariffs with that spreadsheet number; see <a href="#legacy">Spreadsheet IDs</a>.</td></tr>
@@ -87,7 +90,7 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
       <tr><td><code>GET /v1/omie/stats</code></td><td>Monthly OMIE statistics and reference values.</td></tr>
       <tr><td><code>GET /v1/indexed/quarters</code></td><td>Quarter-hour data and calculated prices for an indexed tariff. See below.</td></tr>
       <tr><td><code>POST /v1/simulate</code></td><td>Calculates and ranks tariffs for supplied usage inputs. See below.</td></tr>
-    </tbody></table>
+    </tbody></table></div>
     <p>Exact field sets can evolve with the tariff data. Treat unknown JSON fields as valid, and do not assume every tariff has every optional value (for example, tariff version or split energy/network prices).</p>
   </article>
   <article id="legacy">
@@ -95,9 +98,9 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
     <p>If you integrated with the original Google spreadsheet, you know each tariff by the number in its column B (for example <code>92</code> for myAtlante (AC), low voltage). The API keeps those numbers in <code>legacy_id</code>. Every tariff has its own <code>id</code> as well (for example <code>atlante-bt-myatlanteac</code>); that is the one to use for anything new.</p>
     <p><b>One number can match two tariffs.</b> Where a spreadsheet row said "BT/MT", the API has one tariff for low voltage (<code>BT</code>) and one for medium voltage (<code>MT</code>), with the same <code>legacy_id</code>. Use <code>voltage</code> to tell them apart.</p>
     <h3>Look up one number</h3>
-    <pre><code>curl 'https://ceme.ocarroeletrico.com/v1/tariffs?legacy_id=121' \
+    <pre tabindex="0" role="region" aria-label="Lookup legacy ID request"><code>curl 'https://ceme.ocarroeletrico.com/v1/tariffs?legacy_id=121' \
   -H 'X-API-Key: YOUR_API_KEY'</code></pre>
-    <pre><code>{
+    <pre tabindex="0" role="region" aria-label="Lookup legacy ID response"><code>{
   "data": [
     { "id": "enable-bt-tarifasimple", "legacy_id": 121, "voltage": "BT", "name": "Tarifa Simples", "ceme_name": "Enable Mobility", "version": { … }, … },
     { "id": "enable-mt-tarifasimple", "legacy_id": 121, "voltage": "MT", "name": "Tarifa Simples", "ceme_name": "Enable Mobility", "version": { … }, … }
@@ -105,7 +108,7 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
 }</code></pre>
     <h3>Map every number at once (recommended)</h3>
     <p>Rather than one request per number, fetch <code>GET /v1/tariffs</code> once and build your own table of <code>(legacy_id, voltage) → id</code>. After that, store and use the <code>id</code>. For example, with <code>jq</code>:</p>
-    <pre><code>curl -s 'https://ceme.ocarroeletrico.com/v1/tariffs' -H 'X-API-Key: YOUR_API_KEY' \
+    <pre tabindex="0" role="region" aria-label="Map legacy IDs with jq"><code>curl -s 'https://ceme.ocarroeletrico.com/v1/tariffs' -H 'X-API-Key: YOUR_API_KEY' \
   | jq -r '.data[] | select(.legacy_id != null) | [.legacy_id, .voltage, .id] | @tsv'</code></pre>
     <h3>Where it appears</h3>
     <ul>
@@ -123,7 +126,7 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
   <article id="simulate">
     <h2>Calculate a comparison</h2>
     <p><code>POST /v1/simulate</code> accepts a JSON object. All fields are optional; defaults are shown.</p>
-    <pre><code>curl -X POST 'https://ceme.ocarroeletrico.com/v1/simulate' \
+    <pre tabindex="0" role="region" aria-label="Simulate request"><code>curl -X POST 'https://ceme.ocarroeletrico.com/v1/simulate' \
   -H 'X-API-Key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   --data '{
@@ -132,7 +135,7 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
     "at": "2026-10-18T01:00:00Z",
     "omie": 0.20
   }'</code></pre>
-    <table><thead><tr><th>Field</th><th>Meaning and accepted values</th></tr></thead><tbody>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Simulate parameters"><table><thead><tr><th>Field</th><th>Meaning and accepted values</th></tr></thead><tbody>
       <tr><td><code>kwh</code></td><td>Energy to charge, number greater than 0 and at most 1000. Default 40.</td></tr>
       <tr><td><code>region</code></td><td><code>CONT</code> (mainland), <code>MAD</code> (Madeira), or <code>AZO</code> (Azores). Default <code>CONT</code>.</td></tr>
       <tr><td><code>at</code></td><td>Optional valid date/time; ISO 8601 with timezone/UTC offset recommended. Defaults to now.</td></tr>
@@ -143,7 +146,7 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
       <tr><td><code>detail</code></td><td>Optional boolean, with <code>profile</code>. Each tariff then also carries <code>slices</code>: per slice the instant, kWh, period and final price excl. VAT, plus for indexed tariffs the OMIE used and whether it was the quarter's spot (<code>omieSpot</code>).</td></tr>
       <tr><td><code>omieVazio</code>, <code>omieFora</code></td><td>Optional positive EUR/kWh off-peak / peak reference prices applied to <em>every</em> split-period indexed tariff (an explicit override; ignored where <code>omieCycles</code> covers the tariff's cycle).</td></tr>
       <tr><td><code>monthKwh</code></td><td>Optional map <code>{"TARIFF_ID": kWh}</code> (up to 100 entries) of energy already charged this calendar month, used to compute remaining <code>freeKwhLeft</code> on <code>KWH_GRATIS</code> promotions.</td></tr>
-    </tbody></table>
+    </tbody></table></div>
     <p>The response includes <code>at</code>, <code>kwh</code>, <code>region</code>, <code>omieRef</code>, an average and <code>data</code>, an array of tariff quote objects sorted by total cost. A tariff's fields include descriptive metadata, prices and calculated totals; fields vary by tariff type. <code>parts</code> is the bill line by line, in euros (<code>energyTar</code>, plus <code>energy</code>/<code>tar</code> when the split is known, <code>iec</code>, <code>activation</code>, <code>support</code>, <code>base</code> excl. VAT, <code>vatEur</code>); the lines add up to <code>totalEur</code> to the cent. Some invalid/inconsistent tariffs can be omitted from the ranking rather than failing the whole request. This is an estimate for the energy component, not a final charging bill: the Mobi.E charging-point operator (OPC) fee is not included.</p>
   </article>
   <article id="quarters">
@@ -156,20 +159,20 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
       <li><code>fixed</code>: optional fixed tariff ID to compare against.</li>
       <li><code>tz</code>: optional IANA timezone for displayed start/end times, for example <code>Europe/Lisbon</code>; defaults to UTC.</li>
     </ul>
-    <pre><code>curl 'https://ceme.ocarroeletrico.com/v1/indexed/quarters?tariff=INDEXED_ID&amp;region=CONT&amp;date=2026-10-18&amp;fixed=FIXED_ID&amp;tz=Europe%2FLisbon' \
+    <pre tabindex="0" role="region" aria-label="Indexed quarters request"><code>curl 'https://ceme.ocarroeletrico.com/v1/indexed/quarters?tariff=INDEXED_ID&amp;region=CONT&amp;date=2026-10-18&amp;fixed=FIXED_ID&amp;tz=Europe%2FLisbon' \
   -H 'X-API-Key: YOUR_API_KEY'</code></pre>
     <p>The response includes quarter records, source/estimate metadata, and winner counts. With no valid <code>fixed</code> comparison, winner values are null. The response's UTC timestamp fields remain UTC; displayed clock labels use the requested timezone.</p>
   </article>
   <article id="errors">
     <h2>Errors, rate limits, and safe retries</h2>
-    <table><thead><tr><th>HTTP status</th><th>Meaning</th></tr></thead><tbody>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="HTTP status codes"><table><thead><tr><th>HTTP status</th><th>Meaning</th></tr></thead><tbody>
       <tr><td>400</td><td>Invalid request input; inspect <code>error.code</code> and <code>error.message</code>.</td></tr>
       <tr><td>401</td><td>Missing, invalid, expired, or revoked credentials.</td></tr>
       <tr><td>405</td><td>Wrong HTTP method; use the method listed above.</td></tr>
       <tr><td>413</td><td>Request body exceeds the 64 KiB limit.</td></tr>
       <tr><td>429</td><td>Rate limit reached. Wait at least the <code>Retry-After</code> seconds in the response.</td></tr>
       <tr><td>502</td><td>Upstream OMIE series are temporarily unavailable; retry later with backoff.</td></tr>
-    </tbody></table>
+    </tbody></table></div>
     <p>Responses include rate-limit headers such as <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>. The default API allowance is 60 requests per minute per key (the configured per-client limit may differ). For retryable failures, use bounded exponential backoff and respect <code>Retry-After</code>; do not retry a 400 or 401 unchanged.</p>
   </article>
   <article id="agent">
@@ -185,7 +188,7 @@ curl 'https://ceme.ocarroeletrico.com/v1/health' \
     </ul>
     <p>For implementation details and the canonical route/auth design, see <a href="https://github.com/CarregaErvilhas/CEME/blob/main/docs/04-api-auth.md" target="_blank" rel="noopener">the API and auth design notes</a>.</p>
   </article>
-  <footer><a href="/">CEME Comparator</a> · <a href="/contactos">Contact</a> · <a href="/privacy">Privacy</a> · <a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">Source code</a></footer>
+  <footer><nav aria-label="Footer navigation"><a href="/">CEME Comparator</a> · <a href="/contactos">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/grupo">All group sites</a> · <a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">Source code</a></nav></footer>
 </main>
 </body>
 </html>

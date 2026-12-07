@@ -12,9 +12,10 @@ import { INDEXNOW_KEY } from './indexnow.js';
 
 const FRONTEND = new URL('../../../frontend/', import.meta.url);
 const NOSNIFF = { 'x-content-type-options': 'nosniff' };
-// `no-store` em JS/CSS/HTML para o browser nunca ficar com uma versão antiga
-// depois de um deploy. Os ícones não mudam, por isso guardam-se um dia.
+// `no-store` em JS/CSS estáticos para o browser nunca ficar com uma versão
+// antiga depois de um deploy; `no-cache` nas páginas HTML permite bfcache.
 const NO_STORE = { 'cache-control': 'no-store' };
+const HTML_CACHE = { 'cache-control': 'no-cache' };
 const ICON = { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400, immutable' };
 // As mascotes do /grupo podem mudar com um deploy (o endereço não leva hash),
 // por isso guardam-se um dia mas sem `immutable`.
@@ -356,7 +357,7 @@ async function sendHtml(req, res, file, headers = {}) {
     .replace('<html lang="pt-PT">', `<html lang="${lang === 'en' ? 'en' : 'pt-PT'}">`)
     .replace(LANG_MARK, `window.__LANG__=${JSON.stringify(lang)}`);
   res.writeHead(200, {
-    'content-type': 'text/html; charset=utf-8', ...NO_STORE, ...NOSNIFF, ...PAGE_SECURITY,
+    'content-type': 'text/html; charset=utf-8', ...HTML_CACHE, ...NOSNIFF, ...PAGE_SECURITY,
     'content-security-policy': csp(inlineScriptHashes(html)), vary: 'Accept-Language', ...headers,
   });
   res.end(html);
@@ -373,7 +374,7 @@ async function notFoundPage(req, res) {
   catch { return false; }
   html = html.replace('<html lang="pt-PT">', `<html lang="${lang === 'en' ? 'en' : 'pt-PT'}">`);
   res.writeHead(404, {
-    'content-type': 'text/html; charset=utf-8', ...NO_STORE, ...NOSNIFF, ...PAGE_SECURITY,
+    'content-type': 'text/html; charset=utf-8', ...HTML_CACHE, ...NOSNIFF, ...PAGE_SECURITY,
     'content-security-policy': csp(inlineScriptHashes(html)), vary: 'Accept-Language',
     'x-robots-tag': 'noindex',
   });
