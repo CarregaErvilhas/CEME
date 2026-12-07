@@ -273,7 +273,7 @@
   }
 </style>
 <header class="top"><div class="wrap"><a class="logo" href="#/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="logoTxt">Comparador CEME <b>@ O Carro Elétrico</b></span></a><nav class="main-nav" aria-label="Navegação principal"><a href="#/" id="nHome">Simular</a><a href="#/comparar" id="nCmp">Indexado vs fixo</a><a href="/assistente" id="nSimple">Assistente</a><a href="/sobre" id="nSobre">Sobre</a><a href="/contactos" id="nContactos">Contactos</a></nav><span class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" class="on" aria-pressed="true" lang="pt">PT</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button></span><button id="themeBtn" class="themebtn" type="button"></button><button id="navMenuBtn" class="nav-toggle" type="button" popovertarget="navPop" aria-label="Menu" aria-expanded="false">☰</button></div></header>
-<div id="navPop" popover="auto" class="nav-pop"><nav aria-label="Menu de navegação"><a href="#/" id="mHome">Simular</a><a href="#/comparar" id="mCmp">Indexado vs fixo</a><a href="/assistente" id="mSimple">Assistente</a><a href="/sobre" id="mSobre">Sobre</a><a href="/contactos" id="mContactos">Contactos</a></nav></div>
+<div id="navPop" popover="auto" class="nav-pop"><nav aria-label="Menu de navegação"><a href="#/" id="mHome"></a><a href="#/comparar" id="mCmp"></a><a href="/assistente" id="mSimple"></a><a href="/sobre" id="mSobre"></a><a href="/contactos" id="mContactos"></a></nav></div>
 <div class="hero"><div class="in" id="hero"><h1>Quanto custa <span>carregar agora?</span></h1><p>A ligar ao simulador…</p></div></div>
 <main id="app"></main>
 <dialog id="favModal" class="modal-dlg" closedby="any" aria-labelledby="fmTitle">
@@ -834,7 +834,7 @@ function vHome() {
       <div class="seg" style="min-width:120px"><button type="button" data-ramal="BT" aria-pressed="${S.ramal==='BT'?'true':'false'}" class="${S.ramal === 'BT' ? 'on' : ''}" title="${i18n('ramalTip')}">BT</button><button type="button" data-ramal="MT" aria-pressed="${S.ramal==='MT'?'true':'false'}" class="${S.ramal === 'MT' ? 'on' : ''}" title="${i18n('ramalTip')}">MT</button></div>
     </div>
     ${kwhView ? `
-      <div class="row" style="margin-top:10px"><div class="grow"><label class="fl">${i18n('kwh')}<input id="kwh" type="number" inputmode="decimal" value="${esc(S.kwh)}" min="0.1" max="1000" step="0.5" style="font-size:18px;font-weight:700"></label>
+      <div class="row" style="margin-top:10px"><div class="grow"><label class="fl">${i18n('kwh')}<input id="kwh" type="number" inputmode="decimal" value="${esc(S.kwh)}" min="0.1" max="1000" step="0.1" style="font-size:18px;font-weight:700"></label>
         <div class="presets">${[20, 40, 60].map(v => `<button type="button" data-kwh-preset="${v}" class="${Number(S.kwh) === v ? 'on' : ''}">${v} kWh</button>`).join('')}</div></div>
       <search class="grow"><label class="fl grow">${i18n('search')}<input id="q" type="search" value="${esc(S.q)}" placeholder="${i18n('searchPh')}"></label></search></div>` :
       `<div style="margin-top:10px">

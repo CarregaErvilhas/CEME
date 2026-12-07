@@ -62,8 +62,8 @@
       else { panel.hidePopover(); }
       return;
     }
-    if (on) { build(); panel.hidden = false; place(); var f2 = panel.querySelector('input'); if (f2) f2.focus(); }
-    else { panel.hidden = true; }
+    if (on) { build(); panel.open = true; panel.hidden = false; place(); var f2 = panel.querySelector('input'); if (f2) f2.focus(); }
+    else { panel.open = false; panel.hidden = true; }
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
   function init() {

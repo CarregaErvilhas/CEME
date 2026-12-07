@@ -44,7 +44,7 @@ html[data-theme="dark"] .a11ypanel .row { border-top-color: #253147; }
 html[data-theme="dark"] .a11ypanel button { background: #1b2639; color: #e2e8f0; border-color: #475569; }
 
 /* ---------- texto maior ---------- */
-html[data-texto="grande"] { font-size: 115%; }
+html[data-texto="grande"] body { zoom: 1.15; }
 
 /* ---------- paleta para daltonismo ----------
  * Azul e laranja/vermelhão (Okabe-Ito) no lugar do verde e do vermelho: o

@@ -30,6 +30,7 @@
     .toolbar input[type="search"] { flex: 1 1 200px; min-width: 0; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
     .toolbar .fbtn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
     .toolbar .fbtn[aria-pressed="true"] { background: var(--acc); color: var(--accText); border-color: var(--acc); }
+    .toolbar select.fbtn { appearance: auto; padding-right: 10px; }
     .tbl-wrap { container-type: inline-size; overflow-x: auto; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
     th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 6px 9px; white-space: nowrap; }
@@ -208,12 +209,29 @@
       const meta = document.getElementById('tblMeta');
       if (meta) meta.textContent = `${t('countRows', { n: String(rows.length), total: String(d.data.length) })} · ${t('footData', { n: String(rows.length), d: dtDay(d.at) })}`;
       const tbl = document.getElementById('tblBodyWrap');
-      if (tbl) tbl.innerHTML = `<table>${head()}<tbody>${body}</tbody></table>`;
+      if (tbl) {
+        const active = document.activeElement;
+        const keepSort = (active && tbl.contains(active) && active.dataset && active.dataset.sort) ? active.dataset.sort : null;
+        tbl.innerHTML = `<table>${head()}<tbody>${body}</tbody></table>`;
+        if (keepSort) {
+          const nextBtn = tbl.querySelector(`[data-sort="${keepSort}"]`);
+          if (nextBtn) nextBtn.focus();
+        }
+      }
+      const sSel = document.getElementById('tSort');
+      if (sSel && sSel.value !== F.sort) sSel.value = F.sort;
+      const sDir = document.getElementById('tSortDir');
+      if (sDir) sDir.textContent = F.dir > 0 ? '▲' : '▼';
     }
 
     function draw(d) {
       DATA = d;
       chrome();
+      const sortOpts = [
+        ['ceme', t('thCeme')], ['name', t('thTariff')], ['volt', t('thVolt')],
+        ['peak', t('thCheias')], ['off', t('thVazio')], ['act', t('thAct')],
+        ['pop', t('thPop')], ['bundle', t('thBundle')], ['id', t('thId')],
+      ];
       document.getElementById('app').innerHTML =
         `<search class="toolbar">
           <input id="tSearch" type="search" value="${esc(F.q)}" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('search'))}">
@@ -222,6 +240,8 @@
           <button type="button" class="fbtn" data-v="MT" aria-pressed="${F.volt === 'MT' ? 'true' : 'false'}">MT</button>
           <button type="button" class="fbtn" id="tPop" aria-pressed="${F.pop ? 'true' : 'false'}">${t('fPopular')}</button>
           <button type="button" class="fbtn" id="tNobun" aria-pressed="${F.nobundle ? 'true' : 'false'}">${t('fNoBundle')}</button>
+          <select id="tSort" class="fbtn" aria-label="${esc(t('thCeme'))}">${sortOpts.map(([k, lbl]) => `<option value="${k}"${F.sort === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select>
+          <button type="button" class="fbtn" id="tSortDir" aria-label="↑/↓">${F.dir > 0 ? '▲' : '▼'}</button>
         </search>
         <p class="meta" id="tblMeta"></p>
         <div class="tbl-wrap" id="tblBodyWrap" role="region" tabindex="0" aria-labelledby="h1"></div>`;
@@ -237,6 +257,10 @@
       if (tp) tp.onclick = () => { F.pop = !F.pop; tp.setAttribute('aria-pressed', F.pop ? 'true' : 'false'); drawTable(); };
       const tn = document.getElementById('tNobun');
       if (tn) tn.onclick = () => { F.nobundle = !F.nobundle; tn.setAttribute('aria-pressed', F.nobundle ? 'true' : 'false'); drawTable(); };
+      const ts = document.getElementById('tSort');
+      if (ts) ts.onchange = e => { F.sort = e.target.value; drawTable(); };
+      const td = document.getElementById('tSortDir');
+      if (td) td.onclick = () => { F.dir = -F.dir; drawTable(); };
     }
 
     document.addEventListener('click', e => {
