@@ -507,10 +507,11 @@ function loadS() {
     S.batCap = num(o.batCap, S.batCap);
     S.batMin = num(o.batMin, S.batMin);
     S.batMax = num(o.batMax, S.batMax);
-    if (S.batMax < 5) S.batMax = 5;
+    // o assistente aceita intervalos de 1 ponto (applyQuery): não os alargar
+    if (S.batMax < 1) S.batMax = 1;
     if (S.batMax > 100) S.batMax = 100;
     if (S.batMin < 0) S.batMin = 0;
-    if (S.batMin > S.batMax - 5) S.batMin = Math.max(0, S.batMax - 5);
+    if (S.batMin >= S.batMax) S.batMin = Math.max(0, S.batMax - 1);
     S.region = str(o.region, S.region, ['CONT', 'MAD', 'AZO']);
     S.ramal = str(o.ramal, S.ramal, ['BT', 'MT']);
     S.energyMode = str(o.energyMode, S.energyMode, ['kwh', 'bat']);
@@ -1153,12 +1154,12 @@ async function route() {
       const maxV = document.getElementById('batMaxV'); if (maxV) maxV.textContent = String(S.batMax);
     };
     if (batMinEl) batMinEl.oninput = e => {
-      S.batMin = Math.min(Number(e.target.value), S.batMax - 5);
+      S.batMin = Math.max(0, Math.min(Number(e.target.value), S.batMax - 5));
       e.target.value = String(S.batMin);
       liveKwh();
     };
     if (batMaxEl) batMaxEl.oninput = e => {
-      S.batMax = Math.max(Number(e.target.value), S.batMin + 5);
+      S.batMax = Math.min(100, Math.max(Number(e.target.value), S.batMin + 5));
       e.target.value = String(S.batMax);
       liveKwh();
     };
@@ -1180,7 +1181,8 @@ async function route() {
       else dlg.classList.add('on');
     };
     if (dlg) {
-      dlg.onclose = () => route();
+      // route() redesenha o #app e leva o botão que abriu o diálogo: devolve-lhe o foco
+      dlg.onclose = () => { route(); document.getElementById('openFavModal')?.focus(); };
       if (!('closedBy' in HTMLDialogElement.prototype)) {
         dlg.onclick = e => {
           if (e.target !== dlg) return;
@@ -1190,7 +1192,7 @@ async function route() {
       }
     }
     const cfm = document.getElementById('closeFavModal');
-    if (cfm && dlg) cfm.onclick = () => { if (typeof dlg.close === 'function') dlg.close(); else { dlg.classList.remove('on'); route(); } };
+    if (cfm && dlg) cfm.onclick = () => { if (typeof dlg.close === 'function') dlg.close(); else { dlg.classList.remove('on'); route(); document.getElementById('openFavModal')?.focus(); } };
     const fsm = document.getElementById('favSearch');
     if (fsm) fsm.oninput = e => { FM.q = e.target.value; renderFavModal(); };
     const fmPop = document.getElementById('fmPop'); if (fmPop) fmPop.onclick = () => { FM.pop = !FM.pop; fmPop.classList.toggle('on', FM.pop); renderFavModal(); };
@@ -1287,5 +1289,7 @@ async function init() {
   await loadOmieRef(); // e depois acerta o OMIE e repinta
 }
 window.addEventListener('hashchange', route);
+// reposta pelo bfcache, a página traz os preços do último pedido
+window.addEventListener('pageshow', e => { if (e.persisted) refresh().catch(err => console.warn('[ceme] refresh falhou:', err.message)).then(route); });
 init();</script>
 </html>

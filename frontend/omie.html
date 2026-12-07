@@ -152,7 +152,7 @@ table.tb td.mk, table.tb th.mk { position: sticky; inset-inline-start: 0; z-inde
 table.tb td.mk { background: var(--row-label); text-align: left; }
 table.tb tr.total td.mk, table.tb tr.total td.lbl { background: var(--head-soft); font-weight: 700; }
 table.tb tr.total td { font-weight: 700; }
-.scale-leg { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--mut, #475569); margin: 2px 0 4px; }
+.scale-leg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--mut, #475569); margin: 2px 0 4px; }
 .scale-bar { width: 110px; height: 10px; border-radius: 999px; border: 1px solid #B7B7B7; background: linear-gradient(90deg, var(--ramp-lo), var(--ramp-mid), var(--ramp-hi)); }
 .scale-bar.div { background: linear-gradient(90deg, var(--div-lo), var(--div-mid), var(--div-hi)); }
 .caption { text-align: center; color: #475569; margin: 10px 0 2px; font-size: 0.9rem; font-weight: 700; }
@@ -197,7 +197,7 @@ table.tb tr.total td { font-weight: 700; }
     <div class="scale-leg" id="legAnnual"></div>
     <div class="tbwrap" role="region" aria-labelledby="capAnnual" tabindex="0"><table class="tb" id="tbAnnual"></table></div>
     <div class="caption" id="capMonthly"></div>
-    <div class="scale-leg" id="legMonthly"></div>
+    <div id="legMonthly"></div>
     <div class="tbwrap" role="region" aria-labelledby="capMonthly" tabindex="0"><table class="tb" id="tbMonthly"></table></div>
     <p class="note" id="notePartial"></p>
   </section>
@@ -493,7 +493,10 @@ function draw(d) {
   const legA = document.getElementById('legAnnual');
   if (legA) legA.innerHTML = `<span>${esc(t('scaleLow'))}</span><span class="scale-bar" aria-hidden="true"></span><span>${esc(t('scaleHigh'))}</span>`;
   const legM = document.getElementById('legMonthly');
-  if (legM) legM.innerHTML = `<span>${esc(t('scaleLow'))}</span><span class="scale-bar div" aria-hidden="true"></span><span>${esc(t('scaleHigh'))}</span> <small>(${esc(t('scaleMid'))})</small>`;
+  if (legM) {
+    const leg = (title, cls) => `<span><b>${esc(t(title))}:</b></span><span>${esc(t('scaleLow'))}</span><span class="scale-bar${cls}" aria-hidden="true"></span><span>${esc(t('scaleHigh'))}</span>`;
+    legM.innerHTML = `<div class="scale-leg">${leg('scaleSimple', '')}</div><div class="scale-leg">${leg('scaleRow', ' div')} <small>(${esc(t('scaleMid'))})</small></div>`;
+  }
   drawCards(d);
   drawAnnual(d);
   drawMonthly(d);

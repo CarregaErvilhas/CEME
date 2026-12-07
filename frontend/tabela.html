@@ -96,7 +96,7 @@
       return (typeof window.__LANG__ === 'string' && window.__LANG__ === 'en') ? 'en' : 'pt';
     })();
     const t = (k, v = {}) => (STR[LANG][k] ?? STR.pt[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
-    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
     const nf = (v) => (v == null ? '—' : new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'pt-PT',
@@ -174,6 +174,8 @@
         (!q || (r.ceme + ' ' + r.name).toLowerCase().includes(q)));
       const rows = filtered.toSorted((a, b) => {
         const va = sortVal(a, F.sort), vb = sortVal(b, F.sort);
+        // sem preço fixo (999: indexados) fica no fim nos dois sentidos
+        if ((F.sort === 'peak' || F.sort === 'off') && (va === 999) !== (vb === 999)) return va === 999 ? 1 : -1;
         const cmp = (typeof va === 'number' && typeof vb === 'number') ? va - vb : String(va).localeCompare(String(vb), 'pt');
         return (cmp * F.dir) || a.ceme.localeCompare(b.ceme, 'pt') || a.name.localeCompare(b.name, 'pt');
       });
@@ -241,8 +243,8 @@
           <button type="button" class="fbtn" data-v="MT" aria-pressed="${F.volt === 'MT' ? 'true' : 'false'}">MT</button>
           <button type="button" class="fbtn" id="tPop" aria-pressed="${F.pop ? 'true' : 'false'}">${t('fPopular')}</button>
           <button type="button" class="fbtn" id="tNobun" aria-pressed="${F.nobundle ? 'true' : 'false'}">${t('fNoBundle')}</button>
-          <select id="tSort" class="fbtn" aria-label="${esc(t('thCeme'))}">${sortOpts.map(([k, lbl]) => `<option value="${k}"${F.sort === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select>
-          <button type="button" class="fbtn" id="tSortDir" aria-label="↑/↓">${F.dir > 0 ? '▲' : '▼'}</button>
+          <select id="tSort" class="fbtn" aria-label="${esc(t('sortBy'))}">${sortOpts.map(([k, lbl]) => `<option value="${k}"${F.sort === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select>
+          <button type="button" class="fbtn" id="tSortDir" aria-label="${esc(t('sortDir'))}">${F.dir > 0 ? '▲' : '▼'}</button>
         </search>
         <p class="meta" id="tblMeta"></p>
         <div class="tbl-wrap" id="tblBodyWrap" role="region" tabindex="0" aria-labelledby="h1"></div>`;

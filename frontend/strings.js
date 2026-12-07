@@ -646,6 +646,7 @@
         showFormulas: 'Ver fórmulas e fontes',
         hideFormulas: 'Ocultar fórmulas e fontes',
         scaleLow: 'Mais barato', scaleMid: 'Médio', scaleHigh: 'Mais caro',
+        scaleSimple: 'Coluna Simples (meio: 60 €/MWh)', scaleRow: 'Outras colunas e total (por linha)',
       },
       en: {
         docTitle: 'OMIE statistics',
@@ -675,6 +676,7 @@
         showFormulas: 'Show formulas and sources',
         hideFormulas: 'Hide formulas and sources',
         scaleLow: 'Cheaper', scaleMid: 'Average', scaleHigh: 'More expensive',
+        scaleSimple: 'Flat column (midpoint: 60 €/MWh)', scaleRow: 'Other columns and total (per row)',
       },
     },
     // Página "Tabela de tarifários" (frontend/tabela.html, sem link no site):
@@ -715,6 +717,7 @@
         footData: '{n} tarifários · validade desde {d} · sem o OPC, o IVA e o OMIE.',
         err: 'Não foi possível ir buscar os tarifários: {m}',
         searchPh: 'pesquisar CEME ou tarifário…',
+        sortBy: 'Ordenar por', sortDir: 'Inverter a ordem',
         allVolt: 'Todas',
         countRows: '{n} de {total} tarifários',
       },
@@ -753,6 +756,7 @@
         footData: '{n} tariffs · valid since {d} · excluding OPC, VAT and OMIE.',
         err: 'Could not fetch the tariffs: {m}',
         searchPh: 'search CEME or tariff…',
+        sortBy: 'Sort by', sortDir: 'Reverse sort direction',
         allVolt: 'All',
         countRows: '{n} of {total} tariffs',
       },

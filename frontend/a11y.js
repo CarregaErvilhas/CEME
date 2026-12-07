@@ -88,6 +88,8 @@
     hasPopover = typeof panel.showPopover === 'function';
     if (hasPopover) {
       panel.setAttribute('popover', 'auto');
+      // sem isto o light dismiss fecha o painel antes do click, que o reabre
+      btn.popoverTargetElement = panel;
       panel.addEventListener('toggle', function (e) {
         btn.setAttribute('aria-expanded', e.newState === 'open' ? 'true' : 'false');
       });
@@ -96,7 +98,7 @@
     }
     document.body.appendChild(panel);
     label();
-    btn.onclick = function () { open(!isOpen()); };
+    btn.onclick = function (e) { e.preventDefault(); open(!isOpen()); };
     panel.addEventListener('change', function (e) {
       var k = e.target && e.target.dataset && e.target.dataset.k;
       if (!k) return;
