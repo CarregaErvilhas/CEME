@@ -168,6 +168,7 @@
         // energia
         modeKwh: 'kWh direto', modeBat: 'bateria %',
         ramalTip: 'Tensão da instalação (afeta a TAR). BT = baixa tensão, MT = média tensão.',
+        ramalLegend: 'BT: baixa tensão · MT: média tensão',
         kwh: 'kWh', searchPh: 'ex. luzigas, ACP, EDP…',
         capacity: 'Capacidade (kWh)', min: 'Mínimo', max: 'Máximo',
         chargingFrom: 'Carrega de {a}% a {b}% → {c} kWh',
@@ -275,6 +276,7 @@
         // energia
         modeKwh: 'kWh', modeBat: 'battery %',
         ramalTip: 'Supply voltage of your installation (changes the network access tariff). BT = low voltage, MT = medium voltage.',
+        ramalLegend: 'BT: low voltage · MT: medium voltage',
         kwh: 'kWh', searchPh: 'e.g. Luzigas, ACP, EDP…',
         capacity: 'Battery capacity (kWh)', min: 'From', max: 'To',
         chargingFrom: 'Charging from {a}% to {b}% → {c} kWh',
