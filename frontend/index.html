@@ -278,6 +278,7 @@
 <div id="navPop" popover="auto" class="nav-pop"><nav aria-label="Menu de navegação"><a href="#/" id="mHome"></a><a href="#/comparar" id="mCmp"></a><a href="/assistente" id="mSimple"></a><a href="/sobre" id="mSobre"></a><a href="/contactos" id="mContactos"></a></nav></div>
 <div class="hero"><div class="in" id="hero"><h1>Quanto custa <span>carregar agora?</span></h1><p>A ligar ao simulador…</p></div></div>
 <main id="app"></main>
+<div id="rankLive" class="sr-only" role="status"></div>
 <dialog id="favModal" class="modal-dlg" closedby="any" aria-labelledby="fmTitle">
   <div class="mhead"><b id="fmTitle">★ Gerir favoritos</b><form method="dialog"><button id="closeFavModal" type="submit" aria-label="Fechar">✕</button></form></div>
   <div class="mbody">
@@ -804,6 +805,18 @@ function listHtml(items) {
   const bestTotal = items[0]?.totalEur;
   return items.map((q, i) => card(q, i, max, lo, hi, bestTotal)).join('') || `<div class="empty">${i18n('noRes')}</div>`;
 }
+// Resumo do ranking para leitores de ecrã. A região vive fora do #app (que é
+// redesenhado a cada alteração) e só muda quando o texto muda; o atraso evita
+// um anúncio por tecla na pesquisa.
+let rankTimer = 0;
+function announceRank(items) {
+  clearTimeout(rankTimer);
+  rankTimer = setTimeout(() => {
+    const el = document.getElementById('rankLive');
+    const msg = items.length ? i18n(items.length === 1 ? 'rankLiveOne' : 'rankLive', { n: items.length, v: eur(items[0].totalEur) }) : i18n('noRes');
+    if (el.textContent !== msg) el.textContent = msg;
+  }, 800);
+}
 function renderList() {
   const items = filtered();
   heroHome(items);
@@ -811,6 +824,7 @@ function renderList() {
   if (fb) fb.outerHTML = filterBarHtml(items);
   const lst = document.getElementById('list');
   if (lst) lst.innerHTML = listHtml(items);
+  announceRank(items);
 }
 function whenPresetAt(kind) {
   const tz = regionTz();
@@ -1130,6 +1144,8 @@ async function route() {
   const np = document.getElementById('navPop');
   if (np && typeof np.hidePopover === 'function' && np.matches && np.matches(':popover-open')) np.hidePopover();
   document.getElementById('app').innerHTML = cmp ? vCmp() : vHome();
+  if (cmp) clearTimeout(rankTimer);
+  else if (LAST.length) announceRank(filtered());
   if (!cmp) {
     const simForm = document.getElementById('simForm');
     if (simForm) simForm.onsubmit = e => e.preventDefault();

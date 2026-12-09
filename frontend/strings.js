@@ -181,6 +181,7 @@
         showingPop: 'A mostrar {n} de {total} tarifários (filtro populares ativo)',
         showingCount: 'A mostrar {n} de {total} tarifários',
         showAllBtn: 'Ver todos',
+        rankLive: '{n} tarifários, o mais barato {v}', rankLiveOne: '{n} tarifário, {v}',
         moreThanBest: '+{d} € face ao #1',
         // cartões
         biHourly: 'Bi-horária · {c}', cycDaily: 'ciclo diário',
@@ -287,6 +288,7 @@
         showingPop: 'Showing {n} of {total} tariffs (popular filter active)',
         showingCount: 'Showing {n} of {total} tariffs',
         showAllBtn: 'Show all',
+        rankLive: '{n} tariffs, cheapest {v}', rankLiveOne: '{n} tariff, {v}',
         moreThanBest: '+€{d} vs #1',
         // cartões
         biHourly: 'Two periods · {c}', cycDaily: 'same every day',
