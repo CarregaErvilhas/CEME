@@ -114,8 +114,10 @@
   .hero h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.6px}
   .hero h1 span{background:linear-gradient(90deg,#f472b6,#fbcfe8);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{margin:8px 0 0;color:#fbcfe8;font-size:14px}
-  .hero p.scope-hint{font-size:12.5px;margin-top:9px;padding:7px 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:10px;color:#fce7f3;display:inline-flex;align-items:center;gap:7px;line-height:1.5}
-  .hero p.scope-hint u{text-decoration-color:#fbbf24;text-underline-offset:2px}
+  .hero .scope-hint{font-weight:400;text-align:left;cursor:pointer;font-size:12.5px;margin-top:9px;padding:7px 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:10px;color:#fce7f3;display:inline-flex;align-items:center;gap:7px;line-height:1.5}
+  .hero .scope-hint:hover{background:rgba(255,255,255,.2)}
+  .hero .scope-hint:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .hero .scope-hint u{text-decoration-color:#fbbf24;text-underline-offset:2px}
   .live{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 13px;font-size:13px;display:flex;align-items:center;gap:6px}
   .pill b{color:#f9a8d4}
@@ -750,7 +752,7 @@ function heroHome(items) {
   const best = items[0];
   document.getElementById('hero').innerHTML = `<h1>${i18n('h1a')}<span>${i18n('h1b')}</span></h1>
     <p>${kwhTxt()} kWh · <b>${R().nome}</b> <small style="color:#fbcfe8">(${R().iva} · ${R().fuso})</small> · ${AT ? locDate(AT) : ''}</p>
-    <p class="scope-hint" data-action="scopeHint" style="cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${i18n('scopeHint')}</span></p>
+    <button type="button" class="scope-hint" data-action="scopeHint"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${i18n('scopeHint')}</span></button>
     <div class="live">${best ? `<span class="pill"><span class="livedot"></span>${i18n('nowPrefix')} <b>${esc(best.ceme)}</b> ${eur(best.totalEur)}</span>` : ''}
     <span class="pill">${i18n('avg')} <b>${AVG != null ? eur(AVG) : '—'}</b></span>
     <span class="pill">${items.length} ${i18n('nTariffs')}</span></div>`;
