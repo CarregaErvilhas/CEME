@@ -832,7 +832,13 @@ function whenPresetAt(kind) {
   const wall = CEME_TZ.toWall(base, tz);
   const [dPart] = wall.split(' ');
   const [y, mo, d] = dPart.split('/').map(Number);
-  if (kind === 'tonight') return CEME_TZ.zoned(y, mo, d, 23, 0, tz).toISOString();
+  if (kind === 'tonight') {
+    const today = CEME_TZ.zoned(y, mo, d, 23, 0, tz);
+    if (today > base) return today.toISOString();
+    // as 23:00 de hoje já passaram: a próxima noite é a de amanhã
+    const nxt = new Date(Date.UTC(y, mo - 1, d + 1));
+    return CEME_TZ.zoned(nxt.getUTCFullYear(), nxt.getUTCMonth() + 1, nxt.getUTCDate(), 23, 0, tz).toISOString();
+  }
   if (kind === 'tomorrow') {
     const nxt = new Date(Date.UTC(y, mo - 1, d + 1));
     return CEME_TZ.zoned(nxt.getUTCFullYear(), nxt.getUTCMonth() + 1, nxt.getUTCDate(), 9, 0, tz).toISOString();

@@ -5,7 +5,7 @@
 // chama as funções que desenham cada vista. Apanha erros de JavaScript que
 // os testes de texto não vêem: uma função tapada por uma variável, uma
 // chamada a uma função que já não existe, um "NaN" impresso no ecrã.
-import { describe, it, before } from 'node:test';
+import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -400,5 +400,19 @@ describe('smoke do frontend', () => {
     assert.equal(html.dataset.themePref, 'auto');
     assert.equal(store.v['ceme.theme'], undefined);
     assert.match(ctx.__els.themeBtn.innerHTML, /r="9"/); // automático (sistema)
+  });
+});
+describe('predefinição «esta noite»', () => {
+  const tonight = (serverNow, region) => {
+    ctx.__now = serverNow; ctx.__region = region;
+    return vm.runInContext('S.forceServerTime = true; S.serverNow = __now; S.region = __region; whenPresetAt("tonight")', ctx);
+  };
+  after(() => vm.runInContext('S.forceServerTime = false; S.serverNow = null; S.region = "CONT"', ctx));
+  it('antes das 23:00 usa as 23:00 de hoje', () => {
+    assert.equal(tonight('2026-01-10T20:00:00Z', 'CONT'), '2026-01-10T23:00:00.000Z');
+  });
+  it('depois das 23:00 da região usa as 23:00 de amanhã', () => {
+    // 23:30 nos Açores a 10/01 já é dia 11 em UTC
+    assert.equal(tonight('2026-01-11T00:30:00Z', 'AZO'), '2026-01-12T00:00:00.000Z');
   });
 });
