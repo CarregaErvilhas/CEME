@@ -135,6 +135,7 @@
   input,select{padding:10px 12px;border-radius:11px;border:1px solid var(--line);font-size:14px;background:var(--field);color:var(--ink);transition:border .15s,box-shadow .15s}
   input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(219,39,119,.2)}
   input:user-invalid{border-color:var(--no);box-shadow:0 0 0 3px rgba(185,28,28,.16)}
+  .stale-box:not(:empty){position:sticky;top:8px;z-index:20;max-width:792px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);color:var(--ink);border:1px solid var(--no);border-radius:12px;padding:8px 12px;font-size:13px}
   .field-err{color:var(--no);font-size:12px;font-weight:600;margin-top:4px}
   input[type=range]{padding:0;accent-color:var(--acc);cursor:pointer}
   button{border-radius:11px;border:1px solid var(--line);padding:9px 15px;background:var(--field);font-size:14px;cursor:pointer;color:var(--ink);font-weight:600;transition:.15s}
@@ -277,6 +278,7 @@
 <header class="top"><div class="wrap"><a class="logo" href="#/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="logoTxt">Comparador CEME <b>@ O Carro Elétrico</b></span></a><nav class="main-nav" aria-label="Navegação principal"><a href="#/" id="nHome">Simular</a><a href="#/comparar" id="nCmp">Indexado vs fixo</a><a href="/assistente" id="nSimple">Assistente</a><a href="/sobre" id="nSobre">Sobre</a><a href="/contactos" id="nContactos">Contactos</a></nav><span class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" class="on" aria-pressed="true" lang="pt">PT</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button></span><button id="themeBtn" class="themebtn" type="button"></button><button id="navMenuBtn" class="nav-toggle" type="button" popovertarget="navPop" aria-label="Menu" aria-expanded="false">☰</button></div></header>
 <div id="navPop" popover="auto" class="nav-pop"><nav aria-label="Menu de navegação"><a href="#/" id="mHome"></a><a href="#/comparar" id="mCmp"></a><a href="/assistente" id="mSimple"></a><a href="/sobre" id="mSobre"></a><a href="/contactos" id="mContactos"></a></nav></div>
 <div class="hero"><div class="in" id="hero"><h1>Quanto custa <span>carregar agora?</span></h1><p>A ligar ao simulador…</p></div></div>
+<div id="staleBox" class="stale-box" role="status"></div>
 <main id="app"></main>
 <div id="rankLive" class="sr-only" role="status"></div>
 <dialog id="favModal" class="modal-dlg" closedby="any" aria-labelledby="fmTitle">
@@ -956,6 +958,7 @@ const ACTIONS = {
     if (p && typeof p.showPopover !== 'function') p.hidden = !p.hidden;
   },
   reload: () => location.reload(),
+  retryRefresh: () => refreshSafe().then(route),
 };
 document.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest('[data-action]');
@@ -1121,6 +1124,23 @@ async function loadCmp() {
 }
 
 /* ================= boot ================= */
+// Uma atualização que falha deixa os valores anteriores no ecrã: o aviso diz
+// que são antigos e deixa repetir. Só conta o pedido mais recente.
+let refreshSeq = 0, stale = false;
+function renderStale() {
+  const box = document.getElementById('staleBox');
+  const html = stale ? `<span>${i18n('staleMsg')}</span><button type="button" data-action="retryRefresh">${i18n('retry')}</button>` : '';
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+async function refreshSafe() {
+  const seq = ++refreshSeq;
+  let failed = false;
+  try { await refresh(); }
+  catch (e) { failed = true; console.warn('[ceme] refresh falhou:', e.message); }
+  if (seq !== refreshSeq) return;
+  stale = failed;
+  renderStale();
+}
 async function refresh() {
   const kwh = effKwh();
   if (S.energyMode === 'kwh') S.kwh = kwh;
@@ -1151,12 +1171,13 @@ async function route() {
   const np = document.getElementById('navPop');
   if (np && typeof np.hidePopover === 'function' && np.matches && np.matches(':popover-open')) np.hidePopover();
   document.getElementById('app').innerHTML = cmp ? vCmp() : vHome();
+  renderStale(); // acompanha a mudança de língua
   if (cmp) clearTimeout(rankTimer);
   else if (LAST.length) announceRank(filtered());
   if (!cmp) {
     const simForm = document.getElementById('simForm');
     if (simForm) simForm.onsubmit = e => e.preventDefault();
-    const R2 = () => refresh().catch(e => console.warn('[ceme] refresh falhou:', e.message)).then(route);
+    const R2 = () => refreshSafe().then(route);
     // Mudar kWh <-> bateria muda a energia, logo obriga a recalcular.
     document.querySelectorAll('[data-em]').forEach(x => x.onclick = () => {
       S.energyMode = x.dataset.em;
@@ -1258,7 +1279,7 @@ async function route() {
     if (cmpFix) cmpFix.onchange = e => { S.fix = e.target.value; loadCmp(); };
     if (cmpOmie) {
       cmpOmie.oninput = e => { document.getElementById('cmpOmieV').textContent = Number(e.target.value).toFixed(3); };
-      cmpOmie.onchange = e => { S.omie = Number(e.target.value); S.omieVazio = S.omie; S.omieFora = S.omie; S.omieAuto = false; refresh().catch(e => console.warn('[ceme] refresh falhou:', e.message)).then(() => { const b = document.getElementById('resetOmieAuto'); if (!b) route(); else loadCmp(); }); };
+      cmpOmie.onchange = e => { S.omie = Number(e.target.value); S.omieVazio = S.omie; S.omieFora = S.omie; S.omieAuto = false; refreshSafe().then(() => { const b = document.getElementById('resetOmieAuto'); if (!b) route(); else loadCmp(); }); };
     }
     const rAuto = document.getElementById('resetOmieAuto');
     if (rAuto) rAuto.onclick = () => { S.omieAuto = true; loadOmieRef().then(route); };
@@ -1315,6 +1336,6 @@ async function init() {
 }
 window.addEventListener('hashchange', route);
 // reposta pelo bfcache, a página traz os preços do último pedido
-window.addEventListener('pageshow', e => { if (e.persisted) refresh().catch(err => console.warn('[ceme] refresh falhou:', err.message)).then(route).then(() => { if (S.omieAuto !== false) return loadOmieRef(); }); });
+window.addEventListener('pageshow', e => { if (e.persisted) refreshSafe().then(route).then(() => { if (S.omieAuto !== false) return loadOmieRef(); }); });
 init();</script>
 </html>
