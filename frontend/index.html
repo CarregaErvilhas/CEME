@@ -1135,15 +1135,16 @@ function renderStale() {
   if (box.innerHTML !== html) box.innerHTML = html;
 }
 async function refreshSafe() {
-  const seq = ++refreshSeq;
+  const pending = refresh(), seq = refreshSeq;
   let failed = false;
-  try { await refresh(); }
+  try { await pending; }
   catch (e) { failed = true; console.warn('[ceme] refresh falhou:', e.message); }
   if (seq !== refreshSeq) return;
   stale = failed;
   renderStale();
 }
 async function refresh() {
+  const seq = ++refreshSeq;
   const kwh = effKwh();
   if (S.energyMode === 'kwh') S.kwh = kwh;
   let at = null;
@@ -1157,6 +1158,7 @@ async function refresh() {
   // OMIE automático: o indexado cota-se ao OMIE do quarto de hora do carregamento.
   if (S.omieAuto !== false) body.useSpot = true;
   const j = await api('/v1/simulate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (seq !== refreshSeq) return; // um pedido mais recente já partiu
   LAST = j.data || []; AVG = j.avg; AT = j.at; OMIE = j.omieRef;
   if (!S.chargeAt && !S.forceServerTime && j.at) {
     const skew = Math.abs(new Date(j.at).getTime() - Date.now());
@@ -1311,7 +1313,7 @@ async function loadOmieRef() {
     };
     S.omieVazio = S.omieCycles.DIARIO.vazio;
     S.omieFora = S.omieCycles.DIARIO.fora;
-    if (S.omieAuto) { await refresh(); route(); }
+    if (S.omieAuto) { await refreshSafe(); route(); }
   } catch (e) { /* mantém o valor por omissão */ }
 }
 
