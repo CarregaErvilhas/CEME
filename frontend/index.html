@@ -883,7 +883,7 @@ function vHome() {
         <button type="button" data-when="pick" class="${whenMode === 'pick' ? 'on' : ''}">${i18n('pick')}</button>
       </div>
       <label class="fl grow">${i18n('when')} (${esc(R().fuso)})<input id="when" type="datetime-local" value="${esc(whenVal)}" aria-describedby="whenErr" style="width:100%"></label>
-      <div id="whenErr" class="field-err" hidden></div>
+      <div id="whenErr" class="field-err" role="alert" hidden></div>
     </div>
     <small style="display:block;margin-top:4px">${S.chargeAt ? i18n('tFixed') : (S.forceServerTime ? i18n('tSkew') : i18n('tBrowser')) + i18n('tMode')}</small>
   </form>
@@ -1223,7 +1223,7 @@ async function route() {
       if (!at) {
         e.target.setCustomValidity(i18n('whenBad'));
         e.target.setAttribute('aria-invalid', 'true');
-        if (whenErr) { whenErr.textContent = i18n('whenBad'); whenErr.hidden = false; }
+        if (whenErr) { whenErr.hidden = false; whenErr.textContent = i18n('whenBad'); }
         return;
       }
       e.target.setCustomValidity('');
