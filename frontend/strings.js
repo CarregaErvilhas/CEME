@@ -165,6 +165,7 @@
         yesTar: 'incluída no €/kWh', yesEgme: 'embutida no tarifário',
         scopeWarn: '<b>O valor apresentado é o mínimo da parcela de energia.</b> A fatura final será maior, por causa da <b>tarifa de utilização do posto (OPC)</b> — cada operador define a sua e pode ser €/kWh, €/minuto ou €/sessão. O valor está sempre publicado no próprio posto, e varia de posto para posto dentro da mesma rede.',
         linkCost: 'Estrutura oficial do custo ↗', linkFaq: 'FAQ da Mobi.E ↗',
+        assistantHint: 'Primeira vez? <a href="/assistente">Usa o Assistente</a>, são três perguntas.',
         // energia
         modeKwh: 'kWh direto', modeBat: 'bateria %',
         ramalTip: 'Tensão da instalação (afeta a TAR). BT = baixa tensão, MT = média tensão.',
@@ -274,6 +275,7 @@
         yesTar: 'built into the €/kWh', yesEgme: 'built into the tariff',
         scopeWarn: '<b>What you see here is the cheapest the energy component can be.</b> Your final bill will be higher, because it also includes the <b>CPO tariff for the charging point</b> — each operator sets its own, charged as €/kWh, €/minute or €/session. Every operator publishes that tariff at the charging point, and it differs from one point to the next, even within the same network.',
         linkCost: 'Official cost breakdown ↗', linkFaq: 'Mobi.E FAQ ↗',
+        assistantHint: 'First time here? <a href="/assistente">Try the Assistant</a>, it is three questions.',
         // energia
         modeKwh: 'kWh', modeBat: 'battery %',
         ramalTip: 'Supply voltage of your installation (changes the network access tariff). BT = low voltage, MT = medium voltage.',

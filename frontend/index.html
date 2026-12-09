@@ -136,6 +136,8 @@
   input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(219,39,119,.2)}
   input:user-invalid{border-color:var(--no);box-shadow:0 0 0 3px rgba(185,28,28,.16)}
   .stale-box:not(:empty){position:sticky;top:8px;z-index:20;max-width:792px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);color:var(--ink);border:1px solid var(--no);border-radius:12px;padding:8px 12px;font-size:13px}
+  .assist-hint{margin:0 0 10px;font-size:13px;color:var(--mut)}
+  .assist-hint a{color:var(--link);font-weight:600}
   .field-err{color:var(--no);font-size:12px;font-weight:600;margin-top:4px}
   input[type=range]{padding:0;accent-color:var(--acc);cursor:pointer}
   button{border-radius:11px;border:1px solid var(--line);padding:9px 15px;background:var(--field);font-size:14px;cursor:pointer;color:var(--ink);font-weight:600;transition:.15s}
@@ -853,7 +855,7 @@ function vHome() {
   const kwhView = S.energyMode === 'kwh';
   const whenVal = S.chargeAt ? toLocalInput(S.chargeAt) : toLocalInput(S.serverNow || new Date().toISOString());
   const whenMode = !S.chargeAt ? 'now' : (S.whenPick ? 'pick' : 'custom');
-  return scopeBox() + `<form id="simForm" class="card" style="background:linear-gradient(180deg,var(--hi) 0%,var(--card) 60%)" novalidate>
+  return scopeBox() + `<p class="assist-hint">${i18n('assistantHint')}</p><form id="simForm" class="card" style="background:linear-gradient(180deg,var(--hi) 0%,var(--card) 60%)" novalidate>
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <div><small style="color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:1px">${i18n('kwhIn')}</small>
         <div class="bigkwh" style="font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--accD)">${kwhTxt()} <span style="font-size:18px;color:var(--mut)">kWh</span></div></div>
