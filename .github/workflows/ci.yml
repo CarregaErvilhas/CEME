@@ -51,6 +51,74 @@ jobs:
         working-directory: backend
         run: npm test
 
+  # O caminho de produção num Postgres a sério: o schema e as migrações com a
+  # role dona (migrate-cli.js), os grants da role do runtime, e a API a
+  # arrancar só com DML (CEME_SCHEMA_EXTERNAL=1) e a responder a uma
+  # simulação. Os testes acima correm em SQLite.
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci-owner
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      OWNER_URL: postgres://postgres:ci-owner@127.0.0.1:5432/postgres
+      APP_URL: postgres://ceme_app:ci-app@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Brand files
+        run: node scripts/brand.mjs
+
+      - name: Runtime role
+        run: psql "$OWNER_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE ceme_app LOGIN PASSWORD 'ci-app'"
+
+      - name: Schema, migrations and grants (owner role)
+        working-directory: backend
+        env:
+          DATABASE_MIGRATE_URL: ${{ env.OWNER_URL }}
+        run: node src/db/migrate-cli.js
+
+      - name: API on the runtime role
+        working-directory: backend
+        env:
+          DATABASE_APP_URL: ${{ env.APP_URL }}
+          CEME_SCHEMA_EXTERNAL: '1'
+          JWT_SECRET: ci-only-not-a-secret
+          PORT: '3001'
+        run: |
+          node src/server.js > server.log 2>&1 &
+          ready=
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3001/readyz; then ready=1; break; fi
+            sleep 1
+          done
+          [ -n "$ready" ] || { cat server.log; exit 1; }
+          token=$(curl -fsS -X POST http://127.0.0.1:3001/v1/session | node -e 'process.stdin.on("data",d=>console.log(JSON.parse(d).token))')
+          curl -fsS -X POST http://127.0.0.1:3001/v1/simulate \
+            -H "Authorization: Bearer $token" -H 'content-type: application/json' \
+            -d '{"kwh":20}' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(!r.data?.length)throw new Error("no tariffs");console.log(r.data.length,"tariffs")})' \
+            || { cat server.log; exit 1; }
+
 # O deploy NÃO é feito aqui. Quem o faz é o webhook do próprio Zerops
 # (serviço api → Build, Deploy, Run Pipeline Settings → Connect with a GitHub
 # repository, trigger "Push to branch: main"), que puxa o código quando o

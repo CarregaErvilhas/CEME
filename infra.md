@@ -328,7 +328,7 @@ O valor só é de confiança com a [Access Policy](https://github.com/CarregaErv
 
 ### 4.1 CI — `.github/workflows/ci.yml`
 
-Um único job, `test`, em cada push para `main` e em cada PR: checkout com submódulos, `npm ci`, a cópia do kit da marca e a sua confirmação (`brand/check.py`) e `npm test`, em Node 24 (a mesma versão da produção). Tem `permissions: contents: read` e `concurrency` com `cancel-in-progress` (um push novo cancela a corrida anterior do mesmo ramo).
+Dois jobs em cada push para `main` e em cada PR. O `test`: checkout com submódulos, `npm ci`, a cópia do kit da marca e a sua confirmação (`brand/check.py`) e `npm test`, em Node 24 (a mesma versão da produção). Tem `permissions: contents: read` e `concurrency` com `cancel-in-progress` (um push novo cancela a corrida anterior do mesmo ramo). O `postgres` corre o caminho de produção num `postgres:18` a sério: cria a role `ceme_app`, corre o `migrate-cli.js` com a role dona (schema, migrações e grants), arranca a API com a role do runtime e `CEME_SCHEMA_EXTERNAL=1` e faz uma simulação. Só o `test` é obrigatório na proteção do `main`.
 
 ### 4.2 Deploy — webhook do Zerops
 
