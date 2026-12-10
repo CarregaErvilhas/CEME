@@ -10,7 +10,8 @@
 //
 // Os CSV são grandes, por isso ficam guardados em backend/data/ (fora do
 // git) e só se voltam a descarregar quando ficam velhos (vê os TTL).
-import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, lstatSync, mkdirSync, renameSync, unlinkSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lisbonDayQuarters } from './convert.js';
@@ -58,14 +59,26 @@ export function fetchText(url) {
 export async function fetchCachedFile(name, url, ttlMs) {
   try { mkdirSync(DATA_DIR, { recursive: true }); } catch { /* cache é opcional */ }
   const file = path.join(DATA_DIR, name);
+  // lstat e não stat: um symlink posto na pasta da cache (muitas vezes /tmp)
+  // nunca é lido nem escrito através dele.
   if (existsSync(file)) {
-    const st = statSync(file);
-    if (Date.now() - st.mtimeMs < ttlMs) {
+    const st = lstatSync(file);
+    if (st.isFile() && Date.now() - st.mtimeMs < ttlMs) {
       return { text: readFileSync(file, 'utf8'), cached: true, fetchedAt: st.mtimeMs, file };
     }
   }
   const text = await fetchText(url);
-  try { writeFileSync(file, text); } catch { /* cache é opcional */ }
+  // Escreve num ficheiro novo (`wx` recusa um que já exista, symlinks
+  // incluídos) e troca-o pelo da cache: o rename substitui o nome, não segue
+  // o que lá estava.
+  const tmp = `${file}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
+  try {
+    writeFileSync(tmp, text, { flag: 'wx', mode: 0o600 });
+    renameSync(tmp, file);
+  } catch {
+    try { unlinkSync(tmp); } catch { /* já não existe */ }
+    /* cache é opcional */
+  }
   return { text, cached: false, fetchedAt: Date.now(), file };
 }
 

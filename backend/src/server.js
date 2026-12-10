@@ -22,7 +22,8 @@ import { query, USE_PG } from './db.js';
 import { boot } from './boot.js';
 import { json, fail, isLoopback } from './http/respond.js';
 import { servePage, indexNowSites } from './http/pages.js';
-import { indexNowSubmit } from './http/indexnow.js';
+import { indexNowOnce } from './http/indexnow.js';
+import { getMeta, setMeta } from './omie/store.js';
 import { serveApi } from './http/api.js';
 
 const PORT = Number(process.env.PORT || 3001);
@@ -110,6 +111,7 @@ server.on('error', (e) => {
 });
 server.listen(PORT, () => console.log(`ceme-v2 http://localhost:${PORT}/ db=${USE_PG ? 'postgresql' : 'sqlite'}`));
 
-// Depois de um deploy, avisa o IndexNow (vê http/indexnow.js). Espera um
-// minuto para o pod novo já estar a servir quando o motor vier buscar a chave.
-if (process.env.INDEXNOW === 'on') setTimeout(() => indexNowSubmit(indexNowSites()), 60_000).unref();
+// Depois de um deploy, avisa o IndexNow (vê http/indexnow.js), no máximo uma
+// vez a cada 6 h entre instâncias. Espera um minuto para o pod novo já estar
+// a servir quando o motor vier buscar a chave.
+if (process.env.INDEXNOW === 'on') setTimeout(() => indexNowOnce(indexNowSites(), { getMeta, setMeta }), 60_000).unref();

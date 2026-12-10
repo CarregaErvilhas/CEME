@@ -264,14 +264,23 @@ async function hasData() {
 }
 
 // Espera (até `timeoutMs`) que outra instância encha a BD. Usa-se quando a
-// BD está vazia e o lock é de outro.
-async function waitForData(timeoutMs = 90000) {
-  const t0 = Date.now();
-  while (Date.now() - t0 < timeoutMs) {
-    await new Promise(r => setTimeout(r, 500));
-    if (await hasData()) return true;
-  }
-  return false;
+// BD está vazia e o lock é de outro. Os pedidos que chegam ao mesmo tempo
+// partilham uma só espera, e o intervalo entre consultas cresce de 0,5 s até
+// 5 s: num arranque a frio com muitos pedidos, a BD vê uma consulta de cada
+// vez, não uma por pedido a cada 500 ms.
+let waiting = null;
+export function waitForData(timeoutMs = 90000, { check = hasData, sleep = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  waiting ??= (async () => {
+    const t0 = Date.now();
+    let gap = 500;
+    while (Date.now() - t0 < timeoutMs) {
+      await sleep(gap);
+      if (await check()) return true;
+      gap = Math.min(gap * 2, 5000);
+    }
+    return false;
+  })().finally(() => { waiting = null; });
+  return waiting;
 }
 
 // Garante dados frescos (vê o cabeçalho). Com `wait: true` espera sempre
