@@ -60,6 +60,16 @@ test('waitForData: pedidos ao mesmo tempo partilham uma espera, com intervalo cr
   assert.deepEqual(sleeps, [500, 1000, 2000, 4000]);
 });
 
+test('waitForData: quem chega tarde não herda o prazo de quem chegou primeiro', async () => {
+  let t = 0;
+  const opts = { now: () => t, sleep: async ms => { t += ms; }, check: async () => t >= 95_000 };
+  const a = waitForData(90_000, opts);
+  t = 89_000;
+  const b = waitForData(90_000, opts);
+  assert.equal(await b, true); // os dados chegam aos ~95 s, dentro dos 90 s do B
+  assert.equal(await a, true); // a espera partilhada resolveu antes do temporizador real do A
+});
+
 test('cache OMIE: um FIFO na pasta não prende a leitura', async (t) => {
   const { execFileSync } = await import('node:child_process');
   const fifo = path.join(dir, 'fifo.csv');

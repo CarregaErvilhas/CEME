@@ -56,7 +56,7 @@ O servidor arranca sempre. Sem `JWT_SECRET`, usa um segredo de dev conhecido (`d
 
 ## Validação dos pedidos
 
-- `POST /v1/simulate` recusa corpos acima de **64 KB** (413, contados em bytes), JSON inválido ou que não seja um objecto (400), `kwh` fora de ]0, 1000], `at` que não seja uma data ISO entre 2020 e 2035 e valores `omie*`/`omieCycles` que não sejam números positivos, `null` incluído (400, com um `error.code` próprio).
+- `POST /v1/simulate` recusa corpos acima de **64 KB** (413, contados em bytes), JSON inválido ou que não seja um objecto (400), `kwh` fora de ]0, 1000], `at` que não seja uma data ISO entre 2020 e 2035 e valores `omie*` e os valores dentro de `omieCycles` que não sejam números positivos, `null` incluído (400, com um `error.code` próprio). `omieCycles: null` conta como se não viesse: usa os valores por omissão.
 - Cada rota aceita só o seu método HTTP (405, com o cabeçalho `Allow`). O 405 só vem depois da credencial (menos no `/v1/session`, que é público): sem ela, um método errado dá 401, como um caminho que não existe.
 - Um tarifário com dados inconsistentes, ou sem TAR para a região, vai para a **quarentena**: sai da resposta (com um aviso no log com o `id`) e os outros seguem. Um seed com um erro nunca dá um 400.
 

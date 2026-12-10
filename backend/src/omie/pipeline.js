@@ -267,20 +267,25 @@ async function hasData() {
 // BD está vazia e o lock é de outro. Os pedidos que chegam ao mesmo tempo
 // partilham uma só espera, e o intervalo entre consultas cresce de 0,5 s até
 // 5 s: num arranque a frio com muitos pedidos, a BD vê uma consulta de cada
-// vez, não uma por pedido a cada 500 ms.
+// vez, não uma por pedido a cada 500 ms. A espera partilhada dura até ao
+// prazo do último a chegar, e cada pedido desiste ao fim do seu: quem chega
+// tarde não herda o prazo de quem chegou primeiro.
 let waiting = null;
-export function waitForData(timeoutMs = 90000, { check = hasData, sleep = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+let deadline = 0;
+export function waitForData(timeoutMs = 90000, { check = hasData, sleep = ms => new Promise(r => setTimeout(r, ms)), now = Date.now } = {}) {
+  deadline = Math.max(deadline, now() + timeoutMs);
   waiting ??= (async () => {
-    const t0 = Date.now();
     let gap = 500;
-    while (Date.now() - t0 < timeoutMs) {
+    while (now() < deadline) {
       await sleep(gap);
       if (await check()) return true;
       gap = Math.min(gap * 2, 5000);
     }
     return false;
-  })().finally(() => { waiting = null; });
-  return waiting;
+  })().finally(() => { waiting = null; deadline = 0; });
+  let timer;
+  const mine = new Promise(r => { timer = setTimeout(() => r(false), timeoutMs); timer.unref?.(); });
+  return Promise.race([waiting, mine]).finally(() => clearTimeout(timer));
 }
 
 // Garante dados frescos (vê o cabeçalho). Com `wait: true` espera sempre
