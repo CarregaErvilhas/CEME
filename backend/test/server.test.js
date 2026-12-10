@@ -852,8 +852,14 @@ it('HTML também leva nosniff', async () => {
     assert.equal((await t.json()).error.message, 'token Bearer inválido');
   });
 
-  it('405 com allow e nosniff', async () => {
-    const r = await fetch(`${BASE}/v1/cemes`, { method: 'DELETE' });
+  it('405 com allow e nosniff (só depois da credencial)', async () => {
+    // Sem credencial, um método errado numa rota que existe dá 401, como um
+    // caminho que não existe: o 405 não revela que rotas há.
+    const anon = await fetch(`${BASE}/v1/cemes`, { method: 'DELETE' });
+    assert.equal(anon.status, 401);
+    assert.equal(anon.headers.get('allow'), null);
+    assert.equal((await fetch(`${BASE}/v1/session`, { method: 'GET' })).status, 405);
+    const r = await fetch(`${BASE}/v1/cemes`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
     assert.equal(r.status, 405);
     assert.equal(r.headers.get('allow'), 'GET');
     assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
@@ -883,6 +889,21 @@ it('HTML também leva nosniff', async () => {
     it('omie negativo/string → 400', async () => {
       assert.equal((await post({ omie: -0.2 })).status, 400);
       assert.equal((await post({ omieVazio: 'caro' })).status, 400);
+    });
+    it('omie null → 400 (não vira 0 nem um preço barato)', async () => {
+      const r = await post({ omie: null });
+      assert.equal(r.status, 400);
+      assert.equal((await r.json()).error.code, 'bad_omie');
+      assert.equal((await post({ omieCycles: { DIARIO: { vazio: null, fora: 0.1 } } })).status, 400);
+    });
+    it('at fora de 2020..2035 → 400', async () => {
+      assert.equal((await (await post({ at: '1999-06-01T12:00:00Z' })).json()).error.code, 'bad_at');
+      assert.equal((await post({ at: '2099-06-01T12:00:00Z' })).status, 400);
+    });
+    it('corpo com caracteres de vários bytes: limite em bytes e texto inteiro', async () => {
+      // 30 000 × "€" (3 bytes) = 90 KB, mas só 30 000 caracteres.
+      assert.equal((await post(JSON.stringify({ kwh: 40, nota: '€'.repeat(30_000) }))).status, 413);
+      assert.equal((await post(JSON.stringify({ kwh: 40, nota: '€'.repeat(10_000) }))).status, 200);
     });
     it('corpo > 64 KB → 413 com resposta (não socket reset)', async () => {
       const r = await post({ kwh: 40, lixo: 'x'.repeat(70 * 1024) });

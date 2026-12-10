@@ -264,14 +264,41 @@ async function hasData() {
 }
 
 // Espera (até `timeoutMs`) que outra instância encha a BD. Usa-se quando a
-// BD está vazia e o lock é de outro.
-async function waitForData(timeoutMs = 90000) {
-  const t0 = Date.now();
-  while (Date.now() - t0 < timeoutMs) {
-    await new Promise(r => setTimeout(r, 500));
-    if (await hasData()) return true;
-  }
-  return false;
+// BD está vazia e o lock é de outro. Os pedidos que chegam ao mesmo tempo
+// partilham uma só consulta à BD, e o intervalo entre consultas cresce de
+// 0,5 s até 5 s: num arranque a frio com muitos pedidos, a BD vê uma consulta
+// de cada vez, não uma por pedido a cada 500 ms. Cada pedido é um registo na
+// lista de espera, com o seu temporizador: ao fim do seu prazo sai da lista e
+// recebe `false`, sem ficar preso à espera dos outros. A consulta pára quando
+// a lista fica vazia.
+const waiters = new Set();
+let polling = null;
+const realTimer = (ms, fn) => { const h = setTimeout(fn, ms); h.unref?.(); return () => clearTimeout(h); };
+export function waitForData(timeoutMs = 90000, { check = hasData, sleep = ms => new Promise(r => setTimeout(r, ms)), timer = realTimer } = {}) {
+  return new Promise((resolve, reject) => {
+    const w = { resolve, reject };
+    w.cancel = timer(timeoutMs, () => { waiters.delete(w); resolve(false); });
+    waiters.add(w);
+    polling ??= (async () => {
+      let gap = 500;
+      try {
+        while (waiters.size) {
+          await sleep(gap);
+          if (!waiters.size) return;
+          if (await check()) { settle(x => x.resolve(true)); return; }
+          gap = Math.min(gap * 2, 5000);
+        }
+      } catch (err) {
+        settle(x => x.reject(err));
+      } finally {
+        polling = null;
+      }
+    })();
+  });
+}
+function settle(fn) {
+  for (const x of waiters) { x.cancel(); fn(x); }
+  waiters.clear();
 }
 
 // Garante dados frescos (vê o cabeçalho). Com `wait: true` espera sempre

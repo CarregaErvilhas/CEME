@@ -256,17 +256,22 @@ async function indexedQuarters({ res, url, headers }) {
   } catch (e) { failFromError(res, e, headers, { where: 'indexed' }); }
 }
 
-// Lê o corpo de um POST até MAX_BODY. Devolve o texto, ou null se passou do
-// limite (o resto do corpo é lido e deitado fora).
+// Lê o corpo de um POST até MAX_BODY bytes. Devolve o texto, ou null se
+// passou do limite (o resto do corpo é lido e deitado fora). Conta bytes e
+// descodifica tudo de uma vez no fim, para um carácter de vários bytes
+// partido entre dois pedaços não se estragar.
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    let body = '', tooBig = false;
+    const chunks = [];
+    let size = 0, tooBig = false;
     req.on('data', c => {
       if (tooBig) return;
-      if (body.length + c.length > MAX_BODY) { tooBig = true; body = ''; return; }
-      body += c;
+      const buf = typeof c === 'string' ? Buffer.from(c) : c;
+      size += buf.length;
+      if (size > MAX_BODY) { tooBig = true; chunks.length = 0; return; }
+      chunks.push(buf);
     });
-    req.on('end', () => resolve(tooBig ? null : body));
+    req.on('end', () => resolve(tooBig ? null : Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
 }
@@ -293,6 +298,11 @@ function parseSimulate(body) {
   }
   const now = at != null ? new Date(at) : new Date();
   if (Number.isNaN(now.getTime())) return { ok: false, code: 'bad_at', message: 'at deve ser uma data ISO válida' };
+  // O mesmo intervalo das fatias do profile: fora dele não há versões nem
+  // TAR, e a resposta cairia em silêncio na mais próxima.
+  if (now.getUTCFullYear() < MIN_YEAR || now.getUTCFullYear() > MAX_YEAR) {
+    return { ok: false, code: 'bad_at', message: `at fora do intervalo ${MIN_YEAR}..${MAX_YEAR}` };
+  }
   const omieVals = [['omie', omie], ['omieVazio', omieVazio], ['omieFora', omieFora]];
   if (omieCycles != null) {
     if (typeof omieCycles !== 'object' || Array.isArray(omieCycles)
@@ -304,8 +314,10 @@ function parseSimulate(body) {
       omieVals.push([`omieCycles.${c}.vazio`, v.vazio], [`omieCycles.${c}.fora`, v.fora]);
     }
   }
+  // Só falta quem não vem (undefined): um `null` explícito é um valor mau, e
+  // não 0, que daria um preço indexado barato e plausível.
   for (const [nome, v] of omieVals) {
-    if (v != null && (typeof v !== 'number' || !Number.isFinite(v) || v <= 0)) {
+    if (v !== undefined && (typeof v !== 'number' || !Number.isFinite(v) || v <= 0)) {
       return { ok: false, code: 'bad_omie', message: `${nome} deve ser um número (€/kWh) positivo` };
     }
   }
@@ -472,11 +484,12 @@ const AUTH_MESSAGES = {
 
 export async function serveApi(req, res, url) {
   const route = Object.hasOwn(ROUTES, url.pathname) ? ROUTES[url.pathname] : null;
-  // Método errado: 405, com o cabeçalho `allow` a dizer o certo.
-  if (route && req.method !== route.method && !(route.method === 'GET' && req.method === 'HEAD')) {
-    return fail(res, 405, 'method_not_allowed', `${req.method} em ${url.pathname}; usar ${route.method}`, { allow: route.method });
-  }
-  if (url.pathname === '/v1/session') return issueSession(req, res);
+  // Método errado: 405, com o cabeçalho `allow` a dizer o certo. Só o
+  // /v1/session (público) responde antes da credencial; nas outras rotas, um
+  // 405 sem credencial diria que caminhos existem, e um desconhecido dá 401.
+  const wrongMethod = route && req.method !== route.method && !(route.method === 'GET' && req.method === 'HEAD');
+  const methodNotAllowed = () => fail(res, 405, 'method_not_allowed', `${req.method} em ${url.pathname}; usar ${route.method}`, { allow: route.method });
+  if (url.pathname === '/v1/session') return wrongMethod ? methodNotAllowed() : issueSession(req, res);
 
   // Qualquer outro caminho (mesmo um que não existe) pede credencial: um
   // desconhecido sem credencial dá 401, não 404.
@@ -489,6 +502,7 @@ export async function serveApi(req, res, url) {
   const limit = thirdParty && a.payload.rate_limit != null ? Number(a.payload.rate_limit) : RATE_DEFAULT;
   const rl = rateBucket(thirdParty ? `client:${a.payload.clientId ?? a.payload.key}` : `ip:${clientIp(req)}`, limit);
   if (!rl.allowed) return rateLimited(res, rl, limit);
+  if (wrongMethod) return methodNotAllowed();
   const headers = rlHeaders(rl, limit);
 
   if (!route) return fail(res, 404, 'not_found', url.pathname, headers);
