@@ -114,8 +114,10 @@
   .hero h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.6px}
   .hero h1 span{background:linear-gradient(90deg,#f472b6,#fbcfe8);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{margin:8px 0 0;color:#fbcfe8;font-size:14px}
-  .hero p.scope-hint{font-size:12.5px;margin-top:9px;padding:7px 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:10px;color:#fce7f3;display:inline-flex;align-items:center;gap:7px;line-height:1.5}
-  .hero p.scope-hint u{text-decoration-color:#fbbf24;text-underline-offset:2px}
+  .hero .scope-hint{font-weight:400;text-align:left;cursor:pointer;font-size:12.5px;margin-top:9px;padding:7px 11px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:10px;color:#fce7f3;display:inline-flex;align-items:center;gap:7px;line-height:1.5}
+  .hero .scope-hint:hover{background:rgba(255,255,255,.2)}
+  .hero .scope-hint:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .hero .scope-hint u{text-decoration-color:#fbbf24;text-underline-offset:2px}
   .live{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 13px;font-size:13px;display:flex;align-items:center;gap:6px}
   .pill b{color:#f9a8d4}
@@ -133,6 +135,9 @@
   input,select{padding:10px 12px;border-radius:11px;border:1px solid var(--line);font-size:14px;background:var(--field);color:var(--ink);transition:border .15s,box-shadow .15s}
   input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(219,39,119,.2)}
   input:user-invalid{border-color:var(--no);box-shadow:0 0 0 3px rgba(185,28,28,.16)}
+  .stale-box:not(:empty){position:sticky;top:8px;z-index:20;max-width:792px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);color:var(--ink);border:1px solid var(--no);border-radius:12px;padding:8px 12px;font-size:13px}
+  .assist-hint{margin:0 0 10px;font-size:13px;color:var(--mut)}
+  .assist-hint a{color:var(--link);font-weight:600}
   .field-err{color:var(--no);font-size:12px;font-weight:600;margin-top:4px}
   input[type=range]{padding:0;accent-color:var(--acc);cursor:pointer}
   button{border-radius:11px;border:1px solid var(--line);padding:9px 15px;background:var(--field);font-size:14px;cursor:pointer;color:var(--ink);font-weight:600;transition:.15s}
@@ -275,7 +280,9 @@
 <header class="top"><div class="wrap"><a class="logo" href="#/"><span class="mark"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28"></span><span class="ttl" id="logoTxt">Comparador CEME <b>@ O Carro Elétrico</b></span></a><nav class="main-nav" aria-label="Navegação principal"><a href="#/" id="nHome">Simular</a><a href="#/comparar" id="nCmp">Indexado vs fixo</a><a href="/assistente" id="nSimple">Assistente</a><a href="/sobre" id="nSobre">Sobre</a><a href="/contactos" id="nContactos">Contactos</a></nav><span class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" class="on" aria-pressed="true" lang="pt">PT</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button></span><button id="themeBtn" class="themebtn" type="button"></button><button id="navMenuBtn" class="nav-toggle" type="button" popovertarget="navPop" aria-label="Menu" aria-expanded="false">☰</button></div></header>
 <div id="navPop" popover="auto" class="nav-pop"><nav aria-label="Menu de navegação"><a href="#/" id="mHome"></a><a href="#/comparar" id="mCmp"></a><a href="/assistente" id="mSimple"></a><a href="/sobre" id="mSobre"></a><a href="/contactos" id="mContactos"></a></nav></div>
 <div class="hero"><div class="in" id="hero"><h1>Quanto custa <span>carregar agora?</span></h1><p>A ligar ao simulador…</p></div></div>
+<div id="staleBox" class="stale-box" role="status"></div>
 <main id="app"></main>
+<div id="rankLive" class="sr-only" role="status"></div>
 <dialog id="favModal" class="modal-dlg" closedby="any" aria-labelledby="fmTitle">
   <div class="mhead"><b id="fmTitle">★ Gerir favoritos</b><form method="dialog"><button id="closeFavModal" type="submit" aria-label="Fechar">✕</button></form></div>
   <div class="mbody">
@@ -750,7 +757,7 @@ function heroHome(items) {
   const best = items[0];
   document.getElementById('hero').innerHTML = `<h1>${i18n('h1a')}<span>${i18n('h1b')}</span></h1>
     <p>${kwhTxt()} kWh · <b>${R().nome}</b> <small style="color:#fbcfe8">(${R().iva} · ${R().fuso})</small> · ${AT ? locDate(AT) : ''}</p>
-    <p class="scope-hint" data-action="scopeHint" style="cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${i18n('scopeHint')}</span></p>
+    <button type="button" class="scope-hint" data-action="scopeHint"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${i18n('scopeHint')}</span></button>
     <div class="live">${best ? `<span class="pill"><span class="livedot"></span>${i18n('nowPrefix')} <b>${esc(best.ceme)}</b> ${eur(best.totalEur)}</span>` : ''}
     <span class="pill">${i18n('avg')} <b>${AVG != null ? eur(AVG) : '—'}</b></span>
     <span class="pill">${items.length} ${i18n('nTariffs')}</span></div>`;
@@ -791,16 +798,30 @@ function scopeBox() {
 function filterBarHtml(items) {
   const total = dedupByRamal(LAST).length;
   if (!total) return '';
+  // gerir favoritos fica junto da lista (e das estrelas), não nos filtros
+  const manage = `<button type="button" id="openFavModal" data-action="openFav">${i18n('fFavMgr', { n: favs().length })}</button>`;
   if (S.popular && items.length < total) {
-    return `<div class="filterbar" id="filterBar"><span>${i18n('showingPop', { n: items.length, total })}</span><button type="button" data-action="showAll">${i18n('showAllBtn')}</button></div>`;
+    return `<div class="filterbar" id="filterBar"><span>${i18n('showingPop', { n: items.length, total })}</span><button type="button" data-action="showAll">${i18n('showAllBtn')}</button>${manage}</div>`;
   }
-  return `<div class="filterbar" id="filterBar"><span>${i18n('showingCount', { n: items.length, total })}</span></div>`;
+  return `<div class="filterbar" id="filterBar"><span>${i18n('showingCount', { n: items.length, total })}</span>${manage}</div>`;
 }
 function listHtml(items) {
   const prices = LAST.map(q => q.totalEur).filter(Number.isFinite);
   const max = Math.max(...prices, 1), lo = Math.min(...prices), hi = Math.max(...prices);
   const bestTotal = items[0]?.totalEur;
   return items.map((q, i) => card(q, i, max, lo, hi, bestTotal)).join('') || `<div class="empty">${i18n('noRes')}</div>`;
+}
+// Resumo do ranking para leitores de ecrã. A região vive fora do #app (que é
+// redesenhado a cada alteração) e só muda quando o texto muda; o atraso evita
+// um anúncio por tecla na pesquisa.
+let rankTimer = 0;
+function announceRank(items) {
+  clearTimeout(rankTimer);
+  rankTimer = setTimeout(() => {
+    const el = document.getElementById('rankLive');
+    const msg = items.length ? i18n(items.length === 1 ? 'rankLiveOne' : 'rankLive', { n: items.length, v: eur(items[0].totalEur) }) : i18n('noRes');
+    if (el.textContent !== msg) el.textContent = msg;
+  }, 800);
 }
 function renderList() {
   const items = filtered();
@@ -809,6 +830,7 @@ function renderList() {
   if (fb) fb.outerHTML = filterBarHtml(items);
   const lst = document.getElementById('list');
   if (lst) lst.innerHTML = listHtml(items);
+  announceRank(items);
 }
 function whenPresetAt(kind) {
   const tz = regionTz();
@@ -816,7 +838,13 @@ function whenPresetAt(kind) {
   const wall = CEME_TZ.toWall(base, tz);
   const [dPart] = wall.split(' ');
   const [y, mo, d] = dPart.split('/').map(Number);
-  if (kind === 'tonight') return CEME_TZ.zoned(y, mo, d, 23, 0, tz).toISOString();
+  if (kind === 'tonight') {
+    const today = CEME_TZ.zoned(y, mo, d, 23, 0, tz);
+    if (today > base) return today.toISOString();
+    // as 23:00 de hoje já passaram: a próxima noite é a de amanhã
+    const nxt = new Date(Date.UTC(y, mo - 1, d + 1));
+    return CEME_TZ.zoned(nxt.getUTCFullYear(), nxt.getUTCMonth() + 1, nxt.getUTCDate(), 23, 0, tz).toISOString();
+  }
   if (kind === 'tomorrow') {
     const nxt = new Date(Date.UTC(y, mo - 1, d + 1));
     return CEME_TZ.zoned(nxt.getUTCFullYear(), nxt.getUTCMonth() + 1, nxt.getUTCDate(), 9, 0, tz).toISOString();
@@ -829,13 +857,14 @@ function vHome() {
   const kwhView = S.energyMode === 'kwh';
   const whenVal = S.chargeAt ? toLocalInput(S.chargeAt) : toLocalInput(S.serverNow || new Date().toISOString());
   const whenMode = !S.chargeAt ? 'now' : (S.whenPick ? 'pick' : 'custom');
-  return scopeBox() + `<form id="simForm" class="card" style="background:linear-gradient(180deg,var(--hi) 0%,var(--card) 60%)" novalidate>
+  return scopeBox() + `<p class="assist-hint">${i18n('assistantHint')}</p><form id="simForm" class="card" style="background:linear-gradient(180deg,var(--hi) 0%,var(--card) 60%)" novalidate>
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <div><small style="color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:1px">${i18n('kwhIn')}</small>
         <div class="bigkwh" style="font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--accD)">${kwhTxt()} <span style="font-size:18px;color:var(--mut)">kWh</span></div></div>
       <div class="seg" style="min-width:220px"><button type="button" data-em="kwh" aria-pressed="${S.energyMode==='kwh'?'true':'false'}" class="${S.energyMode==='kwh'?'on':''}">${i18n('modeKwh')}</button><button type="button" data-em="bat" aria-pressed="${S.energyMode==='bat'?'true':'false'}" class="${S.energyMode==='bat'?'on':''}">${i18n('modeBat')}</button></div>
       <div class="seg" style="min-width:120px"><button type="button" data-ramal="BT" aria-pressed="${S.ramal==='BT'?'true':'false'}" class="${S.ramal === 'BT' ? 'on' : ''}" title="${i18n('ramalTip')}">BT</button><button type="button" data-ramal="MT" aria-pressed="${S.ramal==='MT'?'true':'false'}" class="${S.ramal === 'MT' ? 'on' : ''}" title="${i18n('ramalTip')}">MT</button></div>
     </div>
+    <small style="display:block;text-align:right;color:var(--mut);margin-top:4px">${i18n('ramalLegend')}</small>
     ${kwhView ? `
       <div class="row" style="margin-top:10px"><div class="grow"><label class="fl">${i18n('kwh')}<input id="kwh" type="number" inputmode="decimal" value="${esc(S.kwh)}" min="0.1" max="1000" step="0.1" style="font-size:18px;font-weight:700"></label>
         <div class="presets">${[20, 40, 60].map(v => `<button type="button" data-kwh-preset="${v}" class="${Number(S.kwh) === v ? 'on' : ''}">${v} kWh</button>`).join('')}</div></div>
@@ -857,7 +886,6 @@ function vHome() {
       <button type="button" id="fPop" aria-pressed="${S.popular ? 'true' : 'false'}" class="${S.popular ? 'on' : ''}">${i18n('fPopular')}</button>
       <button type="button" id="fBundle" aria-pressed="${S.nobundle ? 'true' : 'false'}" class="${S.nobundle ? 'on' : ''}">${i18n('fNoBundle')}</button>
       <button type="button" id="fFav" aria-pressed="${S.favonly ? 'true' : 'false'}" class="${S.favonly ? 'on' : ''}">${S.favonly ? i18n('fFavOn') : i18n('fFavOff')}</button>
-      <button type="button" id="openFavModal">${i18n('fFavMgr', { n: favs().length })}</button>
     </div>
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
       <div class="presets" style="margin-bottom:8px">
@@ -867,7 +895,7 @@ function vHome() {
         <button type="button" data-when="pick" class="${whenMode === 'pick' ? 'on' : ''}">${i18n('pick')}</button>
       </div>
       <label class="fl grow">${i18n('when')} (${esc(R().fuso)})<input id="when" type="datetime-local" value="${esc(whenVal)}" aria-describedby="whenErr" style="width:100%"></label>
-      <div id="whenErr" class="field-err" hidden></div>
+      <div id="whenErr" class="field-err" role="alert" hidden></div>
     </div>
     <small style="display:block;margin-top:4px">${S.chargeAt ? i18n('tFixed') : (S.forceServerTime ? i18n('tSkew') : i18n('tBrowser')) + i18n('tMode')}</small>
   </form>
@@ -933,6 +961,13 @@ const ACTIONS = {
     if (p && typeof p.showPopover !== 'function') p.hidden = !p.hidden;
   },
   reload: () => location.reload(),
+  retryRefresh: () => refreshSafe().then(route),
+  openFav: () => {
+    const dlg = document.getElementById('favModal');
+    renderFavModal();
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.classList.add('on');
+  },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest('[data-action]');
@@ -1098,7 +1133,25 @@ async function loadCmp() {
 }
 
 /* ================= boot ================= */
+// Uma atualização que falha deixa os valores anteriores no ecrã: o aviso diz
+// que são antigos e deixa repetir. Só conta o pedido mais recente.
+let refreshSeq = 0, stale = false;
+function renderStale() {
+  const box = document.getElementById('staleBox');
+  const html = stale ? `<span>${i18n('staleMsg')}</span><button type="button" data-action="retryRefresh">${i18n('retry')}</button>` : '';
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+async function refreshSafe() {
+  const pending = refresh(), seq = refreshSeq;
+  let failed = false;
+  try { await pending; }
+  catch (e) { failed = true; console.warn('[ceme] refresh falhou:', e.message); }
+  if (seq !== refreshSeq) return;
+  stale = failed;
+  renderStale();
+}
 async function refresh() {
+  const seq = ++refreshSeq;
   const kwh = effKwh();
   if (S.energyMode === 'kwh') S.kwh = kwh;
   let at = null;
@@ -1112,12 +1165,14 @@ async function refresh() {
   // OMIE automático: o indexado cota-se ao OMIE do quarto de hora do carregamento.
   if (S.omieAuto !== false) body.useSpot = true;
   const j = await api('/v1/simulate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (seq !== refreshSeq) return; // um pedido mais recente já partiu
   LAST = j.data || []; AVG = j.avg; AT = j.at; OMIE = j.omieRef;
   if (!S.chargeAt && !S.forceServerTime && j.at) {
     const skew = Math.abs(new Date(j.at).getTime() - Date.now());
     if (skew > 5 * 60 * 1000) { S.forceServerTime = true; S.chargeAt = null; }
   }
-  S.serverNow = j.at;
+  // com hora escolhida, j.at é essa hora e não o relógio
+  if (!S.chargeAt) S.serverNow = j.at;
 }
 async function route() {
   const cmp = location.hash.startsWith('#/comparar');
@@ -1128,10 +1183,13 @@ async function route() {
   const np = document.getElementById('navPop');
   if (np && typeof np.hidePopover === 'function' && np.matches && np.matches(':popover-open')) np.hidePopover();
   document.getElementById('app').innerHTML = cmp ? vCmp() : vHome();
+  renderStale(); // acompanha a mudança de língua
+  if (cmp) clearTimeout(rankTimer);
+  else announceRank(filtered());
   if (!cmp) {
     const simForm = document.getElementById('simForm');
     if (simForm) simForm.onsubmit = e => e.preventDefault();
-    const R2 = () => refresh().catch(e => console.warn('[ceme] refresh falhou:', e.message)).then(route);
+    const R2 = () => refreshSafe().then(route);
     // Mudar kWh <-> bateria muda a energia, logo obriga a recalcular.
     document.querySelectorAll('[data-em]').forEach(x => x.onclick = () => {
       S.energyMode = x.dataset.em;
@@ -1174,12 +1232,6 @@ async function route() {
     const fB = document.getElementById('fBundle'); if (fB) fB.onclick = () => { S.nobundle = !S.nobundle; route(); };
     const fF = document.getElementById('fFav'); if (fF) fF.onclick = () => { S.favonly = !S.favonly; route(); };
     const dlg = document.getElementById('favModal');
-    const ofm = document.getElementById('openFavModal');
-    if (ofm && dlg) ofm.onclick = () => {
-      renderFavModal();
-      if (typeof dlg.showModal === 'function') dlg.showModal();
-      else dlg.classList.add('on');
-    };
     if (dlg) {
       // route() redesenha o #app e leva o botão que abriu o diálogo: devolve-lhe o foco
       dlg.onclose = () => { route(); document.getElementById('openFavModal')?.focus(); };
@@ -1205,7 +1257,7 @@ async function route() {
       if (!at) {
         e.target.setCustomValidity(i18n('whenBad'));
         e.target.setAttribute('aria-invalid', 'true');
-        if (whenErr) { whenErr.textContent = i18n('whenBad'); whenErr.hidden = false; }
+        if (whenErr) { whenErr.hidden = false; whenErr.textContent = i18n('whenBad'); }
         return;
       }
       e.target.setCustomValidity('');
@@ -1233,7 +1285,7 @@ async function route() {
     if (cmpFix) cmpFix.onchange = e => { S.fix = e.target.value; loadCmp(); };
     if (cmpOmie) {
       cmpOmie.oninput = e => { document.getElementById('cmpOmieV').textContent = Number(e.target.value).toFixed(3); };
-      cmpOmie.onchange = e => { S.omie = Number(e.target.value); S.omieVazio = S.omie; S.omieFora = S.omie; S.omieAuto = false; refresh().catch(e => console.warn('[ceme] refresh falhou:', e.message)).then(() => { const b = document.getElementById('resetOmieAuto'); if (!b) route(); else loadCmp(); }); };
+      cmpOmie.onchange = e => { S.omie = Number(e.target.value); S.omieVazio = S.omie; S.omieFora = S.omie; S.omieAuto = false; refreshSafe().then(() => { const b = document.getElementById('resetOmieAuto'); if (!b) route(); else loadCmp(); }); };
     }
     const rAuto = document.getElementById('resetOmieAuto');
     if (rAuto) rAuto.onclick = () => { S.omieAuto = true; loadOmieRef().then(route); };
@@ -1263,7 +1315,7 @@ async function loadOmieRef() {
     };
     S.omieVazio = S.omieCycles.DIARIO.vazio;
     S.omieFora = S.omieCycles.DIARIO.fora;
-    if (S.omieAuto) { await refresh(); route(); }
+    if (S.omieAuto) { await refreshSafe(); route(); }
   } catch (e) { /* mantém o valor por omissão */ }
 }
 
@@ -1290,6 +1342,6 @@ async function init() {
 }
 window.addEventListener('hashchange', route);
 // reposta pelo bfcache, a página traz os preços do último pedido
-window.addEventListener('pageshow', e => { if (e.persisted) refresh().catch(err => console.warn('[ceme] refresh falhou:', err.message)).then(route).then(() => { if (S.omieAuto !== false) return loadOmieRef(); }); });
+window.addEventListener('pageshow', e => { if (e.persisted) refreshSafe().then(route).then(() => { if (S.omieAuto !== false) return loadOmieRef(); }); });
 init();</script>
 </html>
