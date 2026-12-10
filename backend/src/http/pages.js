@@ -12,9 +12,11 @@ import { INDEXNOW_KEY } from './indexnow.js';
 
 const FRONTEND = new URL('../../../frontend/', import.meta.url);
 const NOSNIFF = { 'x-content-type-options': 'nosniff' };
-// `no-store` em JS/CSS estáticos para o browser nunca ficar com uma versão
-// antiga depois de um deploy; `no-cache` nas páginas HTML permite bfcache.
-const NO_STORE = { 'cache-control': 'no-store' };
+// JS/CSS estáticos: o browser guarda-os mas pergunta sempre (`no-cache`,
+// isto é, max-age=0 com revalidação), por isso nunca fica com uma versão
+// antiga depois de um deploy; com o ETag, o que não mudou volta como 304 sem
+// corpo. `no-cache` nas páginas HTML permite bfcache.
+const NO_STORE = { 'cache-control': 'no-cache' };
 const HTML_CACHE = { 'cache-control': 'no-cache' };
 const ICON = { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400, immutable' };
 // As mascotes do /grupo podem mudar com um deploy (o endereço não leva hash),
@@ -392,8 +394,14 @@ export async function servePage(req, res, url) {
   if (st) {
     try {
       const body = await readFile(new URL(st.file, FRONTEND));
-      res.writeHead(200, { ...st.headers, ...NOSNIFF });
-      res.end(body);
+      const etag = `"${createHash('sha256').update(body).digest('base64url').slice(0, 27)}"`;
+      if (String(req.headers['if-none-match'] || '').split(',').some(t => t.trim().replace(/^W\//, '') === etag)) {
+        res.writeHead(304, { etag, 'cache-control': st.headers['cache-control'], ...NOSNIFF });
+        res.end();
+      } else {
+        res.writeHead(200, { ...st.headers, etag, ...NOSNIFF });
+        res.end(body);
+      }
     } catch { fail(res, st.missing || 500, 'no_frontend', `frontend/${st.file} em falta`); }
     return true;
   }
