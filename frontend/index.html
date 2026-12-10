@@ -1164,7 +1164,8 @@ async function refresh() {
     const skew = Math.abs(new Date(j.at).getTime() - Date.now());
     if (skew > 5 * 60 * 1000) { S.forceServerTime = true; S.chargeAt = null; }
   }
-  S.serverNow = j.at;
+  // com hora escolhida, j.at é essa hora e não o relógio
+  if (!S.chargeAt) S.serverNow = j.at;
 }
 async function route() {
   const cmp = location.hash.startsWith('#/comparar');
@@ -1177,7 +1178,7 @@ async function route() {
   document.getElementById('app').innerHTML = cmp ? vCmp() : vHome();
   renderStale(); // acompanha a mudança de língua
   if (cmp) clearTimeout(rankTimer);
-  else if (LAST.length) announceRank(filtered());
+  else announceRank(filtered());
   if (!cmp) {
     const simForm = document.getElementById('simForm');
     if (simForm) simForm.onsubmit = e => e.preventDefault();

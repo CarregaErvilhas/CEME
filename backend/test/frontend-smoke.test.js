@@ -416,3 +416,12 @@ describe('predefinição «esta noite»', () => {
     assert.equal(tonight('2026-01-11T00:30:00Z', 'AZO'), '2026-01-12T00:00:00.000Z');
   });
 });
+
+describe('relógio do servidor', () => {
+  after(() => vm.runInContext('api = __api; S.chargeAt = null; S.serverNow = null', ctx));
+  it('uma simulação com hora escolhida não substitui a hora do servidor', async () => {
+    await vm.runInContext(`__api = api; api = async () => ({ data: [], at: '2026-01-10T23:00:00.000Z' });
+      S.serverNow = '2026-01-10T20:00:00.000Z'; S.chargeAt = '2026-01-10T23:00:00.000Z'; refresh()`, ctx);
+    assert.equal(vm.runInContext('S.serverNow', ctx), '2026-01-10T20:00:00.000Z');
+  });
+});
