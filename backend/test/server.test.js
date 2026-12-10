@@ -441,11 +441,11 @@ it('HTML também leva nosniff', async () => {
       assert.equal(await r.text(), '');
     });
 
-    it('/strings.js é servido como JS e sem cache', async () => {
+    it('/strings.js é servido como JS e sempre revalidado', async () => {
       const r = await fetch(`${BASE}/strings.js`);
       assert.equal(r.status, 200);
       assert.match(r.headers.get('content-type'), /text\/javascript/);
-      assert.equal(r.headers.get('cache-control'), 'no-store');
+      assert.equal(r.headers.get('cache-control'), 'no-cache');
       assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
       const js = await r.text();
       assert.match(js, /CEME_I18N/);
@@ -573,12 +573,28 @@ it('HTML também leva nosniff', async () => {
       }
     });
 
-    it('/pages.css é servido como CSS e sem cache', async () => {
+    it('/pages.css é servido como CSS e sempre revalidado', async () => {
       const r = await fetch(`${BASE}/pages.css`);
       assert.equal(r.status, 200);
       assert.match(r.headers.get('content-type'), /text\/css/);
-      assert.equal(r.headers.get('cache-control'), 'no-store');
+      assert.equal(r.headers.get('cache-control'), 'no-cache');
       assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+    });
+
+    it('JS/CSS estáticos: com o ETag certo, 304 sem corpo', async () => {
+      const r = await fetch(`${BASE}/pages.css`);
+      const etag = r.headers.get('etag');
+      assert.match(etag || '', /^"[A-Za-z0-9_-]+"$/);
+      await r.arrayBuffer();
+      const again = await fetch(`${BASE}/pages.css`, { headers: { 'if-none-match': `W/${etag}` } });
+      assert.equal(again.status, 304);
+      assert.equal(again.headers.get('etag'), etag);
+      assert.equal(await again.text(), '');
+      const other = await fetch(`${BASE}/pages.css`, { headers: { 'if-none-match': '"outro"' } });
+      assert.equal(other.status, 200);
+      await other.arrayBuffer();
+      const any = await fetch(`${BASE}/pages.css`, { headers: { 'if-none-match': '*' } });
+      assert.equal(any.status, 304);
     });
   });
 

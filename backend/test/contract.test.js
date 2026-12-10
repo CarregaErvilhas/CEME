@@ -101,4 +101,43 @@ describe('contrato do /v1/simulate', () => {
       for (const s of q.slices) for (const k of ['at', 'kwh', 'period', 'final']) assert.ok(k in s, `${q.id}.slices.${k}`);
     }
   });
+
+  // /v1/tariffs e /v1/promos: o list_ceme_tariffs e o expandMonthKwh do ohmigo
+  // (src/mcp.js, src/ceme.js) leem estes campos.
+  const get = async (p) => {
+    const r = await fetch(`${BASE}${p}`, { headers: { Authorization: `Bearer ${token}` } });
+    assert.equal(r.status, 200, p);
+    return r.json();
+  };
+
+  it('/v1/tariffs: o que o ohmigo lê de cada tarifário', async () => {
+    const { data } = await get('/v1/tariffs');
+    assert.ok(Array.isArray(data) && data.length > 0);
+    for (const t of data) {
+      for (const k of ['id', 'ceme_name', 'name', 'kind']) assert.equal(typeof t[k], 'string', `${t.id}.${k}`);
+      for (const k of ['ceme_id', 'bundle', 'new_customers', 'cycle', 'schedule', 'audience']) assert.ok(k in t, `${t.id}.${k}`);
+      // version: valid_to (o fim exclusivo) diz até quando o tarifário vale.
+      assert.ok(t.version === null || 'valid_to' in t.version, `${t.id}.version`);
+    }
+  });
+
+  it('/v1/promos: o que o ohmigo lista', async () => {
+    const { data } = await get('/v1/promos');
+    assert.ok(Array.isArray(data));
+    for (const p of data) {
+      for (const k of ['id', 'ceme', 'name', 'target', 'from']) assert.equal(typeof p[k], 'string', `${p.id}.${k}`);
+      assert.equal(typeof p.active, 'boolean', `${p.id}.active`);
+      assert.equal(typeof p.newCustomers, 'boolean', `${p.id}.newCustomers`);
+      assert.ok(p.to === null || typeof p.to === 'string', `${p.id}.to`);
+      assert.ok(p.network === null || typeof p.network === 'string', `${p.id}.network`);
+      for (const k of ['tariffs', 'url', 'pct', 'eurKwh', 'freeKwh']) assert.ok(k in p, `${p.id}.${k}`);
+    }
+  });
+
+  it('monthKwh: aceite por tarifário, com a mesma forma de resposta', async () => {
+    const { data } = await get('/v1/tariffs');
+    const r = await sim({ kwh: 30, monthKwh: { [data[0].id]: 100 } });
+    assert.ok(Array.isArray(r.data) && r.data.length > 0);
+    for (const q of r.data) assert.equal(typeof q.totalEur, 'number', `${q.id}.totalEur`);
+  });
 });
