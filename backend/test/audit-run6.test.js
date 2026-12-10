@@ -59,3 +59,18 @@ test('waitForData: pedidos ao mesmo tempo partilham uma espera, com intervalo cr
   assert.equal(checks, 4);   // não 4 × 20
   assert.deepEqual(sleeps, [500, 1000, 2000, 4000]);
 });
+
+test('cache OMIE: um FIFO na pasta não prende a leitura', async (t) => {
+  const { execFileSync } = await import('node:child_process');
+  const fifo = path.join(dir, 'fifo.csv');
+  try { execFileSync('mkfifo', [fifo]); } catch { t.skip('sem mkfifo'); return; }
+  const corpo = 'y'.repeat(2000);
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(corpo, { status: 200 });
+  try {
+    const r = await fetchCachedFile('fifo.csv', 'https://exemplo.invalid/fifo.csv', 3600_000);
+    assert.equal(r.cached, false);
+    assert.equal(r.text, corpo);
+  } finally { globalThis.fetch = original; }
+  assert.ok(lstatSync(fifo).isFile());
+});
