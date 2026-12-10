@@ -113,7 +113,7 @@ jobs:
             sleep 1
           done
           [ -n "$ready" ] || { cat server.log; exit 1; }
-          token=$(curl -fsS -X POST http://127.0.0.1:3001/v1/session | node -e 'process.stdin.on("data",d=>console.log(JSON.parse(d).token))')
+          token=$(curl -fsS -X POST http://127.0.0.1:3001/v1/session | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).token))')
           curl -fsS -X POST http://127.0.0.1:3001/v1/simulate \
             -H "Authorization: Bearer $token" -H 'content-type: application/json' \
             -d '{"kwh":20}' | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(!r.data?.length)throw new Error("no tariffs");console.log(r.data.length,"tariffs")})' \

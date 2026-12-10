@@ -395,7 +395,8 @@ export async function servePage(req, res, url) {
     try {
       const body = await readFile(new URL(st.file, FRONTEND));
       const etag = `"${createHash('sha256').update(body).digest('base64url').slice(0, 27)}"`;
-      if (String(req.headers['if-none-match'] || '').split(',').some(t => t.trim().replace(/^W\//, '') === etag)) {
+      const inm = String(req.headers['if-none-match'] || '').trim();
+      if (inm === '*' || inm.split(',').some(t => t.trim().replace(/^W\//, '') === etag)) {
         res.writeHead(304, { etag, 'cache-control': st.headers['cache-control'], ...NOSNIFF });
         res.end();
       } else {

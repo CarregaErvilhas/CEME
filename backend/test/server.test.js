@@ -592,6 +592,9 @@ it('HTML também leva nosniff', async () => {
       assert.equal(await again.text(), '');
       const other = await fetch(`${BASE}/pages.css`, { headers: { 'if-none-match': '"outro"' } });
       assert.equal(other.status, 200);
+      await other.arrayBuffer();
+      const any = await fetch(`${BASE}/pages.css`, { headers: { 'if-none-match': '*' } });
+      assert.equal(any.status, 304);
     });
   });
 
