@@ -31,23 +31,28 @@ test('cache OMIE: um symlink na pasta não é lido nem escrito através dele', a
 });
 
 test('IndexNow: um aviso por janela, partilhada pela BD', async () => {
+  let sent = 0;
   const meta = new Map();
   const deps = {
     getMeta: async k => meta.get(k) ?? null,
     setMeta: async (k, v) => { meta.set(k, v); },
-    fetchImpl: async () => ({ status: 202 }),
+    fetchImpl: async () => { sent++; return { status: 202 }; },
     log: { log() {}, warn() {} },
   };
   let t = Date.parse("2026-12-10T00:00:00Z");
   const now = () => t;
   const sites = [{ origin: 'https://exemplo.invalid', urls: ['https://exemplo.invalid/'] }];
   assert.equal(await indexNowOnce(sites, { ...deps, now }), true);
+  assert.equal(sent, 1);
   t += 60_000;   // um scale-out um minuto depois
   assert.equal(await indexNowOnce(sites, { ...deps, now }), false);
+  assert.equal(sent, 1);
   t += INDEXNOW_GAP_MS;
   assert.equal(await indexNowOnce(sites, { ...deps, now }), true);
+  assert.equal(sent, 2);
   // Sem BD não avisa (não sabe se outra instância já o fez).
   assert.equal(await indexNowOnce(sites, { ...deps, now, getMeta: async () => { throw new Error('sem BD'); } }), false);
+  assert.equal(sent, 2);
 });
 
 test('waitForData: pedidos ao mesmo tempo partilham uma espera, com intervalo crescente', async () => {
@@ -61,13 +66,21 @@ test('waitForData: pedidos ao mesmo tempo partilham uma espera, com intervalo cr
 });
 
 test('waitForData: quem chega tarde não herda o prazo de quem chegou primeiro', async () => {
+  // Um só relógio para a espera e para os prazos de cada pedido.
   let t = 0;
-  const opts = { now: () => t, sleep: async ms => { t += ms; }, check: async () => t >= 95_000 };
+  const timers = [];
+  const fire = () => { for (const x of timers.filter(x => x.at <= t && !x.done)) { x.done = true; x.fn(); } };
+  const opts = {
+    now: () => t,
+    sleep: async ms => { t += ms; fire(); },
+    check: async () => t >= 95_000,
+    timer: (ms, fn) => { const x = { at: t + ms, fn, done: false }; timers.push(x); return () => { x.done = true; }; },
+  };
   const a = waitForData(90_000, opts);
   t = 89_000;
   const b = waitForData(90_000, opts);
-  assert.equal(await b, true); // os dados chegam aos ~95 s, dentro dos 90 s do B
-  assert.equal(await a, true); // a espera partilhada resolveu antes do temporizador real do A
+  assert.equal(await a, false); // o A desiste aos 90 s, o seu prazo
+  assert.equal(await b, true);  // o B continua: os dados chegam aos ~95 s, dentro do seu prazo
 });
 
 test('cache OMIE: um FIFO na pasta não prende a leitura', async (t) => {

@@ -272,7 +272,8 @@ async function hasData() {
 // tarde não herda o prazo de quem chegou primeiro.
 let waiting = null;
 let deadline = 0;
-export function waitForData(timeoutMs = 90000, { check = hasData, sleep = ms => new Promise(r => setTimeout(r, ms)), now = Date.now } = {}) {
+const realTimer = (ms, fn) => { const h = setTimeout(fn, ms); h.unref?.(); return () => clearTimeout(h); };
+export function waitForData(timeoutMs = 90000, { check = hasData, sleep = ms => new Promise(r => setTimeout(r, ms)), now = Date.now, timer = realTimer } = {}) {
   deadline = Math.max(deadline, now() + timeoutMs);
   waiting ??= (async () => {
     let gap = 500;
@@ -283,9 +284,9 @@ export function waitForData(timeoutMs = 90000, { check = hasData, sleep = ms => 
     }
     return false;
   })().finally(() => { waiting = null; deadline = 0; });
-  let timer;
-  const mine = new Promise(r => { timer = setTimeout(() => r(false), timeoutMs); timer.unref?.(); });
-  return Promise.race([waiting, mine]).finally(() => clearTimeout(timer));
+  let cancel;
+  const mine = new Promise(r => { cancel = timer(timeoutMs, () => r(false)); });
+  return Promise.race([waiting, mine]).finally(() => cancel());
 }
 
 // Garante dados frescos (vê o cabeçalho). Com `wait: true` espera sempre
