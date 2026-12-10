@@ -798,10 +798,12 @@ function scopeBox() {
 function filterBarHtml(items) {
   const total = dedupByRamal(LAST).length;
   if (!total) return '';
+  // gerir favoritos fica junto da lista (e das estrelas), não nos filtros
+  const manage = `<button type="button" id="openFavModal" data-action="openFav">${i18n('fFavMgr', { n: favs().length })}</button>`;
   if (S.popular && items.length < total) {
-    return `<div class="filterbar" id="filterBar"><span>${i18n('showingPop', { n: items.length, total })}</span><button type="button" data-action="showAll">${i18n('showAllBtn')}</button></div>`;
+    return `<div class="filterbar" id="filterBar"><span>${i18n('showingPop', { n: items.length, total })}</span><button type="button" data-action="showAll">${i18n('showAllBtn')}</button>${manage}</div>`;
   }
-  return `<div class="filterbar" id="filterBar"><span>${i18n('showingCount', { n: items.length, total })}</span></div>`;
+  return `<div class="filterbar" id="filterBar"><span>${i18n('showingCount', { n: items.length, total })}</span>${manage}</div>`;
 }
 function listHtml(items) {
   const prices = LAST.map(q => q.totalEur).filter(Number.isFinite);
@@ -884,7 +886,6 @@ function vHome() {
       <button type="button" id="fPop" aria-pressed="${S.popular ? 'true' : 'false'}" class="${S.popular ? 'on' : ''}">${i18n('fPopular')}</button>
       <button type="button" id="fBundle" aria-pressed="${S.nobundle ? 'true' : 'false'}" class="${S.nobundle ? 'on' : ''}">${i18n('fNoBundle')}</button>
       <button type="button" id="fFav" aria-pressed="${S.favonly ? 'true' : 'false'}" class="${S.favonly ? 'on' : ''}">${S.favonly ? i18n('fFavOn') : i18n('fFavOff')}</button>
-      <button type="button" id="openFavModal">${i18n('fFavMgr', { n: favs().length })}</button>
     </div>
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
       <div class="presets" style="margin-bottom:8px">
@@ -961,6 +962,12 @@ const ACTIONS = {
   },
   reload: () => location.reload(),
   retryRefresh: () => refreshSafe().then(route),
+  openFav: () => {
+    const dlg = document.getElementById('favModal');
+    renderFavModal();
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.classList.add('on');
+  },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest('[data-action]');
@@ -1225,12 +1232,6 @@ async function route() {
     const fB = document.getElementById('fBundle'); if (fB) fB.onclick = () => { S.nobundle = !S.nobundle; route(); };
     const fF = document.getElementById('fFav'); if (fF) fF.onclick = () => { S.favonly = !S.favonly; route(); };
     const dlg = document.getElementById('favModal');
-    const ofm = document.getElementById('openFavModal');
-    if (ofm && dlg) ofm.onclick = () => {
-      renderFavModal();
-      if (typeof dlg.showModal === 'function') dlg.showModal();
-      else dlg.classList.add('on');
-    };
     if (dlg) {
       // route() redesenha o #app e leva o botão que abriu o diálogo: devolve-lhe o foco
       dlg.onclose = () => { route(); document.getElementById('openFavModal')?.focus(); };
