@@ -65,22 +65,47 @@ test('waitForData: pedidos ao mesmo tempo partilham uma espera, com intervalo cr
   assert.deepEqual(sleeps, [500, 1000, 2000, 4000]);
 });
 
-test('waitForData: quem chega tarde não herda o prazo de quem chegou primeiro', async () => {
-  // Um só relógio para a espera e para os prazos de cada pedido.
+test('waitForData: cada pedido desiste no seu prazo e sai da espera partilhada', async () => {
+  // Relógio simulado: o tempo só anda com `ate()`, que dispara pela ordem os
+  // temporizadores e os `sleep` que vencem pelo caminho.
   let t = 0;
-  const timers = [];
-  const fire = () => { for (const x of timers.filter(x => x.at <= t && !x.done)) { x.done = true; x.fn(); } };
-  const opts = {
-    now: () => t,
-    sleep: async ms => { t += ms; fire(); },
-    check: async () => t >= 95_000,
-    timer: (ms, fn) => { const x = { at: t + ms, fn, done: false }; timers.push(x); return () => { x.done = true; }; },
+  let consultas = 0;
+  const eventos = [];
+  const agenda = (ms, fn) => { const x = { at: t + ms, fn, feito: false }; eventos.push(x); return x; };
+  const ate = async alvo => {
+    for (;;) {
+      const prox = eventos.filter(x => !x.feito && x.at <= alvo).sort((p, q) => p.at - q.at)[0];
+      if (!prox) break;
+      t = prox.at; prox.feito = true; prox.fn();
+      await new Promise(r => setImmediate(r));
+    }
+    t = alvo;
+    await new Promise(r => setImmediate(r));
   };
+  const opts = {
+    sleep: ms => new Promise(r => agenda(ms, r)),
+    check: async () => { consultas++; return t >= 95_000; },
+    timer: (ms, fn) => { const x = agenda(ms, fn); return () => { x.feito = true; }; },
+  };
+  let fimA;
   const a = waitForData(90_000, opts);
-  t = 89_000;
-  const b = waitForData(90_000, opts);
-  assert.equal(await a, false); // o A desiste aos 90 s, o seu prazo
-  assert.equal(await b, true);  // o B continua: os dados chegam aos ~95 s, dentro do seu prazo
+  a.then(v => { fimA = v; });
+  await ate(89_000);
+  const b = waitForData(90_000, opts); // prazo do B: 179 s
+  await ate(89_999);
+  assert.equal(fimA, undefined); // o A ainda espera mesmo antes dos 90 s
+  await ate(90_000);
+  assert.equal(fimA, false);     // e desiste exactamente aos 90 s
+  await ate(100_000);
+  assert.equal(await b, true);   // o B continua: os dados chegam aos ~95 s
+
+  // Sozinho, um pedido que desiste deixa de fazer a BD consultar.
+  const c = waitForData(10_000, { ...opts, check: async () => { consultas++; return false; } });
+  await ate(110_000);
+  assert.equal(await c, false);
+  const antes = consultas;
+  await ate(200_000);
+  assert.equal(consultas, antes);
 });
 
 test('cache OMIE: um FIFO na pasta não prende a leitura', async (t) => {
