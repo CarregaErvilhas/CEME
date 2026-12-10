@@ -10,7 +10,8 @@
 //
 // Os CSV são grandes, por isso ficam guardados em backend/data/ (fora do
 // git) e só se voltam a descarregar quando ficam velhos (vê os TTL).
-import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync, openSync, fstatSync, closeSync, constants as fsc } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lisbonDayQuarters } from './convert.js';
@@ -55,17 +56,43 @@ export function fetchText(url) {
 // Devolve o ficheiro `name` da cache se tiver menos de `ttlMs`; senão
 // descarrega-o de `url` e guarda-o. Cada instância do servidor tem a sua
 // própria cache (é o disco dela); os dados que contam ficam na BD.
+function readCache(file, ttlMs) {
+  let fd;
+  try {
+    fd = openSync(file, fsc.O_RDONLY | fsc.O_NOFOLLOW | fsc.O_NONBLOCK);
+  } catch {
+    return null;   // não existe, é um symlink, ou não se lê: descarrega-se de novo
+  }
+  try {
+    const st = fstatSync(fd);
+    if (!st.isFile() || Date.now() - st.mtimeMs >= ttlMs) return null;
+    return { text: readFileSync(fd, 'utf8'), cached: true, fetchedAt: st.mtimeMs, file };
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export async function fetchCachedFile(name, url, ttlMs) {
   try { mkdirSync(DATA_DIR, { recursive: true }); } catch { /* cache é opcional */ }
   const file = path.join(DATA_DIR, name);
-  if (existsSync(file)) {
-    const st = statSync(file);
-    if (Date.now() - st.mtimeMs < ttlMs) {
-      return { text: readFileSync(file, 'utf8'), cached: true, fetchedAt: st.mtimeMs, file };
-    }
-  }
+  // Abre uma vez e verifica o que abriu: O_NOFOLLOW recusa um symlink posto
+  // na pasta da cache (muitas vezes /tmp), O_NONBLOCK não deixa um FIFO prender
+  // a abertura, e o fstat/leitura são do mesmo descritor, por isso o ficheiro
+  // não pode ser trocado entre a verificação e a leitura.
+  const cached = readCache(file, ttlMs);
+  if (cached) return cached;
   const text = await fetchText(url);
-  try { writeFileSync(file, text); } catch { /* cache é opcional */ }
+  // Escreve num ficheiro novo (`wx` recusa um que já exista, symlinks
+  // incluídos) e troca-o pelo da cache: o rename substitui o nome, não segue
+  // o que lá estava.
+  const tmp = `${file}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
+  try {
+    writeFileSync(tmp, text, { flag: 'wx', mode: 0o600 });
+    renameSync(tmp, file);
+  } catch {
+    try { unlinkSync(tmp); } catch { /* já não existe */ }
+    /* cache é opcional */
+  }
   return { text, cached: false, fetchedAt: Date.now(), file };
 }
 

@@ -356,7 +356,7 @@ Porque não `zcli push` no CI: obrigava a guardar um token do Zerops no GitHub. 
 
 ### 4.2.1 Aviso ao IndexNow depois do deploy
 
-Com `INDEXNOW: "on"` (no `zerops.yml`), um minuto depois de arrancar o processo envia ao IndexNow os URLs do sitemap de cada domínio público (`backend/src/http/indexnow.js`). É assim que o Bing sabe que há páginas novas sem esperar pelo rastreio. A chave é pública e é servida em `/<chave>.txt`. Uma falha só aparece no log. Em local e nas previews a variável não está definida, por isso não se envia nada.
+Com `INDEXNOW: "on"` (no `zerops.yml`), um minuto depois de arrancar o processo envia ao IndexNow os URLs do sitemap de cada domínio público (`backend/src/http/indexnow.js`). Só avisa se nenhuma instância o fez nas últimas 6 horas (a hora fica em `omie_meta`, chave `indexnow_at`): um restart ou um scale-out não repete o aviso. É assim que o Bing sabe que há páginas novas sem esperar pelo rastreio. A chave é pública e é servida em `/<chave>.txt`. Uma falha só aparece no log. Em local e nas previews a variável não está definida, por isso não se envia nada.
 
 ### 4.3 Protecção do `main`
 
