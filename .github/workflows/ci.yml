@@ -45,7 +45,7 @@ jobs:
       - name: Brand files
         run: |
           node scripts/brand.mjs
-          python3 brand/check.py --against frontend grupo fonts install
+          python3 brand/check.py --against frontend grupo fonts install vizinho
 
       - name: Run tests
         working-directory: backend

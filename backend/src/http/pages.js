@@ -42,6 +42,9 @@ const STATIC = {
   // Os sites do grupo, para a página /grupo (gerado por scripts/brand.mjs).
   '/grupo.js': { file: 'grupo.js', headers: JS },
   '/install.js': { file: 'install.js', headers: JS },
+  '/vizinho.js': { file: 'vizinho.js', headers: JS },
+  '/vizinho.css': { file: 'vizinho.css', headers: { 'content-type': 'text/css; charset=utf-8', ...NO_STORE } },
+  '/group.json': { file: 'group.json', headers: { 'content-type': 'application/json; charset=utf-8', ...NO_STORE } },
   '/api.js': { file: 'api.js', headers: JS },
   '/theme.js': { file: 'theme.js', headers: JS },
   '/a11y.js': { file: 'a11y.js', headers: JS },
