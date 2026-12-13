@@ -28,7 +28,9 @@ for (const f of svgs) cpSync(`${kit}/grupo/${f}`, `${out}/grupo/${f}`);
 for (const f of ['nunito-latin.woff2', 'OFL-Nunito.txt']) cpSync(`${kit}/fonts/${f}`, `${out}/fonts/${f}`);
 // Tal como vem do kit, com os comentários em inglês: é código de terceiros para
 // este repositório, como uma biblioteca, e assim o check do CI compara-o byte a byte.
-cpSync(`${kit}/install.js`, `${out}/install.js`);
+for (const f of ['install.js', 'vizinho.js', 'vizinho.css', 'group.json']) {
+  cpSync(`${kit}/${f}`, `${out}/${f}`);
+}
 
 // Um script clássico, e não um fetch: o prerender do servidor (prerender.js) só
 // corre scripts, sem rede.
