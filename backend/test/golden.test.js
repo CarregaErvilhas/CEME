@@ -254,6 +254,18 @@ describe('cobertura do seed', () => {
     }
   });
 
+  it('um tarifário fechado à mão não reabre com a TAR nova', async () => {
+    const db = await seeded();
+    const rows = () => db.prepare("SELECT valid_from FROM tariff_version WHERE tariff_id = 'evio-bt-evio' ORDER BY valid_from").all().map(r => r.valid_from);
+    assert.deepEqual(rows(), [PRICES_VERIFIED_ON, '2027-01-01']);
+    // Uma BD de antes desta TAR, com o tarifário fechado em Dezembro.
+    db.exec(`DELETE FROM price_component WHERE tariff_version_id IN (SELECT id FROM tariff_version WHERE tariff_id = 'evio-bt-evio' AND valid_from = '2027-01-01');
+      DELETE FROM tariff_version WHERE tariff_id = 'evio-bt-evio' AND valid_from = '2027-01-01';
+      UPDATE tariff_version SET valid_to = '2026-12-20' WHERE tariff_id = 'evio-bt-evio'`);
+    await reseed(db);
+    assert.deepEqual(rows(), [PRICES_VERIFIED_ON]);
+  });
+
   it('Enable nas ilhas = energia 0,15 + TAR (linhas de região por cima do CONT)', async () => {
     const db = await seeded();
     const checkRegion = (id, region, period, energy, tar, final) => {

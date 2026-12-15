@@ -44,7 +44,10 @@ export async function seed(db) {
     // reabre-a e ela deixa de ser campanha. Uma campanha (`from`/`to`, inclusive) começa no seu `from` e
     // fecha no dia a seguir ao `to`, porque `valid_to` é exclusivo. `omie_aggregation` é SPLIT_VAZIO_FORA em todos, porque os
     // indexados do seed são todos bi-horários (vê docs/02).
-    for (const v of versionsOf(t)) await upsertVersion(db, t, v);
+    for (const v of versionsOf(t)) {
+      if (v.fromTar && await closedByHand(db, t.id, v.from)) continue;
+      await upsertVersion(db, t, v);
+    }
   }
 
   // As promoções (vê PROMOS). Só upserts: uma promoção que acabou fica na
@@ -63,6 +66,14 @@ export async function seed(db) {
   for (const [id, end] of Object.entries(CAMPAIGN_END)) {
     await db.run(`UPDATE tariff_version SET valid_to = $1, campaign = 1, status = 'EXPIRED' WHERE tariff_id = $2`, [end, id]);
   }
+}
+
+// true se a versão que valia antes de `from` foi fechada à mão. Uma TAR nova
+// não reabre esse tarifário: só uma mudança em PRICE_CHANGES o faz.
+async function closedByHand(db, tariffId, from) {
+  const [prev] = await db.query(`SELECT valid_to FROM tariff_version
+    WHERE tariff_id = $1 AND campaign = 0 AND valid_from < $2 ORDER BY valid_from DESC LIMIT 1`, [tariffId, from]);
+  return prev?.valid_to != null && prev.valid_to <= from;
 }
 
 // Uma versão de um tarifário (a partir de `from`; `to` = último dia de uma

@@ -325,7 +325,8 @@ function withTar(split, tar) {
 // Todas as versões de um tarifário, por ordem: a de TARIFFS, as de
 // PRICE_CHANGES e, nos CEME de TAR_ON_TOP, uma por cada TAR que começa
 // depois, com a energia que valia na véspera.
-// Cada uma: { from, to, prices, split, regionSplits }.
+// Cada uma: { from, to, prices, split, regionSplits }, e `fromTar` nas que
+// vêm só da TAR.
 export function versionsOf(t) {
   const out = [
     { from: t.from ?? PRICES_VERIFIED_ON, to: t.to, prices: t.prices, split: SPLITS[t.id], regionSplits: REGION_SPLITS[t.id] },
@@ -341,7 +342,7 @@ export function versionsOf(t) {
     const tar = prices[t.voltage];
     const regionSplits = base.regionSplits
       && Object.fromEntries(Object.entries(base.regionSplits).map(([region, s]) => [region, withTar(s, tar).split]));
-    out.splice(i + 1, 0, { from, to: base.to, ...withTar(base.split, tar), regionSplits });
+    out.splice(i + 1, 0, { from, to: base.to, ...withTar(base.split, tar), regionSplits, fromTar: true });
   }
   return out;
 }
