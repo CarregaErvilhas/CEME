@@ -8,7 +8,7 @@ Aqui tens as tabelas da base de dados e o que cada uma guarda. As colunas estão
 |---|---|---|
 | CEME, tarifários, preços | páginas públicas de cada CEME | escritos à mão em `backend/src/db/seed-data.js` |
 | TAR | ERSE | escrita à mão em `backend/src/db/tar.js` (`TAR`) |
-| taxa de activação legal | ERSE | constante `EGME_LEGAL` em `backend/src/tariffs.js` |
+| taxa de activação legal | ERSE | escrita à mão em `backend/src/tariffs.js` (`EGME_LEGAL`), uma entrada por ano |
 | IVA por região | Código do IVA | `REGIONS` em `engine/regions.js` |
 | perdas na rede | E-REDES | `engine/losses-<ano>.json`, gerado por `scripts/etl-perdas.py` |
 | preços OMIE | omie.es e dados.tiagofelicia.pt | ingestão automática ([03](03-omie-ingestao.md)) |

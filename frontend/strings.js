@@ -237,8 +237,8 @@
         staleMsg: 'Não foi possível atualizar; a mostrar os últimos valores.',
         bootFail: 'Não consegui carregar a lista de tarifários.',
         bootFailWhy: 'O servidor pode estar a acordar (o primeiro pedido com cache fria pode demorar dezenas de segundos) ou a ligação falhou.',
-        egmeStale: 'Ativ. > EGME 2026',
-        egmeStaleTip: 'A taxa de ativação publicada por este CEME ({act} €/carregamento) está acima do valor legal em vigor 2026 ({legal} €/carregamento, Regul. ERSE 7/2026). É normal — vários CEMEs ainda não atualizaram o valor de 2025 (0,157 €) ou publicam valores próprios. O simulador mostra o publicado; a atualização é do CEME, não do cálculo.',
+        egmeStale: 'Ativ. > EGME legal',
+        egmeStaleTip: 'A taxa de ativação publicada por este CEME ({act} €/carregamento) está acima do valor legal em vigor ({legal} €/carregamento, fixado pela ERSE). É normal — vários CEMEs ainda publicam o valor legal de um ano anterior. O simulador mostra o publicado; a atualização é do CEME, não do cálculo.',
 
         kIdx: 'indexado', kFix: 'fixo', diffNow: 'diferença agora',
         fixedWins: 'fixo ganha', idxWins: 'indexado ganha',
@@ -347,8 +347,8 @@
         staleMsg: 'Could not update; showing the last values.',
         bootFail: 'Could not load the tariff list.',
         bootFailWhy: 'The server may still be starting up (the first request with a cold cache can take tens of seconds), or the connection failed.',
-        egmeStale: 'Activ. > EGME 2026',
-        egmeStaleTip: 'The activation charge this CEME publishes ({act} €/session) is above the legal rate in force for 2026 ({legal} €/session, ERSE Regulation 7/2026). That is normal — several CEMEs have not yet updated the 2025 value (€0.157) or publish their own. The simulator shows what is published; updating it is on the CEME, not the calculation.',
+        egmeStale: 'Activ. > legal EGME',
+        egmeStaleTip: 'The activation charge this CEME publishes ({act} €/session) is above the legal rate in force ({legal} €/session, set by ERSE). That is normal — several CEMEs still publish the legal rate of an earlier year. The simulator shows what is published; updating it is on the CEME, not the calculation.',
 
         kIdx: 'indexed tariff', kFix: 'fixed tariff', diffNow: 'difference right now',
         fixedWins: 'the fixed tariff is cheaper', idxWins: 'the indexed tariff is cheaper',

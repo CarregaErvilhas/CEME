@@ -31,10 +31,22 @@ describe('TAR no arranque', () => {
     assert.equal(row.price_eur_kwh, prices.BT.VAZIO);
   });
 
+  it('a TAR de 2027 só entra a 1 de Janeiro, em todas as regiões e tensões', async () => {
+    const [y26, y27] = ['2026-01-01', '2027-01-01'].map(d => TAR.find(e => e.valid_from === d).prices);
+    for (const region of Object.keys(REGIONS)) {
+      for (const voltage of ['BT', 'MT']) {
+        for (const period of ['VAZIO', 'FORA_VAZIO']) {
+          assert.equal(await tarFor(region, voltage, period, '2026-12-31'), y26[voltage][period]);
+          assert.equal(await tarFor(region, voltage, period, '2027-01-01'), y27[voltage][period]);
+        }
+      }
+    }
+  });
+
   it('escolhe a TAR em vigor no dia; antes da primeira, usa a mais antiga', async () => {
     const { valid_from, prices } = TAR[0];
     await run(`INSERT INTO tar (valid_from, region, voltage, period, price_eur_kwh) VALUES ('2099-01-01', 'CONT', 'BT', 'VAZIO', 1)`);
-    assert.equal(await tarFor('CONT', 'BT', 'VAZIO', '2098-12-31'), prices.BT.VAZIO);
+    assert.equal(await tarFor('CONT', 'BT', 'VAZIO', '2098-12-31'), TAR.at(-1).prices.BT.VAZIO);
     assert.equal(await tarFor('CONT', 'BT', 'VAZIO', '2099-01-01'), 1);
     assert.equal(await tarFor('CONT', 'BT', 'VAZIO', '1999-01-01'), prices.BT.VAZIO, `antes de ${valid_from}`);
     const pricing = await loadPricing('CONT');

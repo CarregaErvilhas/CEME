@@ -80,15 +80,30 @@ export function compRows(rows, vid) {
   return out;
 }
 
-// Taxa de activação (EGME). Usamos sempre o valor que o CEME publica. Cada
-// tarifário vai com dois campos extra:
-//   egme_legal:       o valor legal em vigor, para referência;
-//   activation_stale: true se o CEME ainda publica o valor legal do ano
+// A taxa de activação legal (tarifa da EGME aplicável aos CEME), em
+// €/carregamento sem IVA. Fixa-a a ERSE, uma vez por ano. Um ano novo é uma
+// entrada nova, no fim; não apagues as antigas: servem os carregamentos
+// desses anos e o `activation_stale`.
+export const EGME_LEGAL = [
+  { valid_from: '2025-01-01', price: 0.1572 },
+  { valid_from: '2026-01-01', price: 0.1088 }, // Diretiva ERSE n.º 11/2025 (numeração da ERSE)
+  { valid_from: '2027-01-01', price: 0.0520 }, // Diretiva ERSE n.º 8/2026 (numeração da ERSE), art. 8.º
+];
+
+// Usamos sempre a taxa de activação que o CEME publica. Cada tarifário vai
+// com dois campos extra:
+//   egme_legal:       o valor legal em vigor no dia do carregamento, para
+//                     referência (antes da primeira entrada, o mais antigo);
+//   activation_stale: true se o CEME ainda publica o valor legal de um ano
 //                     anterior (provavelmente não actualizou a página).
 // Um valor próprio acima do legal é legítimo e não é marcado.
-export const EGME_LEGAL = 0.1088; // €/carregamento, Regul. ERSE 7/2026 (em vigor 2026-01-01)
-const EGME_PREVIOUS = 0.1572; // o valor legal de 2025
-export const egmeFlags = (act) => ({ egme_legal: EGME_LEGAL, activation_stale: Math.abs(act - EGME_PREVIOUS) < 1e-9 });
+export function egmeFlags(act, day) {
+  const i = Math.max(0, EGME_LEGAL.findLastIndex(e => e.valid_from <= day));
+  return {
+    egme_legal: EGME_LEGAL[i].price,
+    activation_stale: EGME_LEGAL.slice(0, i).some(e => Math.abs(act - e.price) < 1e-9),
+  };
+}
 
 // Escolhe, de entre as linhas da tabela `tar` de uma região, a TAR em vigor
 // num dia para (tensão, período), ou null se não houver. Para um dia
@@ -195,7 +210,7 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
     const d = discounted(price, split, discountKwh);
     const slices = freeFirst(profile ? profile.map(p => ({ at: p.at, kwh: p.kwh, ...d })) : [{ at, kwh, ...d }], freeKwh);
     const q = quoteSlices({ schedule: t.schedule, cycle: t.cycle, slices, activation: act, support: sup, iec, region });
-    return { ...meta, activation: act, iec, prices: price, split, avail: t.regions, ...egmeFlags(act), ...q };
+    return { ...meta, activation: act, iec, prices: price, split, avail: t.regions, ...egmeFlags(act, day), ...q };
   }
   // INDEXADO: calcula o €/kWh de cada período e depois usa a mesma conta dos
   // fixos. Nas ilhas o mercado ibérico não chega; usa-se o OMIE do
@@ -273,5 +288,5 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
   } else {
     q = quoteSlices({ schedule: t.schedule, cycle: t.cycle, slices: freeFirst([{ at, kwh, ...discounted(out, splitIdx, discountKwh) }], freeKwh), activation: act, support: sup, iec, region });
   }
-  return { ...meta, activation: act, iec, prices: out, split: splitIdx, estimated: false, omieRef, k: ver.k_index_eur_mwh, cgs: ver.cgs_eur_mwh, loss: spot?.loss ?? lossPer?.[q.period] ?? vm.loss ?? LOSS_PLACEHOLDER[t.voltage], omieSpot: spotKwh != null, lossByPeriod: lossPer, formula: vm.formula, ...(vm.billing && { billing: vm.billing }), warning: here, avail: t.regions, ...egmeFlags(act), ...q, ...billed };
+  return { ...meta, activation: act, iec, prices: out, split: splitIdx, estimated: false, omieRef, k: ver.k_index_eur_mwh, cgs: ver.cgs_eur_mwh, loss: spot?.loss ?? lossPer?.[q.period] ?? vm.loss ?? LOSS_PLACEHOLDER[t.voltage], omieSpot: spotKwh != null, lossByPeriod: lossPer, formula: vm.formula, ...(vm.billing && { billing: vm.billing }), warning: here, avail: t.regions, ...egmeFlags(act, day), ...q, ...billed };
 }

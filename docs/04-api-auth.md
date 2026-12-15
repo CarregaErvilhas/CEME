@@ -156,7 +156,7 @@ Devolve **todos** os tarifários em vigor no dia do carregamento (o dia na regi�
 
 Notas:
 
-- `activation` é a taxa de activação **que o CEME publica**. Vai acompanhada de `egme_legal` (o valor legal em vigor) e `activation_stale` (`true` quando o CEME ainda publica o valor legal do ano anterior).
+- `activation` é a taxa de activação **que o CEME publica**. Vai acompanhada de `egme_legal` (o valor legal em vigor no dia do carregamento) e `activation_stale` (`true` quando o CEME ainda publica o valor legal de um ano anterior).
 - `useSpot: true`: os indexados são cotados ao OMIE do quarto de hora de `at` (e às perdas desse quarto). `omieRef` passa a ser esse OMIE e `omieSpot` (`{utc, eurKwh}`) diz qual foi. Se o quarto não existir, usam-se as médias (`omieCycles` ou `omie*`) e `omieSpot` vem `null`.
 - Sem `useSpot`, com `omieCycles`, cada indexado usa o par vazio/fora **do seu ciclo**; sem `omieCycles`, `omieVazio`/`omieFora` valem para todos; sem nenhum, o `omie` único.
 - `profile` (opcional): o carregamento partido em fatias no tempo, para quem sabe quanto tempo ele demora (um carregamento lento atravessa o início do vazio, vários quartos de hora OMIE, a meia-noite ou a mudança da hora):

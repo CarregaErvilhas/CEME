@@ -55,7 +55,8 @@ describe('servidor: hardening HTTP', () => {
     const r = await fetch(`${BASE}/v1/simulate`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ kwh: 40 }),
+      // Dia fixo: o valor legal da EGME muda todos os anos.
+      body: JSON.stringify({ kwh: 40, at: '2026-10-15T22:09:00+01:00' }),
     });
     assert.equal(r.status, 200);
     assert.equal(r.headers.get('x-content-type-options'), 'nosniff');

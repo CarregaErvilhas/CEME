@@ -7,7 +7,7 @@ Só o que está **por fazer**. O que já existe está descrito nos outros docume
 - **Validar os horários dos Açores:** o ciclo diário e o fim da noite de sábado no Inverno vêm do PDF da ERSE; falta confirmar com uma fatura da EDA ([07](07-ilhas.md)).
 - **Feriados em MT no ciclo semanal:** a Diretiva 3/2026 (n.º 10) trata os feriados como domingos para MT no ciclo semanal. Falta confirmar se os ciclos dos CEME seguem a mesma regra; hoje um feriado conta como o dia da semana em que calha.
 - **Horários de 2027:** a Diretiva 3/2026 muda os períodos do Continente por fases, de Abril a Dezembro de 2027 (por exemplo, o bi-horário diário passa para 08:30–22:30 e o sábado semanal para um bloco único). Os períodos em `engine/regions.js` não têm datas: é preciso versioná-los antes de a primeira fase entrar em vigor.
-- **TAR de 2027:** a tabela de TAR da mobilidade da ERSE aplica-se no regime transitório do DL 93/2025, até 31-12-2027. É preciso saber o que a substitui antes de Janeiro. A de um ano novo entra como uma entrada nova em `TAR` (`backend/src/db/tar.js`).
+- **Depois de 2027:** a TAR da mobilidade e a tarifa da EGME só existem no regime transitório do DL 93/2025, até 31-12-2027. É preciso saber o que as substitui antes de Janeiro de 2028.
 - **Perdas de 2027:** os perfis vêm de `engine/losses-<ano>.json`, um ficheiro por ano. Antes de Janeiro, corre `scripts/etl-perdas.py` com a publicação de 2027 e junta o ano a `YEARS` em `engine/losses.js`; sem isso o motor cai em silêncio no `LOSS_PLACEHOLDER`.
 
 ## Motor

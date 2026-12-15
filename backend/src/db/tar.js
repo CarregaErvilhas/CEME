@@ -6,9 +6,10 @@
 // carregamento (uma região sem TAR é erro, nunca zero).
 //
 // Quando sair a TAR de um ano novo, acrescenta uma entrada com o
-// `valid_from` desse ano (não mudes a de 2026: os carregamentos de 2026
-// continuam a usá-la). Corrigir um valor de uma entrada que já existe também
-// funciona: o arranque reescreve o preço na BD.
+// `valid_from` desse ano (não mudes as dos anos anteriores: os carregamentos
+// desses anos continuam a usá-las). Podes fazê-lo antes de o ano começar:
+// cada carregamento usa a TAR do seu dia. Corrigir um valor de uma entrada
+// que já existe também funciona: o arranque reescreve o preço na BD.
 import { run } from '../db.js';
 import { REGIONS } from '../engine/regions.js';
 
@@ -16,6 +17,10 @@ export const TAR = [
   {
     valid_from: '2026-01-01', // ERSE, Diretiva n.º 1/2026, art. 23.º
     prices: { BT: { VAZIO: 0.0266, FORA_VAZIO: 0.1192 }, MT: { VAZIO: 0.0157, FORA_VAZIO: 0.0812 } },
+  },
+  {
+    valid_from: '2027-01-01', // Diretiva ERSE n.º 7/2026 (numeração da ERSE), art. 23.º
+    prices: { BT: { VAZIO: 0.0252, FORA_VAZIO: 0.0897 }, MT: { VAZIO: 0.0149, FORA_VAZIO: 0.0576 } },
   },
 ];
 
