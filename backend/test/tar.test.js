@@ -12,7 +12,7 @@ process.env.DB_PATH = path.join(mkdtempSync(path.join(tmpdir(), 'ceme-tar-test-'
 const { exec, run, get, query } = await import('../src/db.js');
 const { TAR, syncTar } = await import('../src/db/tar.js');
 const { REGIONS } = await import('../src/engine/regions.js');
-const { tarFor, loadPricing } = await import('../src/tariffs.js');
+const { tarFor, loadPricing, tarStatus } = await import('../src/tariffs.js');
 await exec(readFileSync(new URL('../src/db/schema.sql', import.meta.url), 'utf8'));
 
 describe('TAR no arranque', () => {
@@ -52,5 +52,17 @@ describe('TAR no arranque', () => {
     const pricing = await loadPricing('CONT');
     assert.equal(pricing.tar('BT', 'VAZIO', '2099-06-01'), 1);
     assert.equal(pricing.tar('BT', 'UNICO', '2099-06-01'), null);
+  });
+
+  it('tarStatus: diz quais os preços vistos antes da TAR em vigor', () => {
+    const starts = ['2026-01-01', '2027-01-01'];
+    const st = (t, from, day) => Object.values(tarStatus(t, from, starts, day));
+    const edp = { kind: 'FIXED', ceme_id: 'edp' };
+    assert.deepEqual(st(edp, '2026-10-15', '2026-12-31'), [2026, 'CONFIRMED']);
+    assert.deepEqual(st(edp, '2026-10-15', '2027-01-01'), [2027, 'PENDING']);
+    assert.deepEqual(st(edp, '2027-01-08', '2027-01-09'), [2027, 'CONFIRMED']);
+    assert.deepEqual(st(edp, '2027-01-08', '2026-12-31'), [2027, 'CONFIRMED']); // ainda vai começar
+    assert.deepEqual(st({ kind: 'FIXED', ceme_id: 'evio' }, '2027-01-01', '2027-01-01'), [2027, 'AUTO']);
+    assert.deepEqual(st({ kind: 'INDEXED', ceme_id: 'luzigas' }, '2026-10-15', '2027-01-01'), [2027, 'AUTO']);
   });
 });

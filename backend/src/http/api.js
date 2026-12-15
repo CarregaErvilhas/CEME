@@ -17,7 +17,7 @@ import { compareWithFixed, tallyWinners } from '../engine/compare.js';
 import { getDaily, getFutures, getQuarters, getStats, SOURCE_LABEL } from '../omie/pipeline.js';
 import { civilDay } from '../omie/convert.js';
 import { shiftDays, zonedParts } from '../time.js';
-import { allTariffs, comps, compRows, loadPricing, tarFor, quoteOne, today, vmeta } from '../tariffs.js';
+import { tarStatus, allTariffs, comps, compRows, loadPricing, tarFor, quoteOne, today, vmeta } from '../tariffs.js';
 import { finalTotal, promoOut } from '../promos.js';
 import { json, fail, clientIp } from './respond.js';
 import { rateBucket, rlHeaders, rateLimited, RATE_DEFAULT } from './ratelimit.js';
@@ -105,9 +105,10 @@ async function tabela({ res, headers }) {
   }
   // A primeira versão futura de cada tarifário, para os que ainda não começaram.
   const next = new Map();
-  for (const v of await query('SELECT id, tariff_id FROM tariff_version WHERE valid_from > $1 ORDER BY valid_from DESC', [today()])) {
+  for (const v of await query('SELECT id, tariff_id FROM tariff_version WHERE valid_from > $1 AND (valid_to IS NULL OR valid_to > valid_from) ORDER BY valid_from DESC', [today()])) {
     next.set(v.tariff_id, v.id);
   }
+  const tarStarts = (await query('SELECT DISTINCT valid_from FROM tar ORDER BY valid_from')).map(r => r.valid_from);
   const out = [];
   for (const row of await allTariffs()) {
     const upcoming = row.vid == null && next.has(row.id);
@@ -133,6 +134,7 @@ async function tabela({ res, headers }) {
       upcoming, validFrom: ver.campaign || upcoming ? ver.valid_from : null,
       validUntil: ver.valid_to ? shiftDays(ver.valid_to, -1) : null,
       prices: cp.price, activation: cp.act, iec: cp.iec, split: cp.split,
+      ...tarStatus(t, ver.valid_from, tarStarts, today()),
       ...(Object.keys(regionPrices).length ? { regionPrices } : {}),
     });
   }
@@ -163,7 +165,7 @@ async function currentVersion(tariffId, orNext = false, day = today()) {
       AND valid_from <= $2 AND (valid_to IS NULL OR valid_to > $2)
       ORDER BY valid_from DESC LIMIT 1`, [tariffId, day]
   ) || (orNext ? await get(
-    `SELECT * FROM tariff_version WHERE tariff_id = $1 AND valid_from > $2
+    `SELECT * FROM tariff_version WHERE tariff_id = $1 AND valid_from > $2 AND (valid_to IS NULL OR valid_to > valid_from)
       ORDER BY valid_from ASC LIMIT 1`, [tariffId, day]
   ) : null);
 }

@@ -16,7 +16,7 @@ import { REGIONS, periodForRegion } from './engine/regions.js';
 import { civilDay } from './omie/convert.js';
 import { shiftDays } from './time.js';
 import { pickComponents } from './db/components.js';
-import { VERSIONS } from './db/seed-data.js';
+import { VERSIONS, TAR_ON_TOP } from './db/seed-data.js';
 import { discounted, freeFirst, promosFor } from './promos.js';
 import { ExpectedError } from './http/expected.js';
 
@@ -126,6 +126,19 @@ const tarRows = (region) => query('SELECT * FROM tar WHERE region = $1', [region
 // A TAR em vigor num dia para (região, tensão, período), ou null.
 export async function tarFor(region, voltage, period, day = today()) {
   return pickTar(await tarRows(region), voltage, period, day);
+}
+
+// Com que TAR está o preço de um tarifário, para a página /tabela:
+//   tarYear:   o ano da TAR em vigor (no início do tarifário, se for futuro);
+//   tarStatus: AUTO       a TAR acresce ou é parcela da fórmula: muda sozinha;
+//              CONFIRMED  a TAR vem dentro do preço, visto depois de ela mudar;
+//              PENDING    a TAR vem dentro do preço, visto antes de ela mudar.
+// `tarStarts`: os dias em que cada TAR começa, por ordem.
+export function tarStatus(t, validFrom, tarStarts, day) {
+  const ref = validFrom > day ? validFrom : day;
+  const start = tarStarts.findLast(s => s <= ref) ?? tarStarts[0];
+  const auto = t.kind === 'INDEXED' || TAR_ON_TOP.has(t.ceme_id);
+  return { tarYear: Number(start.slice(0, 4)), tarStatus: auto ? 'AUTO' : validFrom >= start ? 'CONFIRMED' : 'PENDING' };
 }
 
 // Carrega de uma vez tudo o que é preciso para cotar os tarifários numa
