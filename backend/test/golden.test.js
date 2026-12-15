@@ -255,15 +255,20 @@ describe('cobertura do seed', () => {
   });
 
   it('um tarifário fechado à mão não reabre com a TAR nova', async () => {
-    const db = await seeded();
-    const rows = () => db.prepare("SELECT valid_from FROM tariff_version WHERE tariff_id = 'evio-bt-evio' ORDER BY valid_from").all().map(r => r.valid_from);
-    assert.deepEqual(rows(), [PRICES_VERIFIED_ON, '2027-01-01']);
-    // Uma BD de antes desta TAR, com o tarifário fechado em Dezembro.
-    db.exec(`DELETE FROM price_component WHERE tariff_version_id IN (SELECT id FROM tariff_version WHERE tariff_id = 'evio-bt-evio' AND valid_from = '2027-01-01');
-      DELETE FROM tariff_version WHERE tariff_id = 'evio-bt-evio' AND valid_from = '2027-01-01';
-      UPDATE tariff_version SET valid_to = '2026-12-20' WHERE tariff_id = 'evio-bt-evio'`);
-    await reseed(db);
-    assert.deepEqual(rows(), [PRICES_VERIFIED_ON]);
+    const id = 'evio-bt-evio', JAN = '2027-01-01';
+    const jan = (db) => db.prepare('SELECT valid_to FROM tariff_version WHERE tariff_id = ? AND valid_from = ?').get(id, JAN);
+    const close = (db, end) => db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run(end, id, PRICES_VERIFIED_ON);
+    const dropJan = (db) => db.exec(`DELETE FROM price_component WHERE tariff_version_id IN (SELECT id FROM tariff_version WHERE tariff_id = '${id}' AND valid_from = '${JAN}');
+      DELETE FROM tariff_version WHERE tariff_id = '${id}' AND valid_from = '${JAN}'`);
+    for (const end of ['2026-12-20', '2027-02-01']) {
+      // A versão de Janeiro já estava na BD quando o fecharam.
+      const db = await seeded();
+      close(db, end); await reseed(db);
+      assert.equal(jan(db).valid_to, end);
+      // E numa BD que ainda não a tinha.
+      dropJan(db); await reseed(db);
+      assert.equal(jan(db)?.valid_to, end > JAN ? end : undefined);
+    }
   });
 
   it('Enable nas ilhas = energia 0,15 + TAR (linhas de região por cima do CONT)', async () => {
