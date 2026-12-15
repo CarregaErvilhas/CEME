@@ -10,7 +10,6 @@
 // desses anos continuam a usá-las). Podes fazê-lo antes de o ano começar:
 // cada carregamento usa a TAR do seu dia. Corrigir um valor de uma entrada
 // que já existe também funciona: o arranque reescreve o preço na BD.
-import { run } from '../db.js';
 import { REGIONS } from '../engine/regions.js';
 
 export const TAR = [
@@ -26,13 +25,14 @@ export const TAR = [
 
 // Grava a TAR na tabela `tar`: uma linha por (validade, região, tensão,
 // período). É um upsert: se o preço mudou aqui, muda na BD. Não mexe em
-// `valid_to`, para não reabrir uma validade fechada à mão.
-export async function syncTar() {
+// `valid_to`, para não reabrir uma validade fechada à mão. Recebe `db` como o
+// seed(), para este ficheiro se poder importar sem abrir a BD.
+export async function syncTar(db) {
   for (const { valid_from, prices } of TAR) {
     for (const region of Object.keys(REGIONS)) {
       for (const [voltage, byPeriod] of Object.entries(prices)) {
         for (const [period, price] of Object.entries(byPeriod)) {
-          await run(`INSERT INTO tar (valid_from, valid_to, region, voltage, period, price_eur_kwh)
+          await db.run(`INSERT INTO tar (valid_from, valid_to, region, voltage, period, price_eur_kwh)
             VALUES ($1, NULL, $2, $3, $4, $5)
             ON CONFLICT (valid_from, region, voltage, period) DO UPDATE SET price_eur_kwh = $5`,
             [valid_from, region, voltage, period, price]);

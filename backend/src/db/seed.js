@@ -9,8 +9,8 @@
 // `query` e `run` de db.js (ou de sqliteApi(), nos testes) e escreve SQL que
 // os dois percebem.
 import {
-  CEMES, TARIFFS, SPLITS, REGION_SPLITS, regionFinal, NOTES, VERSIONS,
-  CAMPAIGN_END, PRICES_VERIFIED_ON, IEC, PROMOS, LEGACY_IDS, PRICE_CHANGES,
+  CEMES, TARIFFS, regionFinal, NOTES, VERSIONS,
+  CAMPAIGN_END, PRICES_VERIFIED_ON, IEC, PROMOS, LEGACY_IDS, versionsOf,
 } from './seed-data.js';
 import { shiftDays } from '../time.js';
 
@@ -35,17 +35,16 @@ export async function seed(db) {
       ON CONFLICT (id) DO UPDATE SET ${updateAll(['ceme_id', 'name', 'kind', 'voltage', 'schedule', 'cycle', 'green', 'access', 'popular', 'bundle', 'regions', 'source_url', 'legacy_id', 'new_customers', 'audience'])}`,
       [t.id, t.ceme, name, t.kind, t.voltage, t.schedule, t.cycle, t.green ? 1 : 0, t.access, t.popular ? 1 : 0, t.bundle ? 1 : 0, t.regions ?? 'CONT', t.url ?? websites[t.ceme], LEGACY_IDS[t.id] ?? null, t.newCustomers ? 1 : 0, t.audience ?? null]);
 
-    // Uma versão por tarifário, a começar em PRICES_VERIFIED_ON (mais uma por
-    // cada mudança anunciada em PRICE_CHANGES). Numa
+    // Uma versão por tarifário, a começar em PRICES_VERIFIED_ON, mais uma por
+    // cada mudança anunciada (PRICE_CHANGES) e, em quem cobra a TAR em vigor
+    // por cima, por cada TAR nova (vê versionsOf). Numa
     // versão que alguém fechou à mão (campaign = 0) o seed não mexe no
     // `valid_to`: não a reabre. Numa campanha (campaign = 1) as datas são do
     // seed, por isso seguem-no: um `to` adiado estende-a, e um `to` que sai
     // reabre-a e ela deixa de ser campanha. Uma campanha (`from`/`to`, inclusive) começa no seu `from` e
     // fecha no dia a seguir ao `to`, porque `valid_to` é exclusivo. `omie_aggregation` é SPLIT_VAZIO_FORA em todos, porque os
     // indexados do seed são todos bi-horários (vê docs/02).
-    await upsertVersion(db, t, t.from ?? PRICES_VERIFIED_ON, t.to, t.prices, SPLITS[t.id], REGION_SPLITS[t.id]);
-    // As mudanças de preço anunciadas (PRICE_CHANGES): uma versão cada.
-    for (const c of PRICE_CHANGES[t.id] || []) await upsertVersion(db, t, c.from, null, c.prices, c.split, c.regionSplits ?? REGION_SPLITS[t.id]);
+    for (const v of versionsOf(t)) await upsertVersion(db, t, v);
   }
 
   // As promoções (vê PROMOS). Só upserts: uma promoção que acabou fica na
@@ -67,9 +66,9 @@ export async function seed(db) {
 }
 
 // Uma versão de um tarifário (a partir de `from`; `to` = último dia de uma
-// campanha) e os seus preços. `split` e `regionSplits` são as entradas de
-// SPLITS e REGION_SPLITS para esta versão.
-async function upsertVersion(db, t, from, to, prices, split, regionSplits) {
+// campanha) e os seus preços. `split` e `regionSplits` têm a forma de SPLITS
+// e REGION_SPLITS.
+async function upsertVersion(db, t, { from, to, prices, split, regionSplits }) {
   const v = VERSIONS[t.id] || {};
   await db.run(`INSERT INTO tariff_version
     (tariff_id, valid_from, valid_to, campaign, status, origin, k_index_eur_mwh, cgs_eur_mwh, omie_aggregation, notes)

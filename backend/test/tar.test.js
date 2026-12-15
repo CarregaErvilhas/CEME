@@ -17,7 +17,7 @@ await exec(readFileSync(new URL('../src/db/schema.sql', import.meta.url), 'utf8'
 
 describe('TAR no arranque', () => {
   it('grava uma linha por região, tensão e período', async () => {
-    await syncTar();
+    await syncTar({ run });
     const perEntry = Object.values(TAR[0].prices).reduce((n, byPeriod) => n + Object.keys(byPeriod).length, 0);
     const rows = await query('SELECT * FROM tar');
     assert.equal(rows.length, TAR.length * Object.keys(REGIONS).length * perEntry);
@@ -26,7 +26,7 @@ describe('TAR no arranque', () => {
   it('um valor errado na BD é corrigido no arranque seguinte', async () => {
     const { valid_from, prices } = TAR[0];
     await run(`UPDATE tar SET price_eur_kwh = 9 WHERE valid_from = $1 AND region = 'MAD' AND voltage = 'BT' AND period = 'VAZIO'`, [valid_from]);
-    await syncTar();
+    await syncTar({ run });
     const row = await get(`SELECT price_eur_kwh FROM tar WHERE valid_from = $1 AND region = 'MAD' AND voltage = 'BT' AND period = 'VAZIO'`, [valid_from]);
     assert.equal(row.price_eur_kwh, prices.BT.VAZIO);
   });

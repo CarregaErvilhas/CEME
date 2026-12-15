@@ -970,9 +970,9 @@ it('HTML também leva nosniff', async () => {
     // corrompe UM período de UM tarifário na BD do servidor (a cena do bot:
     // activation 0,11 → 0,12 muda um período só do atlante MT)
     const db = new DatabaseSync(path.join(dir, `ceme-${PORT}.db`));
-    db.prepare(`UPDATE price_component SET activation_eur=0.99 WHERE tariff_version_id=(
-      SELECT v.id FROM tariff_version v JOIN tariff t ON t.id=v.tariff_id
-      WHERE t.id='atlante-mt-myatlanteac' ORDER BY v.id DESC LIMIT 1) AND period='FORA_VAZIO'`).run();
+    // (em todas as versões, para apanhar a que está em vigor hoje)
+    db.prepare(`UPDATE price_component SET activation_eur=0.99 WHERE tariff_version_id IN (
+      SELECT id FROM tariff_version WHERE tariff_id='atlante-mt-myatlanteac') AND period='FORA_VAZIO'`).run();
     db.close();
     const r = await fetch(`${BASE}/v1/simulate`, {
       method: 'POST',

@@ -5,6 +5,8 @@
 // mudança no arranque seguinte. Os preços vêm das páginas públicas de cada
 // CEME; o procedimento de verificação está em .opencode/commands/ceme-check.md.
 
+import { TAR } from './tar.js';
+
 // Os CEME (as empresas que vendem a energia). `brand` é a cor da marca, que
 // a interface usa nos cartões.
 export const CEMES = [
@@ -39,7 +41,8 @@ export const IEC = 0.001;
 // não há entrada, a interface mostra só o total "energia + TAR".
 //
 // O `tar` de cada período é o que o CEME usou na conta dele, não o da tabela
-// `tar`: se um dia não baterem certo, fica à vista em vez de escondido.
+// `tar`: se um dia não baterem certo, fica à vista em vez de escondido. Uma
+// TAR nova não se escreve aqui: vê TAR_ON_TOP e versionsOf.
 export const SPLITS = {
   'acp-bt-acpelectricb': { FORA_VAZIO: { energy: 0.1506, tar: 0.1192 }, VAZIO: { energy: 0.1506, tar: 0.0266 } },
   'acp-mt-acpelectricb': { FORA_VAZIO: { energy: 0.1506, tar: 0.0812 }, VAZIO: { energy: 0.1506, tar: 0.0157 } },
@@ -101,8 +104,7 @@ export const REGION_SPLITS = {
   },
 };
 
-// Preço final de uma linha de REGION_SPLITS: energia + TAR, arredondado
-// para cima a 4 casas.
+// Preço final de energia + TAR, arredondado para cima a 4 casas.
 export const regionFinal = (energy, tar) => Math.ceil((energy + tar) * 10000 - 1e-9) / 10000;
 
 // Os tarifários, um objecto por tarifário:
@@ -307,6 +309,42 @@ export const PRICE_CHANGES = {
   'miio-mt-miioonebi': priceChange('2026-12-01', 0.20, 0.0157, 0.0812),
   'miio-mt-miioonebi-2': priceChange('2026-12-01', 0.20, 0.0157, 0.0812),
 };
+
+// Os CEME que publicam só a energia e dizem, na página deles, que a TAR em
+// vigor acresce. Quando a ERSE muda a TAR (db/tar.js), o preço final destes
+// muda no mesmo dia sem o CEME publicar nada. Os outros publicam um preço já
+// com a TAR dentro, que só muda quando eles o mudarem.
+export const TAR_ON_TOP = new Set(['acp', 'atlante', 'charge2go', 'enable', 'evio', 'ezu', 'miio', 'prio', 'viaverde']);
+
+// A mesma separação com a TAR nova: { split, prices } por período.
+function withTar(split, tar) {
+  const next = Object.fromEntries(Object.entries(split).map(([per, s]) => [per, { energy: s.energy, tar: tar[per] }]));
+  return { split: next, prices: Object.fromEntries(Object.entries(next).map(([per, s]) => [per, regionFinal(s.energy, s.tar)])) };
+}
+
+// Todas as versões de um tarifário, por ordem: a de TARIFFS, as de
+// PRICE_CHANGES e, nos CEME de TAR_ON_TOP, uma por cada TAR que começa
+// depois, com a energia que valia na véspera.
+// Cada uma: { from, to, prices, split, regionSplits }.
+export function versionsOf(t) {
+  const out = [
+    { from: t.from ?? PRICES_VERIFIED_ON, to: t.to, prices: t.prices, split: SPLITS[t.id], regionSplits: REGION_SPLITS[t.id] },
+    ...(PRICE_CHANGES[t.id] ?? []).map(c => ({ ...c, regionSplits: c.regionSplits ?? REGION_SPLITS[t.id] })),
+  ].sort((a, b) => a.from < b.from ? -1 : 1);
+  if (!TAR_ON_TOP.has(t.ceme)) return out;
+  for (const { valid_from: from, prices } of TAR) {
+    const i = out.findLastIndex(v => v.from <= from);
+    const base = out[i];
+    // Sem versão antes, com uma que já começa nesse dia ou com uma campanha
+    // que acabou, não há nada para continuar.
+    if (!base?.split || base.from === from || (base.to && base.to < from)) continue;
+    const tar = prices[t.voltage];
+    const regionSplits = base.regionSplits
+      && Object.fromEntries(Object.entries(base.regionSplits).map(([region, s]) => [region, withTar(s, tar).split]));
+    out.splice(i + 1, 0, { from, to: base.to, ...withTar(base.split, tar), regionSplits });
+  }
+  return out;
+}
 
 // Parâmetros dos indexados, por tarifário (vê engine/indexed.js):
 //   k:       margem do CEME, €/kWh
