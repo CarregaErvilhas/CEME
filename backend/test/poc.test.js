@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { parseTfFutures, parseTfQuarters } from '../src/omie/tf.js';
 import { seededDb } from './seeded-db.js';
 import { pickComponents } from '../src/db/components.js';
+import { EGME_LEGAL, egmeFlags } from '../src/tariffs.js';
 
 describe('pickComponents: coerência por versão', () => {
   const r = (period, act, iec = 0.001) => ({ period, energy_eur_kwh: 0.1, activation_eur: act, support_eur: 0, iec_eur_kwh: iec });
@@ -61,6 +62,20 @@ describe('auditoria EGME (tarifa de activação)', () => {
   const fresh = seededDb;
   // CEMEs que não cobram EGME. Todos os restantes devem ter uma activação > 0.
   const SEM_EGME = new Set(['miio']);
+
+  it('o valor legal é o do dia do carregamento; só os de anos anteriores contam como atrasados', () => {
+    const legal = (year) => EGME_LEGAL.find(e => e.valid_from === `${year}-01-01`).price;
+    const at = (act, day) => { const f = egmeFlags(act, day); return [f.egme_legal, f.activation_stale]; };
+    assert.deepEqual(at(legal(2026), '2026-12-31'), [legal(2026), false]);
+    assert.deepEqual(at(legal(2025), '2026-12-31'), [legal(2026), true]);
+    assert.deepEqual(at(legal(2027), '2027-01-01'), [legal(2027), false]);
+    assert.deepEqual(at(legal(2026), '2027-01-01'), [legal(2027), true]);
+    // Dois anos de atraso também conta; um valor próprio do CEME não.
+    assert.deepEqual(at(legal(2025), '2027-01-01'), [legal(2027), true]);
+    assert.deepEqual(at(0.15, '2027-01-01'), [legal(2027), false]);
+    // Antes da primeira entrada usa-se a mais antiga, como na TAR.
+    assert.deepEqual(at(0.15, '2020-01-01'), [legal(2025), false]);
+  });
 
   it('só o miio fica sem EGME', async () => {
     const db = await fresh();

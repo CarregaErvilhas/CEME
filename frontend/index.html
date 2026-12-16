@@ -630,8 +630,8 @@ function badges(q) {
   if (q.popular) b += `<span class="badge">${i18n('tagPopular')}</span>`;
   if (q.bundle) b += tipBadge(q.id + '-bnd', 'bnd', i18n('needsHome'), i18n('bundleTip'));
   if (q.notes) b += tipBadge(q.id + '-ac', 'ac', i18n('acOnly'), noteText(q.notes));
-  // activation_stale: o CEME ainda publica a taxa de activação legal do ano
-  // anterior. Mostra-se um aviso, mas a conta usa o valor publicado.
+  // activation_stale: o CEME ainda publica a taxa de activação legal de um
+  // ano anterior. Mostra-se um aviso, mas a conta usa o valor publicado.
   if (q.activation_stale) b += tipBadge(q.id + '-egme', 'wr', i18n('egmeStale'), i18n('egmeStaleTip', { act: fmtNum(q.activation), legal: fmtNum(q.egme_legal) }));
   if (q.warning) b += `<span class="badge wr">${esc(i18n(q.warning === 'OMIE_CONT_REF' ? 'warnOmieCont' : q.warning))}</span>`;
   // O CEME factura pela média do OMIE da sessão; aqui só se cota um quarto.

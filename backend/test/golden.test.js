@@ -12,7 +12,7 @@
 // "cobertura" no fim (e não por estas âncoras).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRICES_VERIFIED_ON, TARIFFS, PRICE_CHANGES } from '../src/db/seed-data.js';
+import { PRICES_VERIFIED_ON, PRICE_CHANGES, TARIFFS, versionsOf } from '../src/db/seed-data.js';
 import { civilDay } from '../src/omie/convert.js';
 import { seededDb, reseed } from './seeded-db.js';
 import { quoteFixed } from '../src/engine/quote.js';
@@ -236,7 +236,62 @@ describe('cobertura do seed', () => {
     // Correr o seed outra vez não duplica nem mexe nas versões.
     await reseed(db);
     const n = db.prepare("SELECT COUNT(*) c FROM tariff_version WHERE tariff_id = 'miio-bt-miiobihor'").get().c;
-    assert.equal(n, 2);
+    assert.equal(n, versionsOf(TARIFFS.find(t => t.id === 'miio-bt-miiobihor')).length);
+  });
+
+  it('TAR nova a 1 de Janeiro: muda quem a cobra por cima, com a energia da véspera; os outros não', async () => {
+    const db = await seeded();
+    const price = (id, day, region) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`), region }).price;
+    assert.deepEqual(price('evio-bt-evio', '2026-12-31'), { VAZIO: 0.1956, FORA_VAZIO: 0.2882 });
+    assert.deepEqual(price('evio-bt-evio', '2027-01-01'), { VAZIO: 0.1942, FORA_VAZIO: 0.2587 });
+    // miio: parte da energia de 01/12 (0,27), não da de Outubro.
+    assert.deepEqual(price('miio-mt-miiobihor', '2027-01-01'), { VAZIO: 0.2849, FORA_VAZIO: 0.3276 });
+    // Enable: as ilhas têm energia própria e a mesma TAR.
+    assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-01', 'MAD'), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
+    // Preço final publicado com a TAR dentro, e HGP (não diz se acresce).
+    for (const id of ['galp-bt-galpelectric', 'hgp-bt-cartoceme']) {
+      assert.deepEqual(price(id, '2027-01-01'), price(id, '2026-12-31'), id);
+    }
+  });
+
+  it('um tarifário fechado à mão não reabre com a TAR nova', async () => {
+    const id = 'evio-bt-evio', JAN = '2027-01-01';
+    const jan = (db) => db.prepare('SELECT valid_to FROM tariff_version WHERE tariff_id = ? AND valid_from = ?').get(id, JAN);
+    const close = (db, end) => db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run(end, id, PRICES_VERIFIED_ON);
+    const dropJan = (db) => db.exec(`DELETE FROM price_component WHERE tariff_version_id IN (SELECT id FROM tariff_version WHERE tariff_id = '${id}' AND valid_from = '${JAN}');
+      DELETE FROM tariff_version WHERE tariff_id = '${id}' AND valid_from = '${JAN}'`);
+    for (const end of ['2026-12-20', '2027-02-01']) {
+      // A versão de Janeiro já estava na BD quando o fecharam.
+      const db = await seeded();
+      close(db, end); await reseed(db);
+      assert.equal(jan(db).valid_to, end);
+      // E numa BD que ainda não a tinha.
+      dropJan(db); await reseed(db);
+      assert.equal(jan(db)?.valid_to, end > JAN ? end : undefined);
+    }
+
+    // O fim herdado segue o da versão anterior: muda com ele e sai com ele.
+    const db = await seeded();
+    for (const end of ['2027-03-01', '2027-02-01', '2026-12-20', '2027-04-01', null]) {
+      close(db, end); await reseed(db);
+      assert.equal(jan(db).valid_to, end);
+    }
+    // Um fim posto à mão na própria versão de Janeiro não segue ninguém.
+    db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run('2027-05-01', id, JAN);
+    close(db, '2027-02-01'); await reseed(db);
+    assert.equal(jan(db).valid_to, '2027-05-01');
+  });
+
+  it('uma mudança em PRICE_CHANGES no dia da TAR nova reabre um tarifário fechado à mão', async () => {
+    const id = 'evio-bt-evio', JAN = '2027-01-01';
+    const db = await seeded();
+    db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run('2026-12-20', id, PRICES_VERIFIED_ON);
+    await reseed(db);
+    const before = PRICE_CHANGES[id];
+    PRICE_CHANGES[id] = [...(before ?? []), { from: JAN, prices: { VAZIO: 0.2, FORA_VAZIO: 0.3 } }];
+    try { await reseed(db); } finally { if (before) PRICE_CHANGES[id] = before; else delete PRICE_CHANGES[id]; }
+    const v = db.prepare('SELECT valid_to, campaign FROM tariff_version WHERE tariff_id = ? AND valid_from = ?').get(id, JAN);
+    assert.deepEqual({ ...v }, { valid_to: null, campaign: 0 });
   });
 
   it('Enable nas ilhas = energia 0,15 + TAR (linhas de região por cima do CONT)', async () => {
@@ -262,7 +317,8 @@ describe('cobertura do seed', () => {
     checkRegion('enable-bt-tarifasimple', 'MAD', 'FORA_VAZIO', 0.15, 0.1192, 0.2692);
     checkRegion('enable-mt-tarifasimple', 'MAD', 'VAZIO', 0.15, 0.0157, 0.1657);
     checkRegion('enable-mt-tarifasimple', 'MAD', 'FORA_VAZIO', 0.15, 0.0812, 0.2312);
-    const idempotentes = db.prepare('SELECT COUNT(*) c FROM price_component_region').get().c;
+    const idempotentes = db.prepare(`SELECT COUNT(*) c FROM price_component_region r
+      JOIN tariff_version v ON v.id = r.tariff_version_id WHERE v.valid_from = ?`).get(PRICES_VERIFIED_ON).c;
     assert.equal(idempotentes, 8, '2 tarifários × 2 regiões × 2 períodos');
   });
 
@@ -273,9 +329,9 @@ describe('cobertura do seed', () => {
     const versoes = d1.prepare('SELECT COUNT(*) c FROM tariff_version').get().c;
     const porTarifario = d1.prepare('SELECT COUNT(*) c FROM (SELECT tariff_id FROM tariff_version GROUP BY tariff_id, valid_from HAVING COUNT(*)>1)').get().c;
     assert.equal(porTarifario, 0, 'há tarifários com mais de uma versão para a mesma data');
-    const mudancas = Object.values(PRICE_CHANGES).reduce((n, cs) => n + cs.length, 0);
+    const mudancas = TARIFFS.reduce((n, t) => n + versionsOf(t).length - 1, 0);
     assert.equal(versoes, d1.prepare('SELECT COUNT(*) c FROM tariff').get().c + mudancas,
-      'deve haver uma versão por tarifário, mais uma por cada mudança de PRICE_CHANGES');
+      'deve haver uma versão por tarifário, mais uma por cada mudança (versionsOf)');
     // os componentes tem de acompanhar: nenhuma versão órfã (nem por região)
     const orfas = d1.prepare('SELECT COUNT(*) c FROM price_component pc WHERE NOT EXISTS (SELECT 1 FROM tariff_version v WHERE v.id=pc.tariff_version_id)').get().c;
     assert.equal(orfas, 0, `${orfas} price_component órfãos`);
@@ -290,7 +346,7 @@ describe('cobertura do seed', () => {
     // menos as campanhas e os lançados depois (`from`), cujas datas o CEME
     // publica.
     const dated = new Set(TARIFFS.filter(t => t.from).map(t => t.id));
-    const changes = new Set(Object.entries(PRICE_CHANGES).flatMap(([id, cs]) => cs.map(c => `${id}@${c.from}`)));
+    const changes = new Set(TARIFFS.flatMap(t => versionsOf(t).slice(1).map(v => `${t.id}@${v.from}`)));
     const d = db.prepare('SELECT tariff_id, valid_from FROM tariff_version WHERE campaign = 0 AND (valid_from != ? OR valid_from IS NULL)').all(PRICES_VERIFIED_ON)
       .filter(r => !dated.has(r.tariff_id) && !changes.has(`${r.tariff_id}@${r.valid_from}`));
     assert.equal(d.length, 0, `${d.length} versoes com data diferente de ${PRICES_VERIFIED_ON}`);

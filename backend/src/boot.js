@@ -48,7 +48,7 @@ export async function boot() {
       for (const n of await applySchema()) log(`migração: ${n}`);
     }
     await syncEnvApiKey();
-    await syncTar();
+    await syncTar({ run });
   }
 
   if (!skipSeed) {

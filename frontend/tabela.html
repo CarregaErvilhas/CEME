@@ -136,6 +136,7 @@
     ${th('id', t('thId'), 'num', t('thIdTip'))}${th('ceme', t('thCeme'))}${th('name', t('thTariff'))}${th('volt', t('thVolt'))}
     ${th('op', t('thOp'))}${th('cycle', t('thCycle'))}
     ${th('peak', t('thCheias'), 'num')}${th('off', t('thVazio'), 'num')}
+    ${th('tar', t('thTar'), '', t('thTarTip'))}
     ${th('act', t('thAct'), 'num')}
     ${th('pop', t('thPop'))}${th('bundle', t('thBundle'))}<th scope="col" title="${esc(t('thAccessTip'))}">${t('thAccess')}</th><th scope="col">${t('thValid')}</th>
   </tr></thead>`;
@@ -148,7 +149,10 @@
       return '—';
     };
 
+    const tarText = (r) => t({ AUTO: 'tarAuto', CONFIRMED: 'tarConfirmed' }[r.tarStatus] || 'tarPending', { y: r.tarYear });
+
     const sortVal = (r, k) => {
+      if (k === 'tar') return { PENDING: 0, CONFIRMED: 1 }[r.tarStatus] ?? 2;
       if (k === 'id') return r.legacy_id ?? 999999;
       if (k === 'ceme') return r.ceme || '';
       if (k === 'name') return r.name || '';
@@ -199,6 +203,7 @@
         if (r.kind === 'INDEXED') cells.push(`<td colspan="2" data-lbl="${esc(t('thCheias'))}">${t('idx')}</td>`);
         else if (r.schedule === 'SIMPLES') cells.push(`<td colspan="2" class="num" data-lbl="${esc(t('thCheias'))}">${fmt('UNICO')}</td>`);
         else cells.push(`<td class="num" data-lbl="${esc(t('thCheias'))}">${fmt('FORA_VAZIO')}</td><td class="num" data-lbl="${esc(t('thVazio'))}">${fmt('VAZIO')}</td>`);
+        cells.push(`<td data-lbl="${esc(t('thTar'))}">${esc(tarText(r))}</td>`);
         cells.push(`<td class="num" data-lbl="${esc(t('thAct'))}">${r.activation ? nf(r.activation) : '—'}</td>`);
         cells.push(`<td data-lbl="${esc(t('thPop'))}">${r.popular ? t('yes') : t('no')}</td><td data-lbl="${esc(t('thBundle'))}">${r.bundle ? t('yes') : t('no')}</td>`);
         cells.push(`<td data-lbl="${esc(t('thAccess'))}">${({ CARTAO: t('accCARTAO'), APP: t('accAPP'), AMBOS: t('accAMBOS') })[r.access] ?? '—'}</td>`);
@@ -233,7 +238,7 @@
         ['ceme', t('thCeme')], ['name', t('thTariff')], ['volt', t('thVolt')],
         ['op', t('thOp')], ['cycle', t('thCycle')],
         ['peak', t('thCheias')], ['off', t('thVazio')], ['act', t('thAct')],
-        ['pop', t('thPop')], ['bundle', t('thBundle')], ['id', t('thId')],
+        ['pop', t('thPop')], ['bundle', t('thBundle')], ['tar', t('thTar')], ['id', t('thId')],
       ];
       document.getElementById('app').innerHTML =
         `<search class="toolbar">

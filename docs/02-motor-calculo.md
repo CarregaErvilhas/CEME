@@ -89,7 +89,7 @@ activação, apoio: uma vez; IVA no fim, como nos fixos
 
 Arredonda a soma uma vez, porque a fatura traz uma linha por carregamento, não uma por quarto de hora. O `quoteFixed` é só o `quoteSlices` com uma fatia, por isso dão exactamente o mesmo (e os golden não mudam).
 
-Nos indexados, o `quoteOne` calcula o preço de cada fatia com o OMIE do seu quarto (ou a média do período, se não houver), as perdas desse quarto e a TAR do dia da fatia na região. Os casos de fronteira (vazio ↔ fora, as duas mudanças da hora, o sábado semanal antes e depois da mudança, as ilhas, a meia-noite com TAR nova) estão em `test/profile.test.js`. A API recebe as fatias no `profile` do `/v1/simulate` ([04](04-api-auth.md)).
+Nos fixos, o `quoteOne` dá a cada fatia o preço da versão em vigor no dia dela na região (uma TAR nova muda à meia-noite o preço de quem a soma à energia, `TAR_ON_TOP` em `seed-data.js`; um preço publicado já com a TAR dentro fica igual até o CEME o mudar). Se o tarifário acabou entretanto, fica o preço do início. Nos indexados, calcula o preço de cada fatia com o OMIE do seu quarto (ou a média do período, se não houver), as perdas desse quarto e a TAR do dia da fatia na região. Os casos de fronteira (vazio ↔ fora, as duas mudanças da hora, o sábado semanal antes e depois da mudança, as ilhas, a meia-noite com TAR nova) estão em `test/profile.test.js`. A API recebe as fatias no `profile` do `/v1/simulate` ([04](04-api-auth.md)).
 
 ### Quem cobra pela média do OMIE da sessão (`engine/session.js`)
 
@@ -114,7 +114,7 @@ Alguns CEME publicam só a energia e dizem explicitamente que a TAR, os impostos
 
 ### Taxa de activação (EGME)
 
-Usamos **o valor que o CEME publica**, tal como está. O valor legal em vigor está em `EGME_LEGAL` (`tariffs.js`) e vai em cada resposta como `egme_legal`. Quando o CEME ainda publica o valor legal do ano anterior (`EGME_PREVIOUS`), a API devolve `activation_stale: true` e o cartão mostra um aviso. Um valor próprio acima do legal (taxas do próprio CEME) é legítimo e não é marcado.
+Usamos **o valor que o CEME publica**, tal como está. Os valores legais estão em `EGME_LEGAL` (`tariffs.js`), uma entrada por ano, e o do dia do carregamento vai em cada resposta como `egme_legal`. Quando o CEME ainda publica o valor legal de um ano anterior, a API devolve `activation_stale: true` e o cartão mostra um aviso. Um valor próprio acima do legal (taxas do próprio CEME) é legítimo e não é marcado.
 
 Para actualizares estes valores, segue a verificação do seed (`.opencode/commands/ceme-check.md`). Os testes: `poc.test.js` («auditoria EGME») e, no `golden.test.js`, o «cenário regulatório» (quanto custaria se o CEME aplicasse o valor legal).
 

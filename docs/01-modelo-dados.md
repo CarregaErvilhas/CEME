@@ -8,7 +8,7 @@ Aqui tens as tabelas da base de dados e o que cada uma guarda. As colunas estão
 |---|---|---|
 | CEME, tarifários, preços | páginas públicas de cada CEME | escritos à mão em `backend/src/db/seed-data.js` |
 | TAR | ERSE | escrita à mão em `backend/src/db/tar.js` (`TAR`) |
-| taxa de activação legal | ERSE | constante `EGME_LEGAL` em `backend/src/tariffs.js` |
+| taxa de activação legal | ERSE | escrita à mão em `backend/src/tariffs.js` (`EGME_LEGAL`), uma entrada por ano |
 | IVA por região | Código do IVA | `REGIONS` em `engine/regions.js` |
 | perdas na rede | E-REDES | `engine/losses-<ano>.json`, gerado por `scripts/etl-perdas.py` |
 | preços OMIE | omie.es e dados.tiagofelicia.pt | ingestão automática ([03](03-omie-ingestao.md)) |
@@ -68,6 +68,8 @@ As versões do seed começam na data em que os preços foram verificados (`PRICE
 Para corrigires um valor, mudas o seed e o próximo arranque actualiza a versão existente. Só crias uma versão nova quando interessa guardar o preço antigo com a sua validade (por exemplo, uma campanha).
 
 Quando um CEME anuncia um preço novo com data, não mexes em `TARIFFS`: juntas a mudança a `PRICE_CHANGES` (`seed-data.js`). O seed cria uma versão a começar nesse dia, sem fim, e a de `TARIFFS` continua a valer até à véspera, por ser a de `valid_from` mais antigo.
+
+Nos CEME que publicam só a energia e dizem que a TAR em vigor acresce (`TAR_ON_TOP`, no mesmo ficheiro), uma TAR nova em `db/tar.js` cria sozinha a versão desse dia, com a energia da véspera (`versionsOf`). Se fechaste o tarifário à mão, a TAR nova não o reabre: o fim que puseste passa para a versão dela no arranque seguinte. Quem publica o preço já com a TAR dentro só muda quando o CEME o mudar: verifica-os em Janeiro.
 
 ## Os preços (`price_component`)
 

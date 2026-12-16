@@ -55,7 +55,8 @@ describe('servidor: hardening HTTP', () => {
     const r = await fetch(`${BASE}/v1/simulate`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ kwh: 40 }),
+      // Dia fixo: o valor legal da EGME muda todos os anos.
+      body: JSON.stringify({ kwh: 40, at: '2026-10-15T22:09:00+01:00' }),
     });
     assert.equal(r.status, 200);
     assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
@@ -140,6 +141,23 @@ describe('servidor: hardening HTTP', () => {
     assert.equal(d2.slices, undefined);
     assert.deepEqual(d2.kwhByPeriod, dia.kwhByPeriod);
     assert.equal(d2.totalEur, dia.totalEur);
+  });
+
+  it('profile na passagem de ano: cada fatia com a TAR do seu dia, na região', async () => {
+    const slices = async (region, ats) => (await (await fetch(`${BASE}/v1/simulate`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ region, profile: ats.map(at => ({ at, kwh: 10 })), detail: true }),
+    })).json()).data;
+    const finals = (data, id) => data.find(q => q.id === id).slices.map(x => x.final);
+    const cont = await slices('CONT', ['2026-12-31T23:30:00Z', '2026-12-31T23:45:00Z', '2027-01-01T00:00:00Z', '2027-01-01T00:15:00Z']);
+    assert.deepEqual(finals(cont, 'evio-bt-evio'), [0.1956, 0.1956, 0.1942, 0.1942]);
+    const galp = finals(cont, 'galp-bt-galpelectric');
+    assert.ok(galp.every(x => x === galp[0]), 'a TAR vem dentro do preço: não muda');
+    // Nos Açores a meia-noite é uma hora depois.
+    const azo = await slices('AZO', ['2027-01-01T00:45:00Z', '2027-01-01T01:00:00Z']);
+    const [before, after] = finals(azo, 'evio-bt-evio');
+    assert.ok(after < before);
   });
 
   it('promoções: à parte de cada tarifário, só no dia certo; o total não muda', async () => {
@@ -969,9 +987,9 @@ it('HTML também leva nosniff', async () => {
     // corrompe UM período de UM tarifário na BD do servidor (a cena do bot:
     // activation 0,11 → 0,12 muda um período só do atlante MT)
     const db = new DatabaseSync(path.join(dir, `ceme-${PORT}.db`));
-    db.prepare(`UPDATE price_component SET activation_eur=0.99 WHERE tariff_version_id=(
-      SELECT v.id FROM tariff_version v JOIN tariff t ON t.id=v.tariff_id
-      WHERE t.id='atlante-mt-myatlanteac' ORDER BY v.id DESC LIMIT 1) AND period='FORA_VAZIO'`).run();
+    // (em todas as versões, para apanhar a que está em vigor hoje)
+    db.prepare(`UPDATE price_component SET activation_eur=0.99 WHERE tariff_version_id IN (
+      SELECT id FROM tariff_version WHERE tariff_id='atlante-mt-myatlanteac') AND period='FORA_VAZIO'`).run();
     db.close();
     const r = await fetch(`${BASE}/v1/simulate`, {
       method: 'POST',

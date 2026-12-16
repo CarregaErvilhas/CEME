@@ -172,3 +172,31 @@ describe('quoteOne com profile (indexado)', () => {
     assert.equal(quote([{ at, kwh: 20, spot: null }]).totalEur, plain.totalEur);
   });
 });
+
+describe('quoteOne com profile (fixo)', () => {
+  const prices = { 1: { VAZIO: 0.2, FORA_VAZIO: 0.3 }, 2: { VAZIO: 0.1, FORA_VAZIO: 0.15 } };
+  const pricing = (next) => ({
+    version: () => ({}),
+    vidOn: (id, day) => day < '2027-01-01' ? 1 : next,
+    comps: (vid) => ({ price: prices[vid], act: vid === 1 ? 0.11 : 0.05, iec: 0.001, sup: 0, split: {} }),
+    brand: () => '#000',
+  });
+  const t = { id: 'x', vid: 1, name: 'X', kind: 'FIXED', voltage: 'BT', schedule: 'BI_HORARIA', cycle: 'DIARIO' };
+  const profile = ['2026-12-31T23:45:00Z', '2027-01-01T00:00:00Z'].map(at => ({ at: new Date(at), kwh: 10 }));
+  const quote = (next, extra) => quoteOne(t, { at: profile[0].at, day: '2026-12-31', kwh: 20, region: 'CONT', profile, ...extra }, pricing(next));
+
+  it('depois da meia-noite, o preço da versão do dia novo; a activação é a do início', () => {
+    const q = quote(2);
+    assert.deepEqual(q.slices.map(s => s.final), [0.2, 0.1]);
+    assert.equal(q.parts.activation, 0.11);
+    assert.equal(q.prices, prices[1], '`prices` continua a ser o do início');
+  });
+
+  it('o desconto de uma promoção vale nas duas versões', () => {
+    assert.deepEqual(quote(2, { discountKwh: 0.05 }).slices.map(s => Math.round(s.final * 1e6) / 1e6), [0.15, 0.05]);
+  });
+
+  it('um tarifário que acabou à meia-noite fica com o preço do início', () => {
+    assert.deepEqual(quote(null).slices.map(s => s.final), [0.2, 0.2]);
+  });
+});

@@ -112,6 +112,8 @@ Onde aparece:
 
 O `GET /v1/tabela` traz também os tarifários que ainda vão começar (`upcoming: true`) e, nas campanhas, `validFrom` e `validUntil` (dias, inclusive). Os que já acabaram não vêm.
 
+Cada linha diz também com que TAR está o preço: `tarYear` (o ano da TAR em vigor) e `tarStatus`: `AUTO` (a TAR acresce ou entra na fórmula, e o preço já a tem), `CONFIRMED` (a TAR vem dentro do preço, verificado depois de ela mudar) ou `PENDING` (o preço é de antes de ela mudar: falta confirmar). Para confirmares um tarifário, junta-lhe uma entrada em `PRICE_CHANGES` com o dia da verificação, mesmo que o preço seja o mesmo. Só mudas `PRICES_VERIFIED_ON` quando os verificares todos.
+
 Como se consome:
 
 ```sh
@@ -156,7 +158,7 @@ Devolve **todos** os tarifários em vigor no dia do carregamento (o dia na regi�
 
 Notas:
 
-- `activation` é a taxa de activação **que o CEME publica**. Vai acompanhada de `egme_legal` (o valor legal em vigor) e `activation_stale` (`true` quando o CEME ainda publica o valor legal do ano anterior).
+- `activation` é a taxa de activação **que o CEME publica**. Vai acompanhada de `egme_legal` (o valor legal em vigor no dia do carregamento) e `activation_stale` (`true` quando o CEME ainda publica o valor legal de um ano anterior).
 - `useSpot: true`: os indexados são cotados ao OMIE do quarto de hora de `at` (e às perdas desse quarto). `omieRef` passa a ser esse OMIE e `omieSpot` (`{utc, eurKwh}`) diz qual foi. Se o quarto não existir, usam-se as médias (`omieCycles` ou `omie*`) e `omieSpot` vem `null`.
 - Sem `useSpot`, com `omieCycles`, cada indexado usa o par vazio/fora **do seu ciclo**; sem `omieCycles`, `omieVazio`/`omieFora` valem para todos; sem nenhum, o `omie` único.
 - `profile` (opcional): o carregamento partido em fatias no tempo, para quem sabe quanto tempo ele demora (um carregamento lento atravessa o início do vazio, vários quartos de hora OMIE, a meia-noite ou a mudança da hora):
@@ -167,7 +169,7 @@ Notas:
                  { "at": "2026-10-21T20:45:00Z", "kwh": 9.6 }, ... ] }
   ```
 
-Cada fatia é cotada no **seu** instante: período vazio/fora, OMIE do seu quarto de hora (com `useSpot`), perdas desse quarto e TAR do seu dia. A activação, o apoio e o IVA contam uma vez. Quando há `profile`, ele manda: `kwh` é a soma das fatias e `at` a primeira. Parte o carregamento nas fronteiras dos quartos de hora (:00, :15, :30, :45 UTC), porque uma fatia que atravesse uma fronteira é cotada toda no início. Até 400 fatias, por ordem de tempo, `kwh` ≥ 0 em cada uma e a soma entre 0 e 1000; senão `400 bad_profile`.
+Cada fatia é cotada no **seu** instante: período vazio/fora, OMIE do seu quarto de hora (com `useSpot`), perdas desse quarto, e preço (nos fixos) ou TAR (nos indexados) do seu dia. A activação, o apoio e o IVA contam uma vez. Quando há `profile`, ele manda: `kwh` é a soma das fatias e `at` a primeira. Parte o carregamento nas fronteiras dos quartos de hora (:00, :15, :30, :45 UTC), porque uma fatia que atravesse uma fronteira é cotada toda no início. Até 400 fatias, por ordem de tempo, `kwh` ≥ 0 em cada uma e a soma entre 0 e 1000; senão `400 bad_profile`.
 
 A resposta traz `profile` (`{ slices, from, to, withSpot }`, quantas fatias tiveram OMIE do quarto) e, em cada tarifário com mais de uma fatia, `kwhByPeriod`. `period`, `prices` e `omieRef` continuam a ser os do início. Com `detail: true`, cada tarifário traz também `slices`: o instante, os kWh, o período e o preço final (sem IVA) de cada fatia, e, nos indexados, o OMIE usado e se era do quarto (`omieSpot`). Sem `detail`, as fatias não vêm (são N fatias × cada tarifário).
 
