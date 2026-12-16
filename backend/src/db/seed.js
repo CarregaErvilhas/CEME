@@ -45,11 +45,13 @@ export async function seed(db) {
     // fecha no dia a seguir ao `to`, porque `valid_to` é exclusivo. `omie_aggregation` é SPLIT_VAZIO_FORA em todos, porque os
     // indexados do seed são todos bi-horários (vê docs/02).
     for (const v of versionsOf(t)) {
-      const end = v.fromTar ? await endByHand(db, t.id, v.from) : null;
+      const end = v.fromTar && !v.to ? await endByHand(db, t.id, v.from) : null;
       if (!end || end > v.from) await upsertVersion(db, t, v);
       // O fim posto à mão passa para a versão da TAR, mesmo que ela já
-      // estivesse na BD.
-      if (end) await db.run('UPDATE tariff_version SET valid_to = $1 WHERE tariff_id = $2 AND valid_from = $3 AND valid_to IS NULL', [end, t.id, v.from]);
+      // estivesse na BD. Fica com campaign = 1 (as datas são do seed): segue
+      // o fim da anterior se ele mudar, e uma mudança em PRICE_CHANGES nesse
+      // dia reabre-a. Um fim posto à mão na própria versão da TAR fica.
+      if (end) await db.run('UPDATE tariff_version SET valid_to = $1, campaign = 1 WHERE tariff_id = $2 AND valid_from = $3 AND (valid_to IS NULL OR campaign = 1)', [end, t.id, v.from]);
     }
   }
 

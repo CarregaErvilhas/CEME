@@ -12,7 +12,7 @@
 // "cobertura" no fim (e não por estas âncoras).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRICES_VERIFIED_ON, TARIFFS, versionsOf } from '../src/db/seed-data.js';
+import { PRICES_VERIFIED_ON, PRICE_CHANGES, TARIFFS, versionsOf } from '../src/db/seed-data.js';
 import { civilDay } from '../src/omie/convert.js';
 import { seededDb, reseed } from './seeded-db.js';
 import { quoteFixed } from '../src/engine/quote.js';
@@ -269,6 +269,29 @@ describe('cobertura do seed', () => {
       dropJan(db); await reseed(db);
       assert.equal(jan(db)?.valid_to, end > JAN ? end : undefined);
     }
+
+    // O fim herdado segue o da versão anterior: muda com ele e sai com ele.
+    const db = await seeded();
+    for (const end of ['2027-03-01', '2027-02-01', '2026-12-20', '2027-04-01', null]) {
+      close(db, end); await reseed(db);
+      assert.equal(jan(db).valid_to, end);
+    }
+    // Um fim posto à mão na própria versão de Janeiro não segue ninguém.
+    db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run('2027-05-01', id, JAN);
+    close(db, '2027-02-01'); await reseed(db);
+    assert.equal(jan(db).valid_to, '2027-05-01');
+  });
+
+  it('uma mudança em PRICE_CHANGES no dia da TAR nova reabre um tarifário fechado à mão', async () => {
+    const id = 'evio-bt-evio', JAN = '2027-01-01';
+    const db = await seeded();
+    db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run('2026-12-20', id, PRICES_VERIFIED_ON);
+    await reseed(db);
+    const before = PRICE_CHANGES[id];
+    PRICE_CHANGES[id] = [...(before ?? []), { from: JAN, prices: { VAZIO: 0.2, FORA_VAZIO: 0.3 } }];
+    try { await reseed(db); } finally { if (before) PRICE_CHANGES[id] = before; else delete PRICE_CHANGES[id]; }
+    const v = db.prepare('SELECT valid_to, campaign FROM tariff_version WHERE tariff_id = ? AND valid_from = ?').get(id, JAN);
+    assert.deepEqual({ ...v }, { valid_to: null, campaign: 0 });
   });
 
   it('Enable nas ilhas = energia 0,15 + TAR (linhas de região por cima do CONT)', async () => {
