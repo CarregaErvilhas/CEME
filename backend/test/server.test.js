@@ -256,7 +256,7 @@ it('HTML também leva nosniff', async () => {
   });
 
   // Os cabeçalhos de segurança das páginas (PAGE_SECURITY em http/pages.js).
-  const PAGINAS = ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/grupo', '/api', '/omie', '/tabela'];
+  const PAGINAS = ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/condicoes', '/grupo', '/api', '/omie', '/tabela'];
   it('HTML: CSP, anti-iframe, referrer e permissions-policy em todas as páginas', async () => {
     for (const caminho of PAGINAS) {
       const r = await fetch(`${BASE}${caminho}`);
@@ -532,7 +532,7 @@ it('HTML também leva nosniff', async () => {
       const licenca = await fetch(`${BASE}/fonts/OFL-Nunito.txt`);
       assert.equal(licenca.status, 200);
       assert.match(await licenca.text(), /SIL OPEN FONT LICENSE/);
-      for (const caminho of ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/grupo', '/api', '/omie', '/tabela']) {
+      for (const caminho of ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/condicoes', '/grupo', '/api', '/omie', '/tabela']) {
         const { html } = await abrir(caminho);
         assert.match(html, /<link rel="preload" href="\/fonts\/nunito-latin\.woff2" as="font" type="font\/woff2" crossorigin>/, caminho);
       }
@@ -566,6 +566,16 @@ it('HTML também leva nosniff', async () => {
         assert.equal(status, 200, caminho);
         assert.ok(html.includes('<title>Privacidade — Comparador CEME</title>'), `${caminho}: título em falta`);
         assert.ok(html.includes("CEME_STR('privacy')"), `${caminho}: não pede o namespace certo`);
+        assert.equal(cookie, '', `${caminho}: não deve gravar cookie`);
+      }
+    });
+
+    it('/condicoes e /terms servem a mesma página', async () => {
+      for (const caminho of ['/condicoes', '/terms']) {
+        const { status, html, cookie } = await abrir(caminho);
+        assert.equal(status, 200, caminho);
+        assert.ok(html.includes('<title>Condições de utilização — Comparador CEME</title>'), `${caminho}: título em falta`);
+        assert.ok(html.includes("CEME_STR('terms')"), `${caminho}: não pede o namespace certo`);
         assert.equal(cookie, '', `${caminho}: não deve gravar cookie`);
       }
     });
@@ -701,6 +711,7 @@ it('HTML também leva nosniff', async () => {
       const xml = await r.text();
       assert.match(xml, /<loc>https?:\/\/[^<]+\/sobre<\/loc>/);
       assert.match(xml, /<loc>https?:\/\/[^<]+\/privacidade<\/loc>/);
+      assert.match(xml, /<loc>https?:\/\/[^<]+\/condicoes<\/loc>/);
       assert.match(xml, /<loc>https?:\/\/[^<]+\/grupo<\/loc>/);
       assert.doesNotMatch(xml, /tabela/);
     });
@@ -744,7 +755,7 @@ it('HTML também leva nosniff', async () => {
     });
 
     it('as páginas carregam a acessibilidade partilhada (a11y.js/.css) e servem os ficheiros', async () => {
-      for (const c of ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/grupo', '/api', '/omie']) {
+      for (const c of ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/condicoes', '/grupo', '/api', '/omie']) {
         const { html } = await abrir(c);
         assert.match(html, /href="\/a11y\.css"/, c);
         assert.match(html, /src="\/a11y\.js"/, c);
@@ -754,7 +765,7 @@ it('HTML também leva nosniff', async () => {
 
     it('as páginas chegam com o texto lá dentro, para quem não corre JavaScript', async () => {
       const semScripts = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
-      for (const [caminho, frase] of [['/', 'Qual tarifário'], ['/simulador', 'Quanto custa'], ['/sobre', 'Porque é que isto existe'], ['/contactos', 'Fala connosco'], ['/privacidade', 'Quem é responsável'], ['/grupo', 'Eu só faço contas']]) {
+      for (const [caminho, frase] of [['/', 'Qual tarifário'], ['/simulador', 'Quanto custa'], ['/sobre', 'Porque é que isto existe'], ['/contactos', 'Fala connosco'], ['/privacidade', 'Quem é responsável'], ['/condicoes', 'Serviço alojado e uso gratuito'], ['/grupo', 'Eu só faço contas']]) {
         const { html } = await abrir(caminho);
         assert.ok(semScripts(html).includes(frase), `${caminho} sem "${frase}" no HTML`);
       }

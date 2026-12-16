@@ -45,7 +45,7 @@
       // chrome partilhado por todas as páginas
       logoA: 'Comparador CEME', logoB: '@ O Carro Elétrico',
       navSim: 'Simulador', navAssistant: 'Assistente',
-      navSobre: 'Sobre', navContactos: 'Contactos', navPriv: 'Privacidade',
+      navSobre: 'Sobre', navContactos: 'Contactos', navPriv: 'Privacidade', navTerms: 'Condições',
       footNote: 'Ferramenta comunitária, sem fins lucrativos.',
       // links para os outros projetos d'O Carro Elétrico, no rodapé de todas
       // as páginas
@@ -100,7 +100,7 @@
       // chrome partilhado por todas as páginas
       logoA: 'EV Tariff Comparison', logoB: '@ O Carro Elétrico',
       navSim: 'Simulator', navAssistant: 'Assistant',
-      navSobre: 'About', navContactos: 'Contact', navPriv: 'Privacy',
+      navSobre: 'About', navContactos: 'Contact', navPriv: 'Privacy', navTerms: 'Terms',
       footNote: 'A community tool, non-profit.',
       footSister: 'Also from O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/en" target="_blank" rel="noopener">ohmigo</a>, the cost of charging at each charger, in ChatGPT and Claude · <a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener">map of Portugal\'s chargers</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/grupo">all the group\'s sites</a>',
       installOpen: 'Install app',
@@ -598,6 +598,48 @@
         p5h: 'Changes',
         p5p1: 'If the site starts storing anything new, this page changes first. The full history is on <a href="https://github.com/CarregaErvilhas/CEME/commits/main/frontend/privacy.html" target="_blank" rel="noopener">GitHub</a>.',
         updated: 'Last updated: 7 December 2026.',
+      },
+    },
+    // Página "Condições de utilização" (frontend/terms.html): regras do
+    // serviço alojado e da API, separadas da licença do código no GitHub.
+    terms: {
+      pt: {
+        docTitle: 'Condições de utilização — Comparador CEME',
+        h1: 'Condições de utilização',
+        lede: 'O Comparador CEME é gratuito para condutores individuais, uso pessoal, investigação académica sem fins comerciais e associações sem fins lucrativos. Uso comercial requer licença prévia.',
+        t1h: 'Serviço alojado e uso gratuito',
+        t1p1: 'O site e a API em <code>ceme.ocarroeletrico.com</code> (e <code>omie.cocofree.dev</code>) são mantidos de forma independente pela comunidade d\'<a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">O Carro Elétrico</a>. Ao usá-los, aceitas estas condições e as <a href="https://ocarroeletrico.com/condicoes/" target="_blank" rel="noopener">condições gerais dos serviços alojados do grupo</a>.',
+        t1p2: 'O uso do serviço alojado é gratuito para condutores individuais em uso estritamente pessoal (incluindo quem conduz carro de empresa nas suas decisões pessoais de carregamento), investigação académica sem fins comerciais e associações sem fins lucrativos.',
+        t2h: 'Uso comercial e API',
+        t2p1: 'Fora dos casos gratuitos acima, qualquer uso comercial, profissional ou empresarial do site ou da API <code>/v1/*</code> — incluindo por CEMEs, OPCs, marcas ou stands automóveis, gestores de frota, consultoras, media comercial, ou integração em produtos, aplicações, bots ou agentes comerciais ou usados em contexto empresarial — requer licença comercial prévia (<a href="https://ocarroeletrico.com/licenciamento/" target="_blank" rel="noopener">ocarroeletrico.com/licenciamento/</a> ou <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>).',
+        t2p2: 'A licença do código no GitHub (PolyForm Noncommercial 1.0.0) regula o código quando o corres por tua conta e não dá direito a usar gratuitamente a infraestrutura alojada para fins comerciais. As sessões web (<code>POST /v1/session</code>) servem apenas para o browser do site e não substituem uma chave de API.',
+        t3h: 'Estimativas e uso aceitável',
+        t3li1: 'Os valores são estimativas da parcela de energia (CEME + TAR + IEC + IVA + EGME) e não incluem a tarifa do posto (OPC). O preço final é o que o teu comercializador faturar.',
+        t3li2: 'Não sobrecarregues o serviço, não contornes limites de pedidos nem faças extração automatizada sem licença ou chave de API.',
+        t3li3: 'O serviço é oferecido tal como está, sem disponibilidade garantida. Podemos limitar ou bloquear acessos abusivos ou uso comercial sem licença.',
+        t4h: 'Responsabilidade e lei aplicável',
+        t4p1: 'Na medida em que a lei o permite, não respondemos por custos, perdas ou prejuízos resultantes de decisões tomadas com base nas simulações ou de falhas do serviço. Nada aqui afasta os direitos imperativos que a lei portuguesa reconhece aos consumidores.',
+        t4p2: 'Aplica-se a lei portuguesa e os tribunais portugueses, sem prejuízo dos direitos imperativos do consumidor. O histórico deste texto está no <a href="https://github.com/CarregaErvilhas/CEME/commits/main/frontend/strings.js" target="_blank" rel="noopener">GitHub</a>; para privacidade vê <a href="/privacidade">/privacidade</a> e para licenças ou dúvidas escreve para <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>.',
+        updated: 'Última atualização: 16 de dezembro de 2026.',
+      },
+      en: {
+        docTitle: 'Terms of service — EV Tariff Comparison',
+        h1: 'Terms of service',
+        lede: 'The EV Tariff Comparison is free for individual drivers, personal use, non-commercial academic research and non-profit associations. Commercial use requires a prior licence.',
+        t1h: 'Hosted service and free use',
+        t1p1: 'The website and API at <code>ceme.ocarroeletrico.com</code> (and <code>omie.cocofree.dev</code>) are independently kept by the <a href="https://ocarroeletrico.com/en/" target="_blank" rel="noopener">O Carro Elétrico</a> community. By using them, you accept these terms and the <a href="https://ocarroeletrico.com/en/terms/" target="_blank" rel="noopener">O Carro Elétrico hosted services terms</a>.',
+        t1p2: 'The hosted service is free for individual drivers in strictly personal use (including a driver with a company car using it solely for their own personal charging decisions), non-commercial academic research and non-profit associations.',
+        t2h: 'Commercial use and API',
+        t2p1: 'Outside the free uses above, any commercial, professional or business use of the website or <code>/v1/*</code> API — including by CEMEs, OPCs, car brands or dealerships, fleet managers, consultancies, commercial media, or integration into commercial products, apps, bots or agents used in a business context — requires a prior commercial licence (<a href="https://ocarroeletrico.com/en/licensing/" target="_blank" rel="noopener">ocarroeletrico.com/en/licensing/</a> or <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>).',
+        t2p2: 'The code licence on GitHub (PolyForm Noncommercial 1.0.0) covers running the code yourself and does not grant free commercial use of the hosted infrastructure. Web sessions (<code>POST /v1/session</code>) are for the website’s browser only and are not a substitute for an API key.',
+        t3h: 'Estimates and acceptable use',
+        t3li1: 'Values are estimates of the energy portion (CEME + TAR + IEC + VAT + EGME) and do not include the charge point operator (OPC) fee. The final bill is what your supplier invoices.',
+        t3li2: 'Do not overload the service, bypass rate limits or scrape data automatically without a licence or API key.',
+        t3li3: 'The service is provided as is, with no guaranteed uptime. We may limit or block abusive traffic or unlicensed commercial use.',
+        t4h: 'Liability and governing law',
+        t4p1: 'To the extent permitted by law, we are not liable for costs, losses or damages resulting from decisions based on the simulations or from service failures. Nothing here removes mandatory consumer rights granted under Portuguese law.',
+        t4p2: 'Portuguese law and the Portuguese courts apply, without prejudice to mandatory consumer rights. The history of this text is on <a href="https://github.com/CarregaErvilhas/CEME/commits/main/frontend/strings.js" target="_blank" rel="noopener">GitHub</a>; for privacy see <a href="/privacy">/privacy</a> and for licences or questions write to <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>.',
+        updated: 'Last updated: 16 December 2026.',
       },
     },
     // Página "O grupo" (frontend/grupo.html): aqui só a voz do comparador. Os
