@@ -7,6 +7,7 @@
 <meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/vizinho.css">
+<link rel="stylesheet" href="/license-bar.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/install.css">
 <script src="/a11y.js"></script>
@@ -22,6 +23,7 @@
 <meta name="theme-color" content="#db2777">
 <script src="/theme.js"></script>
 <script src="/vizinho.js" data-site="ceme" data-defer defer></script>
+<script src="/license-bar.js" defer></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -431,7 +433,7 @@ function vLanding() {
     <h1>${t('h1')}</h1>
     <p class="lede">${t('lede')}</p>
     <button class="btn" data-go="onde">${t('start')} ${ARROW}</button>
-    <p class="small">${t('community')}<br><a href="/simulador">${t('fullSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/contactos">${t('navContactos')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>${t('installOpen')}</button><br>${t('footSister')}</p>
+    <p class="small">${t('community')} ${t('footLicense')}<br><a href="/simulador">${t('fullSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/contactos">${t('navContactos')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a> · <a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>${t('installOpen')}</button><br>${t('footSister')}</p>
   </section>`;
 }
 function vWhere() {
@@ -542,7 +544,7 @@ function vResults() {
       : `<p class="empty">${t('none')}</p>`}
     ${sessionNote}${acNote}
     <a class="go-full" href="${esc(fullHref())}"><div><b>${t('fullH')}</b><span>${t('fullP')}</span></div><span class="go-arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <p class="full"><a href="/simulador">${t('fullSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/contactos">${t('navContactos')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>${t('installOpen')}</button></p>
+    <p class="full"><a href="/simulador">${t('fullSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/contactos">${t('navContactos')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a> · <a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>${t('installOpen')}</button></p>
     ${foot}
   </section>`;
 }

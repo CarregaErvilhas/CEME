@@ -94,7 +94,7 @@ function render() {
       <p>${t('t4p2')}</p>
       <p><small>${t('updated')}</small></p>
     </article>`);
-  set('foot', `${t('footNote')} <a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/contactos">${t('navContactos')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a><br>${t('footSister')}`);
+  set('foot', `${t('footNote')} ${t('footLicense')} <a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/contactos">${t('navContactos')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a><br>${t('footSister')}`);
 }
 
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {

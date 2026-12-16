@@ -28,7 +28,7 @@ for (const f of svgs) cpSync(`${kit}/grupo/${f}`, `${out}/grupo/${f}`);
 for (const f of ['nunito-latin.woff2', 'OFL-Nunito.txt']) cpSync(`${kit}/fonts/${f}`, `${out}/fonts/${f}`);
 // Tal como vem do kit, com os comentários em inglês: é código de terceiros para
 // este repositório, como uma biblioteca, e assim o check do CI compara-o byte a byte.
-for (const f of ['install.js', 'vizinho.js', 'vizinho.css', 'group.json']) {
+for (const f of ['install.js', 'vizinho.js', 'vizinho.css', 'license-bar.js', 'license-bar.css', 'group.json']) {
   cpSync(`${kit}/${f}`, `${out}/${f}`);
 }
 

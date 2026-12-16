@@ -1,11 +1,31 @@
 // Pequenas ajudas para responder a pedidos HTTP, usadas por todos os
 // módulos de src/http/.
 
+const LICENSE_HEADERS = {
+  link: '<https://ocarroeletrico.com/licenciamento/>; rel="license"',
+  'x-license-notice': 'Free for personal, academic, and non-profit use. Commercial use requires a licence: https://ocarroeletrico.com/licenciamento/',
+};
+
+const LICENSE_META = {
+  commercial: false,
+  notice: 'Free for personal, non-commercial academic, and non-profit use. Commercial use requires a licence.',
+  url: 'https://ocarroeletrico.com/licenciamento/',
+};
+
 // Responde com JSON. `nosniff` impede o browser de "adivinhar" que o JSON é
-// HTML (e de o executar como tal).
+// HTML (e de o executar como tal). Respostas 2xx incluem `_license` e todas
+// levam cabeçalhos de licenciamento.
 export const json = (res, code, obj, extraHeaders = {}) => {
-  res.writeHead(code, { 'content-type': 'application/json', 'x-content-type-options': 'nosniff', ...extraHeaders });
-  res.end(JSON.stringify(obj));
+  const body = code >= 200 && code < 300 && obj && typeof obj === 'object' && !Array.isArray(obj) && !('_license' in obj)
+    ? { ...obj, _license: LICENSE_META }
+    : obj;
+  res.writeHead(code, {
+    'content-type': 'application/json',
+    'x-content-type-options': 'nosniff',
+    ...LICENSE_HEADERS,
+    ...extraHeaders,
+  });
+  res.end(JSON.stringify(body));
 };
 
 // Resposta de erro no formato da API: { error: { code, message } }.

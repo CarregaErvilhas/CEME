@@ -126,7 +126,7 @@ function render() {
     </div>`);
   set('app', `<ol class="mates">${sites.map(mate).join('')}
     </ol>`);
-  set('foot', `${t('footNote')} <a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/contactos">${t('navContactos')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="/condicoes">${t('navTerms')}</a>`);
+  set('foot', `${t('footNote')} ${t('footLicense')} <a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/contactos">${t('navContactos')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="/condicoes">${t('navTerms')}</a><span class="sep">·</span><a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a>`);
 }
 
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {

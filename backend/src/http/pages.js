@@ -44,6 +44,8 @@ const STATIC = {
   '/install.js': { file: 'install.js', headers: JS },
   '/vizinho.js': { file: 'vizinho.js', headers: JS },
   '/vizinho.css': { file: 'vizinho.css', headers: { 'content-type': 'text/css; charset=utf-8', ...NO_STORE } },
+  '/license-bar.js': { file: 'license-bar.js', headers: JS },
+  '/license-bar.css': { file: 'license-bar.css', headers: { 'content-type': 'text/css; charset=utf-8', ...NO_STORE } },
   '/group.json': { file: 'group.json', headers: { 'content-type': 'application/json; charset=utf-8', ...NO_STORE } },
   '/api.js': { file: 'api.js', headers: JS },
   '/theme.js': { file: 'theme.js', headers: JS },

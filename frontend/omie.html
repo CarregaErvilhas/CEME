@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/vizinho.css">
+<link rel="stylesheet" href="/license-bar.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/a11y.js"></script>
 <title>Estatísticas OMIE</title>
@@ -28,6 +29,7 @@
 <link rel="stylesheet" href="/pages.css">
 <script src="/theme.js"></script>
 <script src="/vizinho.js" data-site="ceme" defer></script>
+<script src="/license-bar.js" defer></script>
 <style>
 /* A página das estatísticas OMIE: os cartões à esquerda e as duas tabelas à
  * direita — uma com a escala de média anual
@@ -553,7 +555,7 @@ function paintChrome() {
   }
   const cvdLbl = document.getElementById('cvdLabel'); if (cvdLbl) cvdLbl.textContent = t('cvdToggle');
   const ft = document.getElementById('foot');
-  if (ft) ft.innerHTML = `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} <a href="/simulador">${t('navSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a><br>${t('footSister')}</nav>`;
+  if (ft) ft.innerHTML = `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} ${t('footLicense')} <a href="/simulador">${t('navSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a> · <a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a><br>${t('footSister')}</nav>`;
   if (window.CEME_THEME) CEME_THEME.paint();
 }
 function setLang(l, persist = true) {
