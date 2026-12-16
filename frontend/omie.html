@@ -553,7 +553,7 @@ function paintChrome() {
   }
   const cvdLbl = document.getElementById('cvdLabel'); if (cvdLbl) cvdLbl.textContent = t('cvdToggle');
   const ft = document.getElementById('foot');
-  if (ft) ft.innerHTML = `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} <a href="/simulador">${t('navSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/privacidade">${t('navPriv')}</a><br>${t('footSister')}</nav>`;
+  if (ft) ft.innerHTML = `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} <a href="/simulador">${t('navSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a><br>${t('footSister')}</nav>`;
   if (window.CEME_THEME) CEME_THEME.paint();
 }
 function setLang(l, persist = true) {

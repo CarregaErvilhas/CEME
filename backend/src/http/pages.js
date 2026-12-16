@@ -167,6 +167,7 @@ const llmsTxt = (origin, omieHost) => (omieHost ? `# OMIE statistics (Portugal)
 - [OMIE statistics](${origin}/omie): monthly OMIE price averages, today's and tomorrow's prices
 - [About](${origin}/sobre)
 - [Privacy](${origin}/privacidade)
+- [Terms of service](${origin}/condicoes)
 - [The group](${origin}/grupo): the other sites of the O Carro Elétrico group, what each one does and where its code is
 
 ## API
@@ -182,7 +183,7 @@ const llmsTxt = (origin, omieHost) => (omieHost ? `# OMIE statistics (Portugal)
 
 // Páginas no sitemap.xml. Só um caminho por página (sem /about, /contact,
 // /index.html) e sem a /tabela. No domínio OMIE só existe a raiz.
-const SITEMAP_PATHS = ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/grupo', '/api', '/omie'];
+const SITEMAP_PATHS = ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/condicoes', '/grupo', '/api', '/omie'];
 const sitemap = (origin, paths) => '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + paths.map(p => `  <url><loc>${origin}${p}</loc></url>\n`).join('')
@@ -229,6 +230,7 @@ const INFO_ROUTES = {
   '/sobre': 'about.html', '/about': 'about.html',
   '/contactos': 'contact.html', '/contact': 'contact.html',
   '/privacidade': 'privacy.html', '/privacy': 'privacy.html',
+  '/condicoes': 'terms.html', '/terms': 'terms.html',
   // Os outros sites do grupo d'O Carro Elétrico.
   '/grupo': 'grupo.html', '/group': 'grupo.html',
   '/api': 'api.html',
@@ -292,7 +294,7 @@ const OG_IMAGE = (() => {
 
 // Páginas cujo texto o servidor já põe no HTML (prerender.js). A OMIE vive
 // de dados da API e a /tabela não é indexada; a /api já é HTML estático.
-const PRERENDER = new Set(['assistente.html', 'index.html', 'about.html', 'contact.html', 'privacy.html', 'grupo.html']);
+const PRERENDER = new Set(['assistente.html', 'index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'grupo.html']);
 
 // O endereço canónico de cada caminho: os sinónimos (/about, /index.html)
 // apontam para o caminho que está no sitemap. `/` e `/assistente` mostram o
@@ -301,6 +303,7 @@ const CANONICAL = {
   '/': '/', '/index.html': '/', '/assistente': '/', '/simulador': '/simulador',
   '/sobre': '/sobre', '/about': '/sobre', '/contactos': '/contactos', '/contact': '/contactos',
   '/privacidade': '/privacidade', '/privacy': '/privacidade',
+  '/condicoes': '/condicoes', '/terms': '/condicoes',
   '/grupo': '/grupo', '/group': '/grupo', '/api': '/api', '/omie': '/omie', '/omie.html': '/omie',
 };
 
