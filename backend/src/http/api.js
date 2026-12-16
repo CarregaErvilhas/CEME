@@ -17,7 +17,7 @@ import { compareWithFixed, tallyWinners } from '../engine/compare.js';
 import { getDaily, getFutures, getQuarters, getStats, SOURCE_LABEL } from '../omie/pipeline.js';
 import { civilDay } from '../omie/convert.js';
 import { shiftDays, zonedParts } from '../time.js';
-import { tarStatus, allTariffs, comps, compRows, loadPricing, tarFor, quoteOne, today, vmeta } from '../tariffs.js';
+import { tarStatus, inForce, allTariffs, comps, compRows, loadPricing, tarFor, quoteOne, today, vmeta } from '../tariffs.js';
 import { finalTotal, promoOut } from '../promos.js';
 import { json, fail, clientIp } from './respond.js';
 import { rateBucket, rlHeaders, rateLimited, RATE_DEFAULT } from './ratelimit.js';
@@ -161,9 +161,8 @@ const omieStats = omieRoute(() => getStats(), 'estatísticas');
 // nenhuma começou e `orNext`, a próxima).
 async function currentVersion(tariffId, orNext = false, day = today()) {
   return await get(
-    `SELECT * FROM tariff_version WHERE tariff_id = $1
-      AND valid_from <= $2 AND (valid_to IS NULL OR valid_to > $2)
-      ORDER BY valid_from DESC LIMIT 1`, [tariffId, day]
+    `SELECT * FROM tariff_version v WHERE v.tariff_id = $1 AND ${inForce('v', '$2')}
+      ORDER BY v.valid_from DESC LIMIT 1`, [tariffId, day]
   ) || (orNext ? await get(
     `SELECT * FROM tariff_version WHERE tariff_id = $1 AND valid_from > $2 AND (valid_to IS NULL OR valid_to > valid_from)
       ORDER BY valid_from ASC LIMIT 1`, [tariffId, day]

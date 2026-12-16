@@ -112,7 +112,7 @@ Onde aparece:
 
 O `GET /v1/tabela` traz também os tarifários que ainda vão começar (`upcoming: true`) e, nas campanhas, `validFrom` e `validUntil` (dias, inclusive). Os que já acabaram não vêm.
 
-Cada linha diz também com que TAR está o preço: `tarYear` (o ano da TAR em vigor) e `tarStatus`: `AUTO` (a TAR acresce ou entra na fórmula, muda sozinha), `CONFIRMED` (a TAR vem dentro do preço, verificado depois de ela mudar) ou `PENDING` (verificado antes: falta confirmar). Para confirmares um tarifário, junta-lhe uma entrada em `PRICE_CHANGES` com o dia da verificação, mesmo que o preço seja o mesmo. Só mudas `PRICES_VERIFIED_ON` quando os verificares todos.
+Cada linha diz também com que TAR está o preço: `tarYear` (o ano da TAR em vigor) e `tarStatus`: `AUTO` (a TAR acresce ou entra na fórmula, e o preço já a tem), `CONFIRMED` (a TAR vem dentro do preço, verificado depois de ela mudar) ou `PENDING` (o preço é de antes de ela mudar: falta confirmar). Para confirmares um tarifário, junta-lhe uma entrada em `PRICE_CHANGES` com o dia da verificação, mesmo que o preço seja o mesmo. Só mudas `PRICES_VERIFIED_ON` quando os verificares todos.
 
 Como se consome:
 

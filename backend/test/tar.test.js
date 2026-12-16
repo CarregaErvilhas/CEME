@@ -12,7 +12,7 @@ process.env.DB_PATH = path.join(mkdtempSync(path.join(tmpdir(), 'ceme-tar-test-'
 const { exec, run, get, query } = await import('../src/db.js');
 const { TAR, syncTar } = await import('../src/db/tar.js');
 const { REGIONS } = await import('../src/engine/regions.js');
-const { tarFor, loadPricing, tarStatus } = await import('../src/tariffs.js');
+const { tarFor, loadPricing, tarStatus, allTariffs } = await import('../src/tariffs.js');
 await exec(readFileSync(new URL('../src/db/schema.sql', import.meta.url), 'utf8'));
 
 describe('TAR no arranque', () => {
@@ -63,6 +63,23 @@ describe('TAR no arranque', () => {
     assert.deepEqual(st(edp, '2027-01-08', '2027-01-09'), [2027, 'CONFIRMED']);
     assert.deepEqual(st(edp, '2027-01-08', '2026-12-31'), [2027, 'CONFIRMED']); // ainda vai começar
     assert.deepEqual(st({ kind: 'FIXED', ceme_id: 'evio' }, '2027-01-01', '2027-01-01'), [2027, 'AUTO']);
+    assert.deepEqual(st({ kind: 'FIXED', ceme_id: 'evio' }, '2026-10-15', '2027-01-01'), [2027, 'PENDING'], 'sem a versão da TAR nova');
     assert.deepEqual(st({ kind: 'INDEXED', ceme_id: 'luzigas' }, '2026-10-15', '2027-01-01'), [2027, 'AUTO']);
+  });
+  it('fechar à mão a última versão fecha o tarifário; depois de uma campanha volta a anterior', async () => {
+    await run(`INSERT INTO ceme (id, name) VALUES ('x', 'X')`);
+    await run(`INSERT INTO tariff (id, ceme_id, name, kind, voltage, schedule, cycle) VALUES ('x-bt', 'x', 'X', 'FIXED', 'BT', 'BI_HORARIA', 'DIARIO')`);
+    await run(`INSERT INTO tariff_version (tariff_id, valid_from, valid_to, campaign) VALUES ('x-bt', '2026-10-15', NULL, 0), ('x-bt', '2027-01-01', '2027-03-01', 0)`);
+    const from = async (day) => {
+      const pricing = await loadPricing('CONT');
+      const vid = (await allTariffs(day)).find(t => t.id === 'x-bt').vid;
+      assert.equal(pricing.vidOn('x-bt', day), vid, day);
+      return pricing.version(vid)?.valid_from ?? null;
+    };
+    assert.equal(await from('2026-12-31'), '2026-10-15');
+    assert.equal(await from('2027-02-28'), '2027-01-01');
+    assert.equal(await from('2027-03-01'), null);
+    await run(`UPDATE tariff_version SET campaign = 1 WHERE tariff_id = 'x-bt' AND valid_from = '2027-01-01'`);
+    assert.equal(await from('2027-03-01'), '2026-10-15');
   });
 });

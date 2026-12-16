@@ -30,6 +30,15 @@ export function vmeta(tid) {
   return { loss, formula: v.formula || 'standard', billing: v.billing || null };
 }
 
+// A condição SQL "a versão `v` vale no dia `day`" (`day`: um parâmetro, "$1").
+// Fechar à mão a última versão de um tarifário (campaign = 0) fecha-o: as
+// anteriores, que ficam sem fim na BD, não voltam com o preço antigo. Depois
+// de uma campanha (campaign = 1), volta a valer a versão anterior.
+// O `vidOn` do loadPricing faz o mesmo em memória.
+export const inForce = (v, day) => `${v}.valid_from <= ${day} AND (${v}.valid_to IS NULL OR ${v}.valid_to > ${day})
+  AND NOT EXISTS (SELECT 1 FROM tariff_version n WHERE n.tariff_id = ${v}.tariff_id
+    AND n.campaign = 0 AND n.valid_from > ${v}.valid_from AND n.valid_to <= ${day})`;
+
 // Todos os tarifários, cada um com `vid` = a versão em vigor no dia `day`.
 // Se o dia for anterior à primeira versão conhecida, usa a de hoje.
 export async function allTariffs(day = today()) {
@@ -38,13 +47,11 @@ export async function allTariffs(day = today()) {
       COALESCE(
         (SELECT v.id FROM tariff_version v
          WHERE v.tariff_id = t.id
-           AND v.valid_from <= $1
-           AND (v.valid_to IS NULL OR v.valid_to > $1)
+           AND ${inForce('v', '$1')}
          ORDER BY v.valid_from DESC LIMIT 1),
         (SELECT v.id FROM tariff_version v
          WHERE v.tariff_id = t.id
-           AND v.valid_from > $1 AND v.valid_from <= $2
-           AND (v.valid_to IS NULL OR v.valid_to > $2)
+           AND v.valid_from > $1 AND ${inForce('v', '$2')}
          ORDER BY v.valid_from DESC LIMIT 1)) AS vid
     FROM tariff t
     JOIN ceme c ON c.id = t.ceme_id
@@ -130,15 +137,18 @@ export async function tarFor(region, voltage, period, day = today()) {
 
 // Com que TAR está o preço de um tarifário, para a página /tabela:
 //   tarYear:   o ano da TAR em vigor (no início do tarifário, se for futuro);
-//   tarStatus: AUTO       a TAR acresce ou é parcela da fórmula: muda sozinha;
+//   tarStatus: AUTO       a TAR acresce ou é parcela da fórmula, e o preço já a
+//                         tem (sem o seed, CEME_SKIP_SEED, falta a versão nova);
 //              CONFIRMED  a TAR vem dentro do preço, visto depois de ela mudar;
-//              PENDING    a TAR vem dentro do preço, visto antes de ela mudar.
+//              PENDING    o preço é de antes de ela mudar.
 // `tarStarts`: os dias em que cada TAR começa, por ordem.
 export function tarStatus(t, validFrom, tarStarts, day) {
   const ref = validFrom > day ? validFrom : day;
   const start = tarStarts.findLast(s => s <= ref) ?? tarStarts[0];
-  const auto = t.kind === 'INDEXED' || TAR_ON_TOP.has(t.ceme_id);
-  return { tarYear: Number(start.slice(0, 4)), tarStatus: auto ? 'AUTO' : validFrom >= start ? 'CONFIRMED' : 'PENDING' };
+  const status = t.kind === 'INDEXED' ? 'AUTO'
+    : validFrom < start ? 'PENDING'
+    : TAR_ON_TOP.has(t.ceme_id) ? 'AUTO' : 'CONFIRMED';
+  return { tarYear: Number(start.slice(0, 4)), tarStatus: status };
 }
 
 // Carrega de uma vez tudo o que é preciso para cotar os tarifários numa
@@ -177,11 +187,14 @@ export async function loadPricing(region = 'CONT') {
     byTariff.get(v.tariff_id).push(v);
   }
   const vidOn = (tariffId, day) => {
+    const all = byTariff.get(tariffId) ?? [];
+    const ended = (v) => v.valid_to != null && v.valid_to <= day;
     let best = null;
-    for (const v of byTariff.get(tariffId) ?? []) {
-      if (v.valid_from <= day && (v.valid_to == null || v.valid_to > day) && (!best || v.valid_from > best.valid_from)) best = v;
+    for (const v of all) {
+      if (v.valid_from <= day && !ended(v) && (!best || v.valid_from > best.valid_from)) best = v;
     }
-    return best?.id ?? null;
+    const closed = best && all.some(n => !n.campaign && n.valid_from > best.valid_from && ended(n));
+    return best && !closed ? best.id : null;
   };
   const brandById = new Map(cemes.map(c => [c.id, c.brand_color]));
   return {
