@@ -6,6 +6,7 @@
 <meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/vizinho.css">
+<link rel="stylesheet" href="/license-bar.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/install.css">
 <script src="/a11y.js"></script>
@@ -21,6 +22,7 @@
 <meta name="theme-color" content="#db2777">
 <script src="/theme.js"></script>
 <script src="/vizinho.js" data-site="ceme" defer></script>
+<script src="/license-bar.js" defer></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -127,6 +129,7 @@
   @keyframes pl{50%{opacity:.3}}
 
   main{max-width:820px;margin:0 auto;padding:14px 14px 70px}
+  .b2b-note{font-size:12.5px;color:var(--mut);margin:4px 0 10px;line-height:1.45}
 
   /* ---------- cards ---------- */
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 4px 20px rgba(15,23,42,.05);transition:box-shadow .15s}
@@ -485,8 +488,8 @@ function applyChrome() {
   const cfm = document.getElementById('closeFavModal'); if (cfm) cfm.setAttribute('aria-label', i18n('installClose'));
   ph('favSearch', i18n('fmPh'));
   const f = document.getElementById('foot');
-  if (f) f.innerHTML = i18n('footScope') + ' <a href="https://www.mobie.pt/custo-do-carregamento" target="_blank" rel="noopener">' + (L === 'en' ? 'Official breakdown ↗' : 'Ver a estrutura oficial ↗') + '</a> · <a href="https://www.mobie.pt/pt/carregarveiculo/faq" target="_blank" rel="noopener">FAQ Mobi.E ↗</a><br><br>' + i18n('footRest') +
-    '<br><br><nav aria-label="' + (L === 'en' ? 'Footer navigation' : 'Navegação do rodapé') + '"><a href="/sobre">' + i18n('navSobre') + '</a> · <a href="/contactos">' + i18n('navContactos') + '</a> · <a href="/privacidade">' + i18n('navPriv') + '</a> · <a href="/condicoes">' + i18n('navTerms') + '</a> · <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">GitHub Issues ↗</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>' + i18n('installOpen') + '</button><br><br>' + i18n('footSister') + '</nav>';
+  if (f) f.innerHTML = i18n('footScope') + ' <a href="https://www.mobie.pt/custo-do-carregamento" target="_blank" rel="noopener">' + (L === 'en' ? 'Official breakdown ↗' : 'Ver a estrutura oficial ↗') + '</a> · <a href="https://www.mobie.pt/pt/carregarveiculo/faq" target="_blank" rel="noopener">FAQ Mobi.E ↗</a><br><br>' + i18n('footRest') + '<br><br>' + i18n('footLicense') +
+    '<br><br><nav aria-label="' + (L === 'en' ? 'Footer navigation' : 'Navegação do rodapé') + '"><a href="/sobre">' + i18n('navSobre') + '</a> · <a href="/contactos">' + i18n('navContactos') + '</a> · <a href="/privacidade">' + i18n('navPriv') + '</a> · <a href="/condicoes">' + i18n('navTerms') + '</a> · <a href="' + i18n('licenseUrl') + '" target="_blank" rel="noopener">' + i18n('navLicensing') + '</a> · <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">GitHub Issues ↗</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>' + i18n('installOpen') + '</button><br><br>' + i18n('footSister') + '</nav>';
 }
 
 /* ================= estado ================= */
@@ -903,6 +906,7 @@ function vHome() {
   </form>
     <h2 class="sec-t">${i18n('ranking')} · ${R().nome}</h2>
     ${filterBarHtml(items)}
+    <p class="b2b-note">${i18n('b2bNotice')}</p>
     <div id="list">${listHtml(items)}</div>`;
 }
 const FM = { q: '', volt: '', pop: false, bundle: false, green: false };
@@ -1002,6 +1006,7 @@ function vCmp() {
     <label class="fl grow">${i18n('lFixed')}<select id="cmpFix" style="width:100%">${opt(fix, S.fix)}</select></label></div>
     <div class="row" style="margin-top:8px"><label class="fl grow">${i18n('omieRef')}<input id="cmpOmie" type="range" min="0.05" max="0.40" step="0.005" value="${esc(S.omie)}" style="width:100%"></label><b id="cmpOmieV">${esc(Number(S.omie).toFixed(3))}</b>${S.omieAuto === false ? `<button type="button" id="resetOmieAuto" style="padding:5px 10px;font-size:12px">${i18n('backAutoOmie')}</button>` : ''}</div>
     <div class="kpi" id="cmpKpi" style="margin-top:10px"></div></div>
+    <p class="b2b-note">${i18n('b2bNotice')}</p>
     <h2 class="sec-t">${i18n('last60')}</h2>
     <div id="cmpChart"><div class=card>${i18n('calcHist')}</div></div>
     <h2 class="sec-t" id="qHead">${i18n('whenCharge')}</h2>

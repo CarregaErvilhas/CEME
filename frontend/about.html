@@ -7,6 +7,7 @@
 <meta name="text-scale" content="scale">
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/vizinho.css">
+<link rel="stylesheet" href="/license-bar.css">
 <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/a11y.js"></script>
 <title>Sobre o Comparador CEME</title>
@@ -28,6 +29,7 @@
 <link rel="stylesheet" href="/pages.css">
 <script src="/theme.js"></script>
 <script src="/vizinho.js" data-site="ceme" defer></script>
+<script src="/license-bar.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -150,7 +152,7 @@ function render() {
       <h2>${t('s7h')}</h2>
       <p>${t('s7p1')}</p>
     </article>`);
-  set('foot', `${t('footNote')} <a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/contactos">${t('navContactos')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="/condicoes">${t('navTerms')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a><br>${t('footSister')}`);
+  set('foot', `${t('footNote')} ${t('footLicense')} <a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/contactos">${t('navContactos')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="/condicoes">${t('navTerms')}</a><span class="sep">·</span><a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a><br>${t('footSister')}`);
 }
 
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {

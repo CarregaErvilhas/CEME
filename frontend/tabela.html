@@ -76,6 +76,7 @@
     <div class="in" id="hero"></div>
   </div>
   <main class="cont" id="app">
+    <p class="meta" id="b2bNote"></p>
     <p class="meta" id="status"></p>
   </main>
   <footer id="foot"></footer>
@@ -115,7 +116,8 @@
       set('nSobre', t('navSobre'));
       set('nContactos', t('navContactos'));
       set('hero', `<h1 id="h1">${t('h1')}</h1><p>${t('lede')}</p>`);
-      set('foot', `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} <a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="/condicoes">${t('navTerms')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a><br>${t('footSister')}</nav>`);
+      set('b2bNote', t('b2bNotice'));
+      set('foot', `<nav aria-label="${LANG === 'en' ? 'Footer navigation' : 'Navegação do rodapé'}">${t('footNote')} ${t('footLicense')} <a href="/sobre">${t('navSobre')}</a><span class="sep">·</span><a href="/simulador">${t('navSim')}</a><span class="sep">·</span><a href="/privacidade">${t('navPriv')}</a><span class="sep">·</span><a href="/condicoes">${t('navTerms')}</a><span class="sep">·</span><a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a><span class="sep">·</span><a href="https://github.com/CarregaErvilhas/CEME" target="_blank" rel="noopener">GitHub</a><br>${t('footSister')}</nav>`);
       document.querySelectorAll('[data-lang]').forEach(b => {
         const on = b.dataset.lang === LANG;
         b.classList.toggle('on', on);

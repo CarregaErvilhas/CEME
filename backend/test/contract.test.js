@@ -53,6 +53,19 @@ describe('contrato do /v1/simulate', () => {
     assert.ok(Array.isArray(simple.data) && simple.data.length > 0);
     assert.ok('omieSpot' in simple);
     assert.equal(detailed.profile.slices, 2);
+    assert.equal(simple._license?.commercial, false);
+    assert.equal(simple._license?.url, 'https://ocarroeletrico.com/licenciamento/');
+    assert.equal(typeof simple._license?.notice, 'string');
+  });
+
+  it('respostas JSON da API trazem cabeçalhos de licenciamento', async () => {
+    const r = await fetch(`${BASE}/v1/tariffs`, { headers: { Authorization: `Bearer ${token}` } });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('link'), '<https://ocarroeletrico.com/licenciamento/>; rel="license"');
+    assert.match(r.headers.get('x-license-notice') || '', /ocarroeletrico\.com\/licenciamento/);
+    const body = await r.json();
+    assert.equal(body._license?.commercial, false);
+    assert.equal(body._license?.url, 'https://ocarroeletrico.com/licenciamento/');
   });
 
   it('cada tarifário traz os campos que o ohmigo usa', () => {

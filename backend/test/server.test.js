@@ -760,7 +760,12 @@ it('HTML também leva nosniff', async () => {
         assert.match(html, /href="\/a11y\.css"/, c);
         assert.match(html, /src="\/a11y\.js"/, c);
       }
-      for (const f of ['/a11y.js', '/a11y.css', '/icon-64.png', '/icon-96.png']) assert.equal((await fetch(`${BASE}${f}`)).status, 200, f);
+      for (const f of ['/a11y.js', '/a11y.css', '/license-bar.js', '/license-bar.css', '/icon-64.png', '/icon-96.png']) assert.equal((await fetch(`${BASE}${f}`)).status, 200, f);
+      for (const c of ['/', '/simulador', '/sobre', '/contactos', '/api', '/omie']) {
+        const { html } = await abrir(c);
+        assert.match(html, /href="\/license-bar\.css"/, c);
+        assert.match(html, /src="\/license-bar\.js"/, c);
+      }
     });
 
     it('as páginas chegam com o texto lá dentro, para quem não corre JavaScript', async () => {

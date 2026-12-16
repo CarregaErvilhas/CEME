@@ -47,4 +47,6 @@ frontend/grupo.js
 frontend/install.js
 frontend/vizinho.js
 frontend/vizinho.css
+frontend/license-bar.js
+frontend/license-bar.css
 frontend/group.json
