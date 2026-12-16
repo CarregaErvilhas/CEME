@@ -413,6 +413,8 @@ async function simulate({ req, res, headers }) {
     // O dia do carregamento na região escolhe a versão e a TAR em vigor.
     const day = civilDay(now, REGIONS[region].tz);
     const list = await allTariffs(day);
+    // E o dia de cada fatia escolhe os dela: o carregamento pode passar a meia-noite.
+    if (profile) profile = profile.map(x => ({ ...x, day: civilDay(x.at, REGIONS[region].tz) }));
     // useSpot: usa o OMIE do quarto de hora do carregamento nos indexados.
     // Se não houver, ficam as médias.
     const days = new Map();

@@ -143,6 +143,23 @@ describe('servidor: hardening HTTP', () => {
     assert.equal(d2.totalEur, dia.totalEur);
   });
 
+  it('profile na passagem de ano: cada fatia com a TAR do seu dia, na região', async () => {
+    const slices = async (region, ats) => (await (await fetch(`${BASE}/v1/simulate`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ region, profile: ats.map(at => ({ at, kwh: 10 })), detail: true }),
+    })).json()).data;
+    const finals = (data, id) => data.find(q => q.id === id).slices.map(x => x.final);
+    const cont = await slices('CONT', ['2026-12-31T23:30:00Z', '2026-12-31T23:45:00Z', '2027-01-01T00:00:00Z', '2027-01-01T00:15:00Z']);
+    assert.deepEqual(finals(cont, 'evio-bt-evio'), [0.1956, 0.1956, 0.1942, 0.1942]);
+    const galp = finals(cont, 'galp-bt-galpelectric');
+    assert.ok(galp.every(x => x === galp[0]), 'a TAR vem dentro do preço: não muda');
+    // Nos Açores a meia-noite é uma hora depois.
+    const azo = await slices('AZO', ['2027-01-01T00:45:00Z', '2027-01-01T01:00:00Z']);
+    const [before, after] = finals(azo, 'evio-bt-evio');
+    assert.ok(after < before);
+  });
+
   it('promoções: à parte de cada tarifário, só no dia certo; o total não muda', async () => {
     const auth = { Authorization: `Bearer ${token}`, 'content-type': 'application/json' };
     const sim = async (at) => (await (await fetch(`${BASE}/v1/simulate`, {

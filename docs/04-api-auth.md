@@ -169,7 +169,7 @@ Notas:
                  { "at": "2026-10-21T20:45:00Z", "kwh": 9.6 }, ... ] }
   ```
 
-Cada fatia é cotada no **seu** instante: período vazio/fora, OMIE do seu quarto de hora (com `useSpot`), perdas desse quarto e TAR do seu dia. A activação, o apoio e o IVA contam uma vez. Quando há `profile`, ele manda: `kwh` é a soma das fatias e `at` a primeira. Parte o carregamento nas fronteiras dos quartos de hora (:00, :15, :30, :45 UTC), porque uma fatia que atravesse uma fronteira é cotada toda no início. Até 400 fatias, por ordem de tempo, `kwh` ≥ 0 em cada uma e a soma entre 0 e 1000; senão `400 bad_profile`.
+Cada fatia é cotada no **seu** instante: período vazio/fora, OMIE do seu quarto de hora (com `useSpot`), perdas desse quarto, e preço (nos fixos) ou TAR (nos indexados) do seu dia. A activação, o apoio e o IVA contam uma vez. Quando há `profile`, ele manda: `kwh` é a soma das fatias e `at` a primeira. Parte o carregamento nas fronteiras dos quartos de hora (:00, :15, :30, :45 UTC), porque uma fatia que atravesse uma fronteira é cotada toda no início. Até 400 fatias, por ordem de tempo, `kwh` ≥ 0 em cada uma e a soma entre 0 e 1000; senão `400 bad_profile`.
 
 A resposta traz `profile` (`{ slices, from, to, withSpot }`, quantas fatias tiveram OMIE do quarto) e, em cada tarifário com mais de uma fatia, `kwhByPeriod`. `period`, `prices` e `omieRef` continuam a ser os do início. Com `detail: true`, cada tarifário traz também `slices`: o instante, os kWh, o período e o preço final (sem IVA) de cada fatia, e, nos indexados, o OMIE usado e se era do quarto (`omieSpot`). Sem `detail`, as fatias não vêm (são N fatias × cada tarifário).
 

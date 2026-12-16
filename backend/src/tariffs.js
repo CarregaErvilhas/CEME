@@ -148,6 +148,7 @@ export function tarStatus(t, validFrom, tarStarts, day) {
 //
 // Devolve um objecto com funções que já não vão à BD:
 //   version(vid) → a linha de tariff_version
+//   vidOn(tariffId, day) → a versão em vigor nesse dia, ou null
 //   comps(vid)   → { price, act, iec, sup, split } (vê compRows)
 //   brand(cemeId), tar(voltage, period, day)
 //   promos(t, day) → as promoções em vigor para o tarifário (vê promos.js)
@@ -170,9 +171,22 @@ export async function loadPricing(region = 'CONT') {
     byVersion.get(r.tariff_version_id).push(r);
   }
   const versionById = new Map(versions.map(v => [v.id, v]));
+  const byTariff = new Map();
+  for (const v of versions) {
+    if (!byTariff.has(v.tariff_id)) byTariff.set(v.tariff_id, []);
+    byTariff.get(v.tariff_id).push(v);
+  }
+  const vidOn = (tariffId, day) => {
+    let best = null;
+    for (const v of byTariff.get(tariffId) ?? []) {
+      if (v.valid_from <= day && (v.valid_to == null || v.valid_to > day) && (!best || v.valid_from > best.valid_from)) best = v;
+    }
+    return best?.id ?? null;
+  };
   const brandById = new Map(cemes.map(c => [c.id, c.brand_color]));
   return {
     version: (vid) => versionById.get(vid) ?? null,
+    vidOn,
     comps: (vid) => compRows(byVersion.get(vid) ?? [], vid),
     brand: (cemeId) => brandById.get(cemeId) || '#666',
     tar: (voltage, period, day) => pickTar(tars, voltage, period, day),
@@ -189,9 +203,10 @@ export async function loadPricing(region = 'CONT') {
 //   omie, omieVazio, omieFora, omieCycles: o OMIE de referência (€/kWh)
 //   spot:  { omieKwh, loss } do quarto de hora do carregamento, se houver
 //   profile: opcional, o carregamento partido em fatias no tempo,
-//          [{ at, kwh, spot }] (spot como acima, ou null). Cada fatia é
-//          cotada no seu período e, nos indexados, com o OMIE, as perdas e a
-//          TAR do seu instante (vê quoteSlices). Os campos `prices`, `loss` e
+//          [{ at, kwh, day, spot }] (`day`: o dia da fatia na região; spot
+//          como acima, ou null). Cada fatia é cotada no seu período: nos
+//          fixos, com o preço do seu dia; nos indexados, com o OMIE, as
+//          perdas e a TAR do seu instante (vê quoteSlices). Os campos `prices`, `loss` e
 //          `omieRef` continuam a ser os do início (`at`).
 //   session: { omieKwh, hours, from, to } (engine/session.js), o OMIE médio
 //          das horas da sessão, para os indexados que cobram assim
@@ -219,9 +234,21 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
   };
   if (t.kind === 'FIXED') {
     // O preço final de um fixo não muda com a hora, só com o período, e o
-    // quoteSlices já escolhe o período de cada fatia.
+    // quoteSlices já escolhe o período de cada fatia. Mas pode mudar com o
+    // dia (a TAR nova a 1 de Janeiro): uma fatia depois da meia-noite leva a
+    // versão do seu dia. Se o tarifário acabou entretanto, fica a do início.
+    // A activação, o apoio e o IEC são os do início.
     const d = discounted(price, split, discountKwh);
-    const slices = freeFirst(profile ? profile.map(p => ({ at: p.at, kwh: p.kwh, ...d })) : [{ at, kwh, ...d }], freeKwh);
+    const byDay = new Map([[day, d]]);
+    const priceOn = (sliceDay) => {
+      if (!byDay.has(sliceDay)) {
+        const vid = pricing.vidOn(t.id, sliceDay) ?? t.vid;
+        const c = vid === t.vid ? null : pricing.comps(vid);
+        byDay.set(sliceDay, c ? discounted(c.price, c.split, discountKwh) : d);
+      }
+      return byDay.get(sliceDay);
+    };
+    const slices = freeFirst(profile ? profile.map(p => ({ at: p.at, kwh: p.kwh, ...priceOn(p.day ?? civilDay(p.at, REGIONS[region].tz)) })) : [{ at, kwh, ...d }], freeKwh);
     const q = quoteSlices({ schedule: t.schedule, cycle: t.cycle, slices, activation: act, support: sup, iec, region });
     return { ...meta, activation: act, iec, prices: price, split, avail: t.regions, ...egmeFlags(act, day), ...q };
   }
@@ -270,8 +297,9 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
   // para todas as fatias (quem cobra pela média); a TAR fica a de cada fatia.
   const sliceOf = (p, avg = null) => {
     const per = periodForRegion({ region, schedule: t.schedule, cycle: t.cycle, at: p.at });
-    const tar = pricing.tar(t.voltage, per, civilDay(p.at, REGIONS[region].tz));
-    if (tar == null) throw new ExpectedError(`sem TAR ${region}/${t.voltage}/${per} em ${civilDay(p.at, REGIONS[region].tz)}`);
+    const sliceDay = p.day ?? civilDay(p.at, REGIONS[region].tz);
+    const tar = pricing.tar(t.voltage, per, sliceDay);
+    if (tar == null) throw new ExpectedError(`sem TAR ${region}/${t.voltage}/${per} em ${sliceDay}`);
     const loss = avg ? avg.loss : p.spot ? (lossAt(t.voltage, p.at) ?? vm.loss) : (lossPer?.[per] ?? vm.loss);
     const omieKwh = avg ? avg.omieKwh : p.spot?.omieKwh ?? omieForPeriod(per);
     const price = indexedPrice({ omieEurKwh: omieKwh, kIndex: ver.k_index_eur_mwh ?? 0, cgs: ver.cgs_eur_mwh ?? 0, voltage: t.voltage, tarEurKwh: tar, loss, formula: vm.formula }).price;

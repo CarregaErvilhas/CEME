@@ -89,7 +89,7 @@ activação, apoio: uma vez; IVA no fim, como nos fixos
 
 Arredonda a soma uma vez, porque a fatura traz uma linha por carregamento, não uma por quarto de hora. O `quoteFixed` é só o `quoteSlices` com uma fatia, por isso dão exactamente o mesmo (e os golden não mudam).
 
-Nos indexados, o `quoteOne` calcula o preço de cada fatia com o OMIE do seu quarto (ou a média do período, se não houver), as perdas desse quarto e a TAR do dia da fatia na região. Os casos de fronteira (vazio ↔ fora, as duas mudanças da hora, o sábado semanal antes e depois da mudança, as ilhas, a meia-noite com TAR nova) estão em `test/profile.test.js`. A API recebe as fatias no `profile` do `/v1/simulate` ([04](04-api-auth.md)).
+Nos fixos, o `quoteOne` dá a cada fatia o preço da versão em vigor no dia dela na região (a TAR nova a 1 de Janeiro muda o preço à meia-noite); se o tarifário acabou entretanto, fica o do início. Nos indexados, calcula o preço de cada fatia com o OMIE do seu quarto (ou a média do período, se não houver), as perdas desse quarto e a TAR do dia da fatia na região. Os casos de fronteira (vazio ↔ fora, as duas mudanças da hora, o sábado semanal antes e depois da mudança, as ilhas, a meia-noite com TAR nova) estão em `test/profile.test.js`. A API recebe as fatias no `profile` do `/v1/simulate` ([04](04-api-auth.md)).
 
 ### Quem cobra pela média do OMIE da sessão (`engine/session.js`)
 
