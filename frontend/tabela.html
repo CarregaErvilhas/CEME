@@ -77,7 +77,9 @@
   </div>
   <main class="cont" id="app">
     <p class="meta" id="b2bNote"></p>
-    <p class="meta" id="status"></p>
+    <div id="appBody">
+      <p class="meta" id="status"></p>
+    </div>
   </main>
   <footer id="foot"></footer>
   <script>window.__LANG__=null;</script>
@@ -242,7 +244,7 @@
         ['peak', t('thCheias')], ['off', t('thVazio')], ['act', t('thAct')],
         ['pop', t('thPop')], ['bundle', t('thBundle')], ['tar', t('thTar')], ['id', t('thId')],
       ];
-      document.getElementById('app').innerHTML =
+      document.getElementById('appBody').innerHTML =
         `<search class="toolbar">
           <input id="tSearch" type="search" value="${esc(F.q)}" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('search'))}">
           <button type="button" class="fbtn" data-v="" aria-pressed="${F.volt === '' ? 'true' : 'false'}">${t('allVolt')}</button>
