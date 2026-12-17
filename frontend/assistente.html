@@ -305,7 +305,7 @@ const num = (a, b) => v => typeof v === 'number' && v >= a && v <= b;
 const flag = v => typeof v === 'boolean';
 const hour = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const VALID = {
-  region: v => Object.hasOwn(REGIONS, v), cap: num(5, 250), from: num(0, 100), to: num(0, 100),
+  region: v => typeof v === 'string' && Object.hasOwn(REGIONS, v), cap: num(5, 250), from: num(0, 100), to: num(0, 100),
   when: v => ['now', 'tonight', 'tomorrow', 'custom'].includes(v), tTonight: hour, tTomorrow: hour,
   custom: v => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)),
   capOther: flag, nobundle: flag, green: flag, popular: flag, all: flag,

@@ -110,6 +110,7 @@ describe('smoke do assistente', () => {
     const mau = '"><img src=x onerror=alert(1)>';
     const mas = { region: 'constructor', cap: mau, capOther: 'true', from: -1, to: '80', when: mau, tTonight: mau, tTomorrow: '25:00', custom: mau, nobundle: 1, outra: 1 };
     assert.deepEqual({ ...run(`validP(${JSON.stringify(mas)})`) }, {});
+    assert.deepEqual({ ...run('validP({ region: { toString: null }, cap: 64 })') }, { cap: 64 });
     for (const v of ['null', '[]', '7', '"x"']) assert.deepEqual({ ...run(`validP(${v})`) }, {});
   });
 
