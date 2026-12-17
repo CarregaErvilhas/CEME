@@ -75,6 +75,17 @@ describe('promosFor: dia, região e tarifário', () => {
   });
 });
 
+describe('Enable: preço único nos postos Enable com a MyEnable', () => {
+  it('começa a 16/01/2027, no mesmo dia da nova energia', async () => {
+    const rows = (await seededDb()).prepare("SELECT * FROM promo WHERE ceme_id = 'enable'").all();
+    const on = (id, day) => promosFor(rows, { id, ceme_id: 'enable' }, day, 'CONT').map(p => [p.network, p.target, p.eur_kwh]);
+    for (const id of ['enable-bt-tarifasimple', 'enable-mt-tarifasimple']) {
+      assert.deepEqual(on(id, '2027-01-15'), []);
+      assert.deepEqual(on(id, '2027-01-16'), [['Enable', 'FINAL', 0.53]]);
+    }
+  });
+});
+
 describe('discounted: desconto de ENERGIA', () => {
   it('sai da energia; a TAR fica', () => {
     const { price, split } = discounted({ VAZIO: 0.2, FORA_VAZIO: 0.3 }, { VAZIO: { energy: 0.17, tar: 0.03 }, FORA_VAZIO: null }, 0.12);

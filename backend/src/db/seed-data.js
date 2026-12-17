@@ -287,7 +287,7 @@ export const NOTES = {
 export const PRICES_VERIFIED_ON = '2026-10-15';
 
 // Mudanças de preço já anunciadas, com o dia em que começam:
-// { id do tarifário: [{ from, prices, split }] }. Cada uma dá uma versão nova,
+// { id do tarifário: [{ from, prices, split, regionSplits }] }. Cada uma dá uma versão nova,
 // sem fim e sem ser campanha; a versão de TARIFFS vale até à véspera (a
 // versão em vigor é a de `valid_from` mais recente). `split` faz o papel de
 // SPLITS nessa versão. A activação, o apoio e o IEC são os de TARIFFS.
@@ -296,6 +296,12 @@ const priceChange = (from, energy, tarV, tarFV) => [{
   prices: { VAZIO: +(energy + tarV).toFixed(4), FORA_VAZIO: +(energy + tarFV).toFixed(4) },
   split: { VAZIO: { energy, tar: tarV }, FORA_VAZIO: { energy, tar: tarFV } },
 }];
+// A Enable tem outra energia nas ilhas, por isso a mudança traz também a
+// separação das regiões (faz o papel de REGION_SPLITS nessa versão).
+const enableChange = (from, energy, islands, tarV, tarFV) => {
+  const [{ split }] = priceChange(from, islands, tarV, tarFV);
+  return priceChange(from, energy, tarV, tarFV).map(c => ({ ...c, regionSplits: { MAD: split, AZO: split } }));
+};
 export const PRICE_CHANGES = {
   // miio: a energia passa de 0,24 a 0,27 €/kWh a 01/12 («A partir de 01/12 o
   // preço fixo passa a 0,27 €/kWh», miio.com/pt/prices/charging). O miio one
@@ -308,6 +314,13 @@ export const PRICE_CHANGES = {
   'miio-bt-miioonebi-2': priceChange('2026-12-01', 0.20, 0.0266, 0.1192),
   'miio-mt-miioonebi': priceChange('2026-12-01', 0.20, 0.0157, 0.0812),
   'miio-mt-miioonebi-2': priceChange('2026-12-01', 0.20, 0.0157, 0.0812),
+  // Enable: a energia passa de 0,12 a 0,135 €/kWh no Continente e de 0,15 a
+  // 0,175 na Madeira e nos Açores a 16/01, com a TAR de 2027 por cima (o
+  // anúncio da Enable: «a partir de 16 de janeiro de 2027», e exclui a tarifa
+  // OPC, TAR, EGME, IEC e IVA). De 1 a 15/01 vale a energia antiga com a TAR
+  // nova (versionsOf).
+  'enable-bt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0252, 0.0897),
+  'enable-mt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0149, 0.0576),
 };
 
 // Os CEME que publicam só a energia e dizem, na página deles, que a TAR em
@@ -573,6 +586,16 @@ export const PROMOS = [
       'edp-bt-cartoedp-9', 'edp-mt-cartoedp-9', 'edp-bt-cartoedp-11', 'edp-mt-cartoedp-11'],
     network: 'EDP', target: 'FINAL', eurKwh: 0.47, from: '2026-09-01', to: '2026-12-31',
     url: 'https://www.uve.pt/page/protocolo-edp-uve-preco-fixo/', checked: '2026-10-29',
+  },
+  {
+    // Só para quem paga com a app ou o cartão MyEnable; quem paga no terminal
+    // do posto tem outro preço (offers/ no ohmigo). O anúncio é das tarifas de
+    // 2027 e não diz quando este preço começa nem acaba: assume-se o dia da
+    // nova energia (PRICE_CHANGES) e o fim do ano, quando tens de o voltar a ver.
+    id: 'enable-enable-2027-01', ceme: 'enable', name: 'Enable Mobility: 0,53 €/kWh tudo incluído nos postos Enable, com a app ou o cartão MyEnable',
+    tariffs: ['enable-bt-tarifasimple', 'enable-mt-tarifasimple'],
+    network: 'Enable', target: 'FINAL', eurKwh: 0.53, from: '2027-01-16', to: '2027-12-31',
+    url: 'https://www.enable-mobility.com/condutores', checked: '2026-12-17',
   },
   {
     // Sem data de início nem de fim publicadas ("oferta de lançamento"): o
