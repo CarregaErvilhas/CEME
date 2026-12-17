@@ -254,6 +254,20 @@ describe('cobertura do seed', () => {
     }
   });
 
+  it('Enable: a energia nova começa a 16/01/2027, no Continente e nas ilhas', async () => {
+    const db = await seeded();
+    const price = (id, day, region) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`), region }).price;
+    // Até à véspera: a energia antiga com a TAR de 2027.
+    assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-15'), { VAZIO: 0.1452, FORA_VAZIO: 0.2097 });
+    assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-16'), { VAZIO: 0.1602, FORA_VAZIO: 0.2247 });
+    assert.deepEqual(price('enable-mt-tarifasimple', '2027-01-16'), { VAZIO: 0.1499, FORA_VAZIO: 0.1926 });
+    for (const region of ['MAD', 'AZO']) {
+      assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-15', region), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
+      assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-16', region), { VAZIO: 0.2002, FORA_VAZIO: 0.2647 });
+      assert.deepEqual(price('enable-mt-tarifasimple', '2027-01-16', region), { VAZIO: 0.1899, FORA_VAZIO: 0.2326 });
+    }
+  });
+
   it('um tarifário fechado à mão não reabre com a TAR nova', async () => {
     const id = 'evio-bt-evio', JAN = '2027-01-01';
     const jan = (db) => db.prepare('SELECT valid_to FROM tariff_version WHERE tariff_id = ? AND valid_from = ?').get(id, JAN);
