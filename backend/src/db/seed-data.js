@@ -588,6 +588,16 @@ export const PROMOS = [
     url: 'https://www.uve.pt/page/protocolo-edp-uve-preco-fixo/', checked: '2026-10-29',
   },
   {
+    // Só para quem paga com a app ou o cartão MyEnable; quem paga no terminal
+    // do posto tem outro preço (offers/ no ohmigo). O anúncio é das tarifas de
+    // 2027 e não diz quando este preço começa nem acaba: assume-se o dia da
+    // nova energia (PRICE_CHANGES) e o fim do ano, quando tens de o voltar a ver.
+    id: 'enable-enable-2027-01', ceme: 'enable', name: 'Enable Mobility: 0,53 €/kWh tudo incluído nos postos Enable, com a app ou o cartão MyEnable',
+    tariffs: ['enable-bt-tarifasimple', 'enable-mt-tarifasimple'],
+    network: 'Enable', target: 'FINAL', eurKwh: 0.53, from: '2027-01-16', to: '2027-12-31',
+    url: 'https://www.enable-mobility.com/condutores', checked: '2026-12-17',
+  },
+  {
     // Sem data de início nem de fim publicadas ("oferta de lançamento"): o
     // `to` é a data em que tens de a voltar a ver. Nenhuma fonte diz o que
     // os 7 kWh cobrem; assume-se só a componente CEME (energia + TAR).
