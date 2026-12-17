@@ -59,12 +59,12 @@
 <main>
   <article>
     <h2>Quick start</h2>
-    <p>The API is JSON over HTTPS. Use the site's origin as the base URL (for example, <code>https://ceme.ocarroeletrico.com</code>). All data routes under <code>/v1/</code> require authentication. For an app or backend integration, request an API key from the site operator and send it in the <code>X-API-Key</code> header. Do not put a private API key in browser code, a mobile app bundle, a public repository, or an LLM prompt.</p>
+    <p>The API is JSON over HTTPS. Use the site's origin as the base URL (for example, <code>https://ceme.ocarroeletrico.com</code>). All data routes under <code>/v1/</code> require authentication. An app or backend integration needs an API key, which comes with <a href="https://ocarroeletrico.com/en/licensing/" target="_blank" rel="noopener">a licence</a>. Send it in the <code>X-API-Key</code> header. Do not put a private API key in browser code, a mobile app bundle, a public repository, or an LLM prompt.</p>
     <pre tabindex="0" role="region" aria-label="Example request"><code>curl 'https://ceme.ocarroeletrico.com/v1/cemes' \
   -H 'X-API-Key: YOUR_API_KEY'</code></pre>
     <p>Responses are JSON. Successful list endpoints generally wrap results in <code>{"data": [...]}</code>. Errors use <code>{"error":{"code":"...","message":"..."}}</code>. Prices are in EUR; energy prices are EUR/kWh unless a field says otherwise.</p>
     <div class="note"><b>Read-only:</b> all documented endpoints only read or calculate data. <code>POST /v1/simulate</code> is still a calculation request; it does not change site data. Never call undocumented write routes.</div>
-    <p><b>Terms and commercial use:</b> hosted API access is free for personal, non-commercial academic and non-profit use. Outside those free uses, commercial, professional or business integrations require a prior commercial licence (<a href="https://ocarroeletrico.com/en/licensing/" target="_blank" rel="noopener">ocarroeletrico.com/en/licensing/</a> or <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>). See <a href="/terms">Terms of service</a>.</p>
+    <p><b>Terms and licences:</b> using the website is free for drivers, non-commercial academic research and non-profit associations. Commercial, professional or business use of the API requires a prior licence, and so does heavy use, even if non-commercial (<a href="https://ocarroeletrico.com/en/licensing/" target="_blank" rel="noopener">ocarroeletrico.com/en/licensing/</a> or <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>). See <a href="/terms">Terms of service</a>.</p>
   </article>
   <article>
     <h2>Contents</h2>
@@ -72,7 +72,7 @@
   </article>
   <article id="auth">
     <h2>Authentication</h2>
-    <p><b>Recommended for integrations:</b> an operator-provisioned API key. Send it as <code>X-API-Key</code> on every <code>/v1/*</code> request except session creation. Keys can be expired or revoked; a rejected key returns HTTP 401.</p>
+    <p><b>For integrations:</b> the API key that comes with your licence. Send it as <code>X-API-Key</code> on every <code>/v1/*</code> request except session creation. Keys can be expired or revoked; a rejected key returns HTTP 401.</p>
     <p><code>POST /v1/session</code> issues an anonymous web-session JWT valid for 24 hours. It is intended for the website's browser, not as a substitute for an app API key. If used, send <code>Authorization: Bearer TOKEN</code>. Session creation is rate-limited and production requires the server's JWT secret to be configured.</p>
     <pre tabindex="0" role="region" aria-label="Session token example"><code>curl -X POST 'https://ceme.ocarroeletrico.com/v1/session'
 

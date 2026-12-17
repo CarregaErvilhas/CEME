@@ -2,7 +2,7 @@
 
 Site: <https://ceme.ocarroeletrico.com> · Estatísticas OMIE: <https://omie.cocofree.dev> · Código: <https://github.com/CarregaErvilhas/CEME>
 
-Um projecto da comunidade, sem fins lucrativos. Dizes quanta energia vais carregar, onde e quando, e o simulador mostra-te quanto custa em cada tarifário de cada comercializador (CEME), do mais barato para o mais caro.
+Um projecto da comunidade, gratuito para quem conduz. Dizes quanta energia vais carregar, onde e quando, e o simulador mostra-te quanto custa em cada tarifário de cada comercializador (CEME), do mais barato para o mais caro.
 
 **Novo na mobilidade eléctrica?** Lê primeiro o [glossário](docs/00-glossario.md): explica o que são CEME, OPC, TAR, OMIE, vazio, indexados e o resto do vocabulário que vais encontrar no código.
 

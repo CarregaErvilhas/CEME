@@ -3,12 +3,12 @@
 
 const LICENSE_HEADERS = {
   link: '<https://ocarroeletrico.com/licenciamento/>; rel="license"',
-  'x-license-notice': 'Free for personal, academic, and non-profit use. Commercial use requires a licence: https://ocarroeletrico.com/licenciamento/',
+  'x-license-notice': 'Free for personal, academic, and non-profit use. Commercial or heavy use requires a licence: https://ocarroeletrico.com/licenciamento/',
 };
 
 const LICENSE_META = {
   commercial: false,
-  notice: 'Free for personal, non-commercial academic, and non-profit use. Commercial use requires a licence.',
+  notice: 'Free for personal, non-commercial academic, and non-profit use. Commercial or heavy use requires a licence.',
   url: 'https://ocarroeletrico.com/licenciamento/',
 };
 
