@@ -104,6 +104,25 @@ describe('smoke do assistente', () => {
     assert.ok(en.includes('Mainland') && en.includes('VAT 23%'), 'EN sem região/IVA');
   });
 
+  it('as respostas guardadas só entram com a forma certa', () => {
+    const boas = { region: 'MAD', cap: 77.5, capOther: true, from: 35, to: 90, when: 'custom', tTonight: '22:30', tTomorrow: '07:00', custom: '2026-12-18T21:15', nobundle: true, green: true, popular: false, all: true };
+    assert.deepEqual({ ...run(`validP(${JSON.stringify(boas)})`) }, boas);
+    const mau = '"><img src=x onerror=alert(1)>';
+    const mas = { region: 'constructor', cap: mau, capOther: 'true', from: -1, to: '80', when: mau, tTonight: mau, tTomorrow: '25:00', custom: mau, nobundle: 1, outra: 1 };
+    assert.deepEqual({ ...run(`validP(${JSON.stringify(mas)})`) }, {});
+    for (const v of ['null', '[]', '7', '"x"']) assert.deepEqual({ ...run(`validP(${v})`) }, {});
+  });
+
+  it('um hash com o nome de um método de Object mostra a página inicial', () => {
+    const el = ctx.document.getElementById('app');
+    for (const h of ['#/constructor', '#/toString', '#/nada']) {
+      el.innerHTML = '';
+      run('render()', `location.hash = '${h}';`);
+      assert.ok(el.innerHTML.includes('class="screen landing"'), h);
+    }
+    ctx.location.hash = '';
+  });
+
   it('os populares vêm ligados por omissão', () => {
     assert.equal(run('DEF.popular'), true, 'o assistente tem de arrancar com «★ populares» ligado');
   });

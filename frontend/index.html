@@ -587,8 +587,8 @@ const safeBrand = (c) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '').trim()) ? Str
 const eur = n => Number(n).toFixed(2) + '€';
 const kwhe = n => Number(n).toFixed(3) + '€/kWh';
 const cycName = c => (c === 'SIMPLES' ? i18n('cycSimple') : i18n(c === 'DIARIO' ? 'cycDaily' : 'cycWeekly'));
-const perShort = p => ({ VAZIO: i18n('pVazioS'), FORA_VAZIO: i18n('pForaS'), UNICO: i18n('pUnicoS') }[p] || p);
-const perName = p => ({ VAZIO: i18n('pVazio'), FORA_VAZIO: i18n('pFora'), UNICO: i18n('pUnico') }[p] || p);
+const perShort = p => ({ VAZIO: i18n('pVazioS'), FORA_VAZIO: i18n('pForaS'), UNICO: i18n('pUnicoS') }[p] || esc(p));
+const perName = p => ({ VAZIO: i18n('pVazio'), FORA_VAZIO: i18n('pFora'), UNICO: i18n('pUnico') }[p] || esc(p));
 const effKwh = () => S.energyMode === 'bat' ? Math.max(0.1, S.batCap * Math.max(0, S.batMax - S.batMin) / 100) : S.kwh;
 // A energia só aparece impressa com uma casa (56,8 kWh). O valor bruto vai
 // para os cálculos — nunca para o ecrã.
@@ -628,7 +628,7 @@ function tipBadge(id, cls, label, tip) {
 function badges(q) {
   let b = `<span class="badge">${q.schedule === 'SIMPLES' ? i18n('simple') : i18n('biHourly', { c: esc(cycName(q.cycle)) })}</span>`;
   b += `<span class="badge ${q.kind === 'INDEXED' ? 'idx' : ''}">${q.kind === 'INDEXED' ? i18n('idxOmie') : i18n('fixedPrice')}</span>`;
-  if (q.kind === 'INDEXED') b += `<span class="badge idx">K = ${fmtNum(q.k)}</span>`;
+  if (q.kind === 'INDEXED') b += `<span class="badge idx">K = ${esc(fmtNum(q.k))}</span>`;
   if (q.green) b += `<span class="badge grn">${i18n('green')}</span>`;
   if (q.popular) b += `<span class="badge">${i18n('tagPopular')}</span>`;
   if (q.bundle) b += tipBadge(q.id + '-bnd', 'bnd', i18n('needsHome'), i18n('bundleTip'));
@@ -679,7 +679,7 @@ function detail(q) {
     <table><tr><th>${i18n('period')}</th><th>${i18n('noVat')}</th><th>${i18n('kwhVat', { k: kwhTxt() })}</th></tr>${rows}</table>
     ${costTable(q)}
     <table>
-    ${q.kind === 'INDEXED' ? `<tr><td>${i18n('formula')}</td><td colspan="2">${i18n('formulaVal', { o: Number(q.omieRef).toFixed(3), k: fmtNum(q.k), c: fmtNum(q.cgs), l: fmtNum(Math.round((q.loss || 0) * 10000) / 100) + '%' })}</td></tr>` : ''}
+    ${q.kind === 'INDEXED' ? `<tr><td>${i18n('formula')}</td><td colspan="2">${i18n('formulaVal', { o: Number(q.omieRef).toFixed(3), k: esc(fmtNum(q.k)), c: esc(fmtNum(q.cgs)), l: fmtNum(Math.round((q.loss || 0) * 10000) / 100) + '%' })}</td></tr>` : ''}
     <tr><td title="${i18n('verifiedTip')}">${i18n('verified')}</td><td colspan="2">${esc(q.valid_from || '—')}</td></tr></table>
     ${q.notes ? `<p class="note-ac">${esc(noteText(q.notes))}</p>` : ''}
     ${q.billing === 'MEDIA_SESSAO' ? `<p class="note-ac">${i18n('sessionTip')}</p>` : ''}
@@ -723,7 +723,7 @@ function card(q, i, max, lo, hi, bestTotal) {
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div style="display:flex;gap:12px;align-items:flex-start;flex:1"><span class="rank">${i + 1}</span>
       <div style="flex:1"><div><span class="total">${eur(q.totalEur)}</span>${first ? `<span class="ribbon">${i18n('cheapest')}</span>` : delta}</div>
-        <div class="per">${perWhen()} <b>${esc(perName(q.period))}</b> · ${kwhe(q.totalEur / effKwh())} ${i18n('inclVat')} · ${kwhTxt()} kWh</div>
+        <div class="per">${perWhen()} <b>${perName(q.period)}</b> · ${kwhe(q.totalEur / effKwh())} ${i18n('inclVat')} · ${kwhTxt()} kWh</div>
         <div class="tname"${q.notes ? ` title="${esc(noteText(q.notes))}"` : ''}><b>${esc(q.ceme)}</b> — ${esc(tariffName(q.name))}</div>
         <div>${badges(q)}</div></div></div>
       <button type="button" class="favbtn ${on ? 'f' : ''}" data-action="fav" data-id="${esc(q.id)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${i18n('saveFav')}" title="${i18n('saveFav')}">${on ? '★' : '☆'}</button>
@@ -1071,7 +1071,7 @@ async function loadQuarters(a, date) {
     const baseShow = (window._qOrder === 'price' ? byPrice : q.quarters);
     const show = (temFixo && window._qOnlyIdx) ? baseShow.filter(x => x.winner === 'IDX') : baseShow;
     box.innerHTML = `<div class=card><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px">
-      <div><b style="font-size:16px">${esc(q.date)}</b> · ${esc(a.ceme)} — ${esc(tariffName(a.name))} <small>(K=${fmtNum(q.k)}, CGS=${fmtNum(q.cgs)})</small>${q.estimated ? ` <span class="badge bnd">${i18n('omipEst')}</span>` : q.estimatedFrom ? ` <span class="badge bnd">${i18n('omipFrom', { t: q.estimatedFrom })}</span>` : ''}</div>
+      <div><b style="font-size:16px">${esc(q.date)}</b> · ${esc(a.ceme)} — ${esc(tariffName(a.name))} <small>(K=${esc(fmtNum(q.k))}, CGS=${esc(fmtNum(q.cgs))})</small>${q.estimated ? ` <span class="badge bnd">${i18n('omipEst')}</span>` : q.estimatedFrom ? ` <span class="badge bnd">${i18n('omipFrom', { t: esc(q.estimatedFrom) })}</span>` : ''}</div>
       <small style="color:var(--mut)">${esc(q.source)}</small></div>
       <div class="row" style="margin:8px 0">
         <div style="flex:1;display:flex;gap:4px;flex-wrap:wrap">${(q.days || []).map(d => `<button type="button" data-d="${esc(d)}" class="${d === q.date ? 'on' : ''}" style="padding:5px 9px;font-size:12px">${esc(d.slice(5))}</button>`).join('')}</div>
@@ -1080,7 +1080,7 @@ async function loadQuarters(a, date) {
       <small style="display:block;margin-top:6px">${i18n('eightCheap')} <b>${wins.join(' · ') || '—'}</b></small>
       <small style="display:block;margin-top:4px;color:${temFixo ? 'var(--ink)' : 'var(--mut)'}">${resumo}</small>
       <div class="qwrap" role="region" tabindex="0" aria-labelledby="qHead" style="margin-top:8px"><table class="q"><tr><th>${i18n('thTime')}</th><th${temFixo ? ` title="${i18n('thCycTip')}"` : ''}>${i18n(temFixo ? 'thCyc' : 'period')}</th><th>${i18n('thOmie')}</th><th>${i18n('thIdx')}</th>${temFixo ? `<th>${i18n('thFix')}</th><th>${i18n('thWin')}</th>` : ''}</tr>
-      ${show.map(x => `<tr class="${x.winner === 'IDX' ? 'win-idx' : x.winner === 'FIX' ? 'win-fix' : ''}${x.cheap ? ' cheap' : ''}"><td>${x.start}–${x.end}${x.cheap ? ' ★' : ''}</td><td>${temFixo ? `${perShort(x.period)}·${perShort(x.fixPeriod || x.period)}` : perName(x.period)}</td><td>${x.omieMwh.toFixed(1)}</td><td class="p-idx">${x.price.toFixed(4)}</td>${temFixo ? `<td class="p-fix">${x.fixed == null ? '—' : x.fixed.toFixed(4)}</td><td class="w">${x.winner === 'IDX' ? i18n('winIdx') : x.winner === 'FIX' ? i18n('winFix') : x.winner === 'EQ' ? i18n('winEq') : '—'}</td>` : ''}</tr>`).join('')}
+      ${show.map(x => `<tr class="${x.winner === 'IDX' ? 'win-idx' : x.winner === 'FIX' ? 'win-fix' : ''}${x.cheap ? ' cheap' : ''}"><td>${esc(x.start)}–${esc(x.end)}${x.cheap ? ' ★' : ''}</td><td>${temFixo ? `${perShort(x.period)}·${perShort(x.fixPeriod || x.period)}` : perName(x.period)}</td><td>${x.omieMwh.toFixed(1)}</td><td class="p-idx">${x.price.toFixed(4)}</td>${temFixo ? `<td class="p-fix">${x.fixed == null ? '—' : x.fixed.toFixed(4)}</td><td class="w">${x.winner === 'IDX' ? i18n('winIdx') : x.winner === 'FIX' ? i18n('winFix') : x.winner === 'EQ' ? i18n('winEq') : '—'}</td>` : ''}</tr>`).join('')}
       </table></div>
       ${temFixo ? `<small style="display:block;margin-top:6px">${i18n('qCompareNote')}</small>` : ''}</div>`;
     document.getElementById('qTime').onclick = () => { window._qOrder = 'time'; loadQuarters(a, q.date); };

@@ -13,7 +13,7 @@ Existe o comando `/ceme-check` (`.opencode/commands/ceme-check.md`) que carrega 
 
 ## Regras do seed
 - `energy_eur_kwh` = preço **final** (energia + TAR, s/ IVA). `energy_only`/`tar` só quando o CEME/sheet separava; "não se inventa" decomposição.
-- `act` = taxa por carregamento **publicada pelo CEME**. Pode estar acima do valor legal (`EGME_LEGAL` em `server.js`); não se "corrige" por razões regulatórias. Só muda se a página do CEME passar a publicar outro valor.
+- `act` = taxa por carregamento **publicada pelo CEME**. Pode estar acima do valor legal (`EGME_LEGAL` em `backend/src/tariffs.js`); não se "corrige" por razões regulatórias. Só muda se a página do CEME passar a publicar outro valor.
 - Quando a página diverge do seed E o utilizador autoriza, actualiza-se o `seed-data.js` e a BD. A fonte e a data ficam na mensagem do commit.
 
 ## Valores de referência
@@ -50,7 +50,7 @@ Sem valores a comparar (app-only/documentos): iberdrola (app), moeve (app GOW), 
 - `miio.com` dá `ERR_TUNNEL_CONNECTION_FAILED` no browser; curl passa.
 - HTML cru: valores podem estar em `<script>` JSON (não limpar scripts antes de grep); ruído frequente: coords geo (0.187/0.2928...) e gradientes CSS rgb (0,240/0,209...).
 - Sítios WP põem data/versão no nome do ficheiro (`TARIFARIOS-01-04-2024_V2.png`) — não confiar na data; confiar no texto publicado ("em vigor a partir de…").
-- PDFs: extrair com pypdf (pip install --user pypdf). Galp/Mobismart confirmam validade no 1.º parágrafo.
+- PDFs: extrair com pypdf (`uvx --with pypdf python`). Galp/Mobismart confirmam validade no 1.º parágrafo.
 - Procurar sempre o valor **no formato publicado** (vírgula PT e ponto EM JSON podem coexistir no mesmo site: "0,169" e "0.2635"!!).
 
 ## Fluxo de update autorizada (seed+DB+testes)

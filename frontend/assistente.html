@@ -300,7 +300,19 @@ const DEF = { region: 'CONT', cap: 60, capOther: false, from: 20, to: 80, when: 
 const P = { ...DEF };
 // As respostas sobrevivem a um reload (os browsers móveis recarregam separadores
 // em segundo plano); fecha-se o separador e recomeça-se do zero.
-try { Object.assign(P, JSON.parse(sessionStorage.getItem('ceme:wizard') || '{}')); } catch {}
+// Só entra o que tem a forma certa: estes valores vão para dentro do HTML.
+const num = (a, b) => v => typeof v === 'number' && v >= a && v <= b;
+const flag = v => typeof v === 'boolean';
+const hour = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const VALID = {
+  region: v => Object.hasOwn(REGIONS, v), cap: num(5, 250), from: num(0, 100), to: num(0, 100),
+  when: v => ['now', 'tonight', 'tomorrow', 'custom'].includes(v), tTonight: hour, tTomorrow: hour,
+  custom: v => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)),
+  capOther: flag, nobundle: flag, green: flag, popular: flag, all: flag,
+};
+const validP = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => Object.hasOwn(VALID, k) && VALID[k](v)));
+try { Object.assign(P, validP(JSON.parse(sessionStorage.getItem('ceme:wizard')))); } catch {}
+if (P.from >= P.to) { P.from = DEF.from; P.to = DEF.to; }
 const saveP = () => { try { sessionStorage.setItem('ceme:wizard', JSON.stringify(P)); } catch {} };
 const kwh = () => Math.round(P.cap * (P.to - P.from) / 10) / 10;
 
@@ -568,7 +580,8 @@ function render() {
   document.title = t('docTitle');
   header(step);
   const app = document.getElementById('app');
-  app.innerHTML = { onde: vWhere, quanto: vHow, quando: vWhen, resultados: vResults }[step]?.() ?? vLanding();
+  const views = { onde: vWhere, quanto: vHow, quando: vWhen, resultados: vResults };
+  app.innerHTML = (Object.hasOwn(views, step) ? views[step] : vLanding)();
   if (step === 'quanto') bindBattery();
   if (step === 'landing') playScene();
   else {
