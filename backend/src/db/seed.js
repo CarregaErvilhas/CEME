@@ -85,7 +85,7 @@ async function endByHand(db, tariffId, from) {
 // Uma versão de um tarifário (a partir de `from`; `to` = último dia de uma
 // campanha) e os seus preços. `split` e `regionSplits` têm a forma de SPLITS
 // e REGION_SPLITS.
-async function upsertVersion(db, t, { from, to, prices, split, regionSplits }) {
+async function upsertVersion(db, t, { from, to, prices, split, regionSplits, act }) {
   const v = VERSIONS[t.id] || {};
   await db.run(`INSERT INTO tariff_version
     (tariff_id, valid_from, valid_to, campaign, status, origin, k_index_eur_mwh, cgs_eur_mwh, omie_aggregation, notes)
@@ -96,11 +96,12 @@ async function upsertVersion(db, t, { from, to, prices, split, regionSplits }) {
     [t.id, from, to ? shiftDays(to, 1) : null, to ? 1 : 0, `SEED_${PRICES_VERIFIED_ON}`, v.k ?? null, v.cgs ?? null, NOTES[t.id] ?? null]);
   const [{ id: vid }] = await db.query('SELECT id FROM tariff_version WHERE tariff_id = $1 AND valid_from = $2', [t.id, from]);
 
-  // Os preços do Continente, um por período. A activação, o apoio e o IEC
-  // são do tarifário e repetem-se em cada linha (vê db/components.js). Nos
+  // Os preços do Continente, um por período. A activação
+  // (da versão, ou senão do tarifário), o apoio e o IEC repetem-se em cada
+  // linha (vê db/components.js). Nos
   // indexados o €/kWh calcula-se na hora, por isso há só uma linha VAZIO
   // sem preço, para guardar esses três.
-  const fees = [t.act, t.support ?? 0, t.iec ?? IEC];
+  const fees = [act ?? t.act, t.support ?? 0, t.iec ?? IEC];
   const periods = prices ? Object.entries(prices) : [['VAZIO', null]];
   for (const [period, price] of periods) {
     const sp = split?.[period];

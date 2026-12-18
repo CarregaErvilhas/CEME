@@ -184,7 +184,7 @@ describe('cobertura do seed', () => {
     }
     assert.equal(db.prepare(`SELECT energy_eur_kwh FROM price_component p
       JOIN tariff_version v ON v.id=p.tariff_version_id
-      WHERE v.tariff_id='edp-bt-cartoedp-2' AND p.period='UNICO'`).get().energy_eur_kwh, 0.2411);
+      WHERE v.tariff_id='edp-bt-cartoedp-2' AND p.period='UNICO' AND v.valid_from=?`).get(PRICES_VERIFIED_ON).energy_eur_kwh, 0.2411);
     assert.equal(db.prepare(`SELECT energy_eur_kwh FROM price_component p
       JOIN tariff_version v ON v.id=p.tariff_version_id
       WHERE v.tariff_id='edp-bt-cartoedp-11' AND p.period='VAZIO'`).get().energy_eur_kwh, 0.1349);
@@ -265,6 +265,27 @@ describe('cobertura do seed', () => {
       assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-15', region), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
       assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-16', region), { VAZIO: 0.2002, FORA_VAZIO: 0.2647 });
       assert.deepEqual(price('enable-mt-tarifasimple', '2027-01-16', region), { VAZIO: 0.1899, FORA_VAZIO: 0.2326 });
+    }
+  });
+
+  it('EDP Charge (Simples): preço e EGME novos a 01/01/2027, com os descontos sobre a referência nova', async () => {
+    const db = await seeded();
+    const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
+    const REF = 0.2927;
+    for (const [n, discount, before, after] of [
+      ['', 0, 0.2678, REF], ['-2', 10, 0.2411, 0.2635], ['-3', 20, 0.2143, 0.2342],
+      ['-4', 30, 0.1875, 0.2049], ['-5', 25, 0.2009, 0.2196],
+    ]) {
+      assert.equal(Math.ceil(+(REF * (100 - discount) * 100).toFixed(6)) / 10_000, after, `−${discount} %`);
+      for (const v of ['bt', 'mt']) {
+        const id = `edp-${v}-cartoedp${n}`;
+        assert.deepEqual(on(id, '2026-12-31'), [{ UNICO: before }, 0.1088], id);
+        assert.deepEqual(on(id, '2027-01-01'), [{ UNICO: after }, 0.052], id);
+      }
+    }
+    // Sem preço de 2027 publicado: o bi-horário e a frota não mudam.
+    for (const id of ['edp-bt-cartoedp-8', 'edp-bt-cartoedp-6', 'edp-bt-cartoedp-13']) {
+      assert.deepEqual(on(id, '2027-01-01'), on(id, '2026-12-31'), id);
     }
   });
 
@@ -376,9 +397,9 @@ describe('cobertura do seed', () => {
     // Como estava uma BD antiga: a campanha fechada pelo seed, e outra
     // versão fechada à mão.
     db.prepare("UPDATE tariff_version SET valid_to = '2026-11-29', campaign = 1 WHERE tariff_id = 'luzigas-promo-ceme-bt'").run();
-    db.prepare("UPDATE tariff_version SET valid_to = '2026-12-01' WHERE tariff_id = 'edp-bt-cartoedp'").run();
+    db.prepare("UPDATE tariff_version SET valid_to = '2026-12-01' WHERE tariff_id = 'edp-bt-cartoedp' AND valid_from = ?").run(PRICES_VERIFIED_ON);
     await reseed(db);
-    const v = id => ({ ...db.prepare('SELECT valid_to, campaign FROM tariff_version WHERE tariff_id = ?').get(id) });
+    const v = id => ({ ...db.prepare('SELECT valid_to, campaign FROM tariff_version WHERE tariff_id = ? ORDER BY valid_from').get(id) });
     assert.deepEqual(v('luzigas-promo-ceme-bt'), { valid_to: null, campaign: 0 });
     assert.deepEqual(v('edp-bt-cartoedp'), { valid_to: '2026-12-01', campaign: 0 });
   });

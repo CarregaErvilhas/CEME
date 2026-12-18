@@ -287,10 +287,11 @@ export const NOTES = {
 export const PRICES_VERIFIED_ON = '2026-10-15';
 
 // Mudanças de preço já anunciadas, com o dia em que começam:
-// { id do tarifário: [{ from, prices, split, regionSplits }] }. Cada uma dá uma versão nova,
+// { id do tarifário: [{ from, prices, split, regionSplits, act }] }. Cada uma dá uma versão nova,
 // sem fim e sem ser campanha; a versão de TARIFFS vale até à véspera (a
 // versão em vigor é a de `valid_from` mais recente). `split` faz o papel de
-// SPLITS nessa versão. A activação, o apoio e o IEC são os de TARIFFS.
+// SPLITS nessa versão. `act` é a taxa de activação nova, se também mudar; sem
+// ele vale a de TARIFFS. O apoio e o IEC são sempre os de TARIFFS.
 const priceChange = (from, energy, tarV, tarFV) => [{
   from,
   prices: { VAZIO: +(energy + tarV).toFixed(4), FORA_VAZIO: +(energy + tarFV).toFixed(4) },
@@ -302,6 +303,8 @@ const enableChange = (from, energy, islands, tarV, tarFV) => {
   const [{ split }] = priceChange(from, islands, tarV, tarFV);
   return priceChange(from, energy, tarV, tarFV).map(c => ({ ...c, regionSplits: { MAD: split, AZO: split } }));
 };
+// EDP: um preço final, já com a TAR de 2027, e a EGME de 2027.
+const edpChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 export const PRICE_CHANGES = {
   // miio: a energia passa de 0,24 a 0,27 €/kWh a 01/12 («A partir de 01/12 o
   // preço fixo passa a 0,27 €/kWh», miio.com/pt/prices/charging). O miio one
@@ -321,6 +324,21 @@ export const PRICE_CHANGES = {
   // nova (versionsOf).
   'enable-bt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0252, 0.0897),
   'enable-mt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0149, 0.0576),
+  // EDP Charge (Simples): o preço de referência sobe 9,3 % a 01/01, para
+  // 0,2927 €/kWh com a TAR, e a EGME passa a 0,0520 € (comunicação da EDP
+  // Comercial aos clientes do cartão, 18/12/2026). Os descontos mantêm-se:
+  // cada um calcula-se sobre 0,2927. A comunicação não dá o bi-horário nem a
+  // frota, que ficam com o preço de 2026 até a EDP os publicar.
+  'edp-bt-cartoedp': edpChange(0.2927),
+  'edp-mt-cartoedp': edpChange(0.2927),
+  'edp-bt-cartoedp-2': edpChange(0.2635), // −10 %
+  'edp-mt-cartoedp-2': edpChange(0.2635),
+  'edp-bt-cartoedp-3': edpChange(0.2342), // −20 %
+  'edp-mt-cartoedp-3': edpChange(0.2342),
+  'edp-bt-cartoedp-4': edpChange(0.2049), // −30 %
+  'edp-mt-cartoedp-4': edpChange(0.2049),
+  'edp-bt-cartoedp-5': edpChange(0.2196), // −25 %
+  'edp-mt-cartoedp-5': edpChange(0.2196),
 };
 
 // Os CEME que publicam só a energia e dizem, na página deles, que a TAR em
@@ -338,8 +356,8 @@ function withTar(split, tar) {
 // Todas as versões de um tarifário, por ordem: a de TARIFFS, as de
 // PRICE_CHANGES e, nos CEME de TAR_ON_TOP, uma por cada TAR que começa
 // depois, com a energia que valia na véspera.
-// Cada uma: { from, to, prices, split, regionSplits }, e `fromTar` nas que
-// vêm só da TAR.
+// Cada uma: { from, to, prices, split, regionSplits }, `act` se a activação
+// mudar nessa versão, e `fromTar` nas que vêm só da TAR.
 export function versionsOf(t) {
   const out = [
     { from: t.from ?? PRICES_VERIFIED_ON, to: t.to, prices: t.prices, split: SPLITS[t.id], regionSplits: REGION_SPLITS[t.id] },
@@ -355,7 +373,7 @@ export function versionsOf(t) {
     const tar = prices[t.voltage];
     const regionSplits = base.regionSplits
       && Object.fromEntries(Object.entries(base.regionSplits).map(([region, s]) => [region, withTar(s, tar).split]));
-    out.splice(i + 1, 0, { from, to: base.to, ...withTar(base.split, tar), regionSplits, fromTar: true });
+    out.splice(i + 1, 0, { from, to: base.to, act: base.act, ...withTar(base.split, tar), regionSplits, fromTar: true });
   }
   return out;
 }
