@@ -98,7 +98,7 @@ Uns controlos mudam o número (e têm de pedir ao servidor), outros só mudam o 
 
 ### O aviso de âmbito
 
-O custo de um carregamento Mobi.E tem várias parcelas e o simulador só calcula a **parte da energia**. Para ninguém se enganar, o aviso aparece em três sítios:
+O custo de um carregamento MOBI.E tem várias parcelas e o simulador só calcula a **parte da energia**. Para ninguém se enganar, o aviso aparece em três sítios:
 
 1. no topo da página, sempre visível, numa linha (clicar leva-te ao cartão);
 2. num cartão expansível no topo do ranking, com a tabela das parcelas:
@@ -114,7 +114,7 @@ O custo de um carregamento Mobi.E tem várias parcelas e o simulador só calcula
    | Taxa cobrada pelo OPC | ❌ |
    | Outros serviços | ❌ |
 
-com o aviso "o valor apresentado é o mínimo da parcela de energia" e links para a Mobi.E;
+com o aviso "o valor apresentado é o mínimo da parcela de energia" e links para a MOBI.E;
 3. no rodapé, numa versão curta.
 
 O estado aberto/fechado do cartão fica em `localStorage['ceme:S'].scopeClosed`.
@@ -209,7 +209,7 @@ O inglês é **britânico** (`en-GB`). Os textos escrevem-se como um nativo diri
 | Favoritos | saved |
 | Indexado vs fixo | Indexed to OMIE vs fixed tariff |
 
-`OPC` aparece como `OPC / CPO` (o site da Mobi.E em inglês usa *Charging Point Operator*).
+`OPC` aparece como `OPC / CPO` (o site da MOBI.E em inglês usa *Charging Point Operator*).
 
 O português é **europeu**, nunca do Brasil: `utilizador`, `ecrã`, `ficheiro`, `fatura`, `electricidade`. Nada de `usuário`, `tela`, `arquivo`, `celular`, `você`.
 

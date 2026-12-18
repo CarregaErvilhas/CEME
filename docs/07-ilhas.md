@@ -6,7 +6,7 @@ O simulador trabalha com três regiões: Portugal Continental (`CONT`), Madeira 
 
 A mobilidade eléctrica paga a **taxa normal** de IVA da região onde carregas. As taxas estão em `REGIONS`. Fontes: art. 18.º do Código do IVA e o Ofício-Circulado 25045/2024.
 
-A taxa reduzida dos primeiros 200 kWh (Lei 38/2024) é só para o fornecimento de electricidade em casa, não para a Mobi.E. (`quoteFixed` aceita um `vatRate` próprio, para o caso de um CEME das ilhas faturar com outra taxa, mas hoje não há nenhum.)
+A taxa reduzida dos primeiros 200 kWh (Lei 38/2024) é só para o fornecimento de electricidade em casa, não para a MOBI.E. (`quoteFixed` aceita um `vatRate` próprio, para o caso de um CEME das ilhas faturar com outra taxa, mas hoje não há nenhum.)
 
 ## Fusos
 

@@ -10,15 +10,15 @@ O que **não** calculamos é o que o dono do posto cobra pelo uso do posto (a ta
 
 ## O modelo legal: está a acabar
 
-Tudo o que este simulador faz assenta no modelo Mobi.E: todos os postos públicos tinham de estar ligados à rede Mobi.E, e a conta de cada carregamento divide-se entre o CEME (a energia) e o OPC (o posto).
+Tudo o que este simulador faz assenta no modelo MOBI.E: todos os postos públicos tinham de estar ligados à rede MOBI.E, e a conta de cada carregamento divide-se entre o CEME (a energia) e o OPC (o posto).
 
-O **Decreto-Lei 93/2025** acaba com esse modelo. Deixa de ser obrigatório ligar os postos à Mobi.E e deixa de haver CEME: o **OPC passa a cobrar o carregamento todo**, energia incluída, e o preço é o que ele afixar no posto. Até **31-12-2027** vale um regime transitório, em que o modelo antigo continua a funcionar.
+O **Decreto-Lei 93/2025** acaba com esse modelo. Deixa de ser obrigatório ligar os postos à MOBI.E e deixa de haver CEME: o **OPC passa a cobrar o carregamento todo**, energia incluída, e o preço é o que ele afixar no posto. Até **31-12-2027** vale um regime transitório, em que o modelo antigo continua a funcionar.
 
 Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar esse regime. O que fazer depois está em [06-roadmap.md](06-roadmap.md).
 
 ## Quem é quem
 
-**Mobi.E** — a rede pública de carregamento de Portugal. Quase todos os postos públicos fazem parte dela. É ela que junta as várias parcelas numa só conta. Site: <https://www.mobie.pt>.
+**MOBI.E** — a rede pública de carregamento de Portugal. Quase todos os postos públicos fazem parte dela. É ela que junta as várias parcelas numa só conta. Site: <https://www.mobie.pt>.
 
 **CEME** — Comercializador de Electricidade para a Mobilidade Eléctrica. É a empresa que te vende a energia quando carregas: a Galp, a EDP, a Prio, a Miio, etc. Escolhes o CEME quando tiras o cartão ou instalas a app dele, e podes usar esse cartão em (quase) qualquer posto da rede. No código, cada CEME é uma linha da tabela `ceme`.
 
@@ -26,7 +26,7 @@ Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar ess
 
 **OPC** — Operador do Ponto de Carregamento. É o dono do posto (o supermercado, a câmara, a empresa da auto-estrada). Cobra uma tarifa pelo uso do posto, que pode ser por kWh, por minuto, por sessão, ou qualquer combinação destes. **Não está no simulador**: cada OPC tem a sua e muda de posto para posto.
 
-**DPC** — Detentor de Ponto de Carregamento. Quem tem um posto privado (em casa ou na empresa) ligado à Mobi.E. Num posto destes não há tarifa OPC, por isso a parte da energia é quase a conta toda.
+**DPC** — Detentor de Ponto de Carregamento. Quem tem um posto privado (em casa ou na empresa) ligado à MOBI.E. Num posto destes não há tarifa OPC, por isso a parte da energia é quase a conta toda.
 
 **ERSE** — Entidade Reguladora dos Serviços Energéticos. O regulador. Fixa a TAR, as regras dos horários de vazio e a taxa de activação legal.
 
@@ -44,7 +44,7 @@ Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar ess
 
 **Pagamento ad hoc** — pagar no próprio posto, com cartão bancário ou QR code, sem cartão de nenhum CEME. O regulamento europeu **AFIR** (Alternative Fuels Infrastructure Regulation) obriga os postos novos e os rápidos a aceitá-lo. Nesse caso quem vende a energia é o CEME escolhido pelo posto, não um tarifário que tu escolheste.
 
-**Roaming** — usar na Mobi.E um cartão de um comercializador estrangeiro (ou um cartão português lá fora). O preço é o que esse comercializador define, não um tarifário CEME, por isso fica fora do simulador.
+**Roaming** — usar na MOBI.E um cartão de um comercializador estrangeiro (ou um cartão português lá fora). O preço é o que esse comercializador define, não um tarifário CEME, por isso fica fora do simulador.
 
 ## As parcelas da conta (o que calculamos)
 

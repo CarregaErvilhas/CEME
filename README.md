@@ -1,4 +1,4 @@
-# CEME v2 — simulador de custos de carregamento na rede Mobi.E
+# CEME v2 — simulador de custos de carregamento na rede MOBI.E
 
 Site: <https://ceme.ocarroeletrico.com> · Estatísticas OMIE: <https://omie.cocofree.dev> · Código: <https://github.com/CarregaErvilhas/CEME>
 
@@ -8,9 +8,9 @@ Um projecto da comunidade, gratuito para quem conduz. Dizes quanta energia vais 
 
 ## O que o simulador calcula (e o que não calcula)
 
-Calcula **só a parcela de energia** de um carregamento na rede Mobi.E: o tarifário do CEME (com a TAR incluída) + IEC + IVA + taxa de activação (EGME).
+Calcula **só a parcela de energia** de um carregamento na rede MOBI.E: o tarifário do CEME (com a TAR incluída) + IEC + IVA + taxa de activação (EGME).
 
-**Não inclui a tarifa de utilização do posto (OPC).** Cada operador define a sua (€/kWh, €/min ou €/sessão) e publica-a no próprio posto. O valor que mostramos é o mínimo; a conta final vai ser maior. Vê [mobie.pt/custo-do-carregamento](https://www.mobie.pt/custo-do-carregamento) e a [FAQ da Mobi.E](https://www.mobie.pt/pt/carregarveiculo/faq).
+**Não inclui a tarifa de utilização do posto (OPC).** Cada operador define a sua (€/kWh, €/min ou €/sessão) e publica-a no próprio posto. O valor que mostramos é o mínimo; a conta final vai ser maior. Vê [mobie.pt/custo-do-carregamento](https://www.mobie.pt/custo-do-carregamento) e a [FAQ da MOBI.E](https://www.mobie.pt/pt/carregarveiculo/faq).
 
 ## O que tens no site
 
