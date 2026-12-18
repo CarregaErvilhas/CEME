@@ -71,7 +71,7 @@ describe('quoteSlices', () => {
 
   it('fim da hora de verão (25 Out 2026): a hora repetida e as 08:00 de inverno', () => {
     // A mudança é às 01:00 UTC. 00:45Z = 01:45 de verão; 01:15Z = 01:15 de
-    // Inverno (a hora que se repete); 07:30Z = 07:30 de inverno, ainda vazio
+    // inverno (a hora que se repete); 07:30Z = 07:30 de inverno, ainda vazio
     // (com a hora de verão seria 08:30, fora de vazio); 08:00Z = 08:00.
     const q = quoteSlices({ ...BI, cycle: 'DIARIO', slices: slices(['2026-10-25T00:45:00Z', '2026-10-25T01:15:00Z', '2026-10-25T07:30:00Z', '2026-10-25T08:00:00Z']) });
     assert.deepEqual(periods(q), ['VAZIO', 'VAZIO', 'VAZIO', 'FORA_VAZIO']);
