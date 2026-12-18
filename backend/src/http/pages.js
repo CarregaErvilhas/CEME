@@ -156,11 +156,11 @@ const llmsTxt = (origin, omieHost) => (omieHost ? `# OMIE statistics (Portugal)
 
 ## Related
 
-- [CEME v2 simulator](${PUBLIC_ORIGIN}/): cost of the energy part of an EV charge on the Mobi.E network
+- [CEME v2 simulator](${PUBLIC_ORIGIN}/): cost of the energy part of an EV charge on the MOBI.E network
 - [API guide](${PUBLIC_ORIGIN}/api): the same OMIE series as JSON (\`/v1/omie/*\`)
 ` : `# CEME v2
 
-> Simulator for the energy part of an EV charge on Portugal's Mobi.E network: the CEME (energy supplier) tariff including TAR, plus IEC, VAT and the activation fee (EGME). It does not include the charge point operator's (OPC) fee. Community project, not for profit. The site is in pt-PT and English.
+> Simulator for the energy part of an EV charge on Portugal's MOBI.E network: the CEME (energy supplier) tariff including TAR, plus IEC, VAT and the activation fee (EGME). It does not include the charge point operator's (OPC) fee. Community project, not for profit. The site is in pt-PT and English.
 
 ## Pages
 

@@ -283,7 +283,7 @@ function parseSimulate(body) {
   let parsed;
   try { parsed = JSON.parse(body || '{}'); } catch { return { ok: false, code: 'bad_request', message: 'corpo JSON inválido' }; }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return { ok: false, code: 'bad_request', message: 'corpo deve ser um objecto JSON' };
+    return { ok: false, code: 'bad_request', message: 'corpo deve ser um objeto JSON' };
   }
   const { region = 'CONT', omie = 0.20, omieVazio, omieFora, omieCycles, useSpot, detail } = parsed;
   let { kwh = 40, at } = parsed;

@@ -388,7 +388,7 @@ function drawCards(d) {
   const fcast = c.forecast;
   const fcastTip = fcast.value == null
     ? (LANG === 'en' ? 'no data' : 'sem dados')
-    : `${f2(fcast.value)} = (${f2(fcast.mtdSum)} + Σ FPB D × quartos do dia)/${fcast.quarters}`
+    : `${f2(fcast.value)} = (${f2(fcast.mtdSum)} + Σ FPB D × quartos de hora do dia)/${fcast.quarters}`
       // `coverageTo` é um dia civil de Lisboa (não um instante): mostra-se
       // como dia, rotulado — passá-lo pelo dt() inventava-lhe uma hora.
       + ` · Lisboa ${(fcast.coverageTo || fcast.month + '-01').replace(/-/g, '/')}`
@@ -396,7 +396,7 @@ function drawCards(d) {
       + ` + ${(fcast.fpbDays || []).length} ${LANG === 'en' ? 'future days' : 'dias futuro'}`;
   const tomorrowTip = c.tomorrow.source === 'fpbd'
     ? `${f2(c.tomorrow.value)} = FPB D ${c.tomorrow.date.replace(/-/g, '/')} · `
-      + (LANG === 'en' ? 'OMIP future, NOT market' : 'futuro OMIP, NÃO é mercado')
+      + (LANG === 'en' ? 'OMIP future, NOT market' : 'futuro OMIP, NÃO é o preço de mercado')
       + (tfAge ? ` · ${tfAge}` : '')
     : `${formula(c.tomorrow)} · Lisboa ${c.tomorrow.date.replace(/-/g, '/')} · ${mix(c.tomorrow)}` + (tfAge ? ` · ${tfAge}` : '');
   const tips = {
