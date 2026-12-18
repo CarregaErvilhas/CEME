@@ -1043,10 +1043,10 @@ function ranges(quarters) {
   let first = null, last = null;
   for (const q of qs) {
     if (first && Date.parse(q.utc) - Date.parse(last.utc) === 15 * 60000) { last = q; continue; }
-    if (first) out.push(first.start + '–' + last.end);
+    if (first) out.push(esc(first.start + '–' + last.end));
     first = q; last = q;
   }
-  if (first) out.push(first.start + '–' + last.end);
+  if (first) out.push(esc(first.start + '–' + last.end));
   return out;
 }
 
