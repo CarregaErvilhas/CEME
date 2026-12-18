@@ -1,7 +1,6 @@
 /* Dicionário do CEME.
  *
- * As quatro páginas (assistente, simulador completo, Sobre e Contactos)
- * partilham este ficheiro para os textos não divergirem: o mesmo conceito
+ * Todas as páginas partilham este ficheiro para os textos não divergirem: o mesmo conceito
  * tem uma chave só, e a tradução faz-se uma vez. Cada HTML pede o seu
  * namespace com `CEME_STR(ns)`, que junta `common` + as chaves da página — os
  * nomes das páginas nunca se cruzam, e um teste garante que nenhuma chave se
@@ -25,7 +24,7 @@
 
   // Vocabulário partilhado: filtros e etiquetas dos tarifários, que as duas
   // interfaces mostram com o mesmo sentido e o mesmo texto. E também o
-  // chrome das quatro páginas (logo e navegação) — se duas páginas dizem o
+  // chrome das páginas (logo e navegação) — se duas páginas dizem o
   // mesmo, a chave vive aqui.
   const common = {
     pt: {
