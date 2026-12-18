@@ -52,7 +52,7 @@ zerops:
       # Alpine explícito (é o que `nodejs@24` já dava): os comandos de
       # `prepareCommands` usam o `adduser` do BusyBox.
       base: alpine/nodejs@24
-      # Utilizador próprio para o processo, sem sudo, sem shell e sem casa.
+      # Utilizador próprio para o processo, sem sudo, sem shell e sem pasta pessoal.
       # O `zerops` (o utilizador por omissão) tem sudo, por isso quem
       # conseguisse correr código no processo ficava root no container.
       # O `cocofree` só lê o código (que é do `zerops`) e só escreve em /tmp.
@@ -68,7 +68,7 @@ zerops:
         - node /var/www/backend/src/db/migrate-cli.js
       # `run.start` corre sem shell, por isso `cd backend && …` não funciona.
       # A pasta vai em `workingDir`. `node` direto em vez de `npm start`:
-      # menos um processo, e o npm queria escrever logs numa casa que o
+      # menos um processo, e o npm queria escrever logs numa pasta pessoal que o
       # `cocofree` não tem.
       startCommands:
         # `env -u`: a role dona não chega ao ambiente do processo da API.
@@ -83,7 +83,7 @@ zerops:
       # só confirma que o processo responde. NÃO usar `/v1/health` (está
       # atrás de auth e responde 401 sem token, o que marcaria o serviço
       # como unhealthy para sempre) nem `/readyz` (que pergunta à BD: com
-      # um só pod, desligá-lo do balancer por causa de uma blip da BD
+      # um só pod, desligá-lo do balancer por causa de um blip da BD
       # tirava o site inteiro, em vez de só a API).
       healthCheck:
         httpGet:

@@ -29,7 +29,7 @@ Os CSV do TF guardam-se em disco (`backend/data/`, fora do git) e só se voltam 
 
 Tudo se guarda em **UTC**, com a chave no **instante** (`ts_utc`).
 
-A hora local nunca é a chave: na mudança de hora de Outubro, a 01:00–02:00 de Lisboa acontece duas vezes, e duas linhas com a mesma hora de relógio chocavam. O instante nunca se repete. (A tabela das mudanças de hora está em [02](02-motor-calculo.md).)
+A hora local nunca é a chave: na mudança de hora de outubro, a 01:00–02:00 de Lisboa acontece duas vezes, e duas linhas com a mesma hora de relógio chocavam. O instante nunca se repete. (A tabela das mudanças de hora está em [02](02-motor-calculo.md).)
 
 Ao lado do instante, cada linha guarda o **dia de Lisboa** (`day_lisbon`) e os **minutos desde a meia-noite de Lisboa** (`min_lisbon`). É por eles que se agrupa por dia e por mês, e assim os números batem com os que o TF publica.
 
@@ -85,7 +85,7 @@ Juntar na leitura, e não na escrita, faz com que a ordem em que as fontes chega
 
 `https://www.omie.es/sites/default/files/dados/NUEVA_SECCION/INT_PBC_EV_H_ACUM.TXT`
 
-Uma janela dos últimos ~12 meses, com 96 períodos por dia (92 no dia da mudança de hora de Março, 100 no de Outubro). Se o corpo vier abaixo de um tamanho mínimo (`omiees.js`), é tratado como erro: uma página de erro servida com 200 não pode passar por dados.
+Uma janela dos últimos ~12 meses, com 96 períodos por dia (92 no dia da mudança de hora de março, 100 no de outubro). Se o corpo vier abaixo de um tamanho mínimo (`omiees.js`), é tratado como erro: uma página de erro servida com 200 não pode passar por dados.
 
 Formato (latin1, separador `;`): `Fecha(d/m/aaaa);Periodo(1..100);ES(€/MWh);PT(€/MWh);...` Decimais com vírgula (`219,86`). Na maioria das horas o preço PT é igual ao ES; só diferem quando a ligação entre os dois países está saturada.
 
@@ -99,13 +99,13 @@ O `Periodo N` é o N-ésimo quarto de hora do **dia de mercado**, que vai das 00
 instante = meia-noite de Madrid no dia de mercado + (N − 1) × 15 min
 ```
 
-No dia da mudança de hora, a meia-noite ainda está no offset **antigo** (CET +1 em Março, CEST +2 em Outubro), porque a mudança é à 01:00 UTC, depois da meia-noite local.
+No dia da mudança de hora, a meia-noite ainda está no offset **antigo** (CET +1 em março, CEST +2 em outubro), porque a mudança é à 01:00 UTC, depois da meia-noite local.
 
 **Dia de mercado ≠ dia de Lisboa.** O dia de mercado de Madrid começa às 23:00 de Lisboa da véspera. Por isso, quando o OMIE publica o dia D+1 (por volta das 13:00), o dia de Lisboa D+1 fica só com **92** quartos: as 23:00–24:00 de Lisboa pertencem ao dia de mercado D+2, que ainda não saiu. O `/v1/omie/daily` marca cada dia com `complete` (tem o número de quartos esperado), e a web usa como referência o último dia completo.
 
 ## O ficheiro do TF
 
-O ficheiro do TF, ao contrário, está em **hora de relógio de Lisboa**, e os dias são dias de Lisboa. Calcular o instante como "meia-noite + hora de relógio" falha nos dias de mudança de hora (em Março o relógio salta das 00:59 para as 02:00). Por isso o código gera a lista real de quartos desse dia (`lisbonDayQuarters`) e procura, a seguir ao quarto da linha anterior, o primeiro com a mesma hora de início (coluna `intervalo`). Assim, a segunda "01:00" de Outubro cai na segunda passagem, e uma linha em falta não desloca as seguintes.
+O ficheiro do TF, ao contrário, está em **hora de relógio de Lisboa**, e os dias são dias de Lisboa. Calcular o instante como "meia-noite + hora de relógio" falha nos dias de mudança de hora (em março o relógio salta das 00:59 para as 02:00). Por isso o código gera a lista real de quartos desse dia (`lisbonDayQuarters`) e procura, a seguir ao quarto da linha anterior, o primeiro com a mesma hora de início (coluna `intervalo`). Assim, a segunda "01:00" de outubro cai na segunda passagem, e uma linha em falta não desloca as seguintes.
 
 Os dois ficheiros alinham-se pelo **instante**, nunca pelo número do período.
 

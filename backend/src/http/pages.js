@@ -324,7 +324,7 @@ const appLd = (url, lang) => JSON.stringify({
   publisher: { '@type': 'Organization', name: 'O Carro Elétrico', url: 'https://ocarroeletrico.com' },
 }).replace(/</g, '\\u003c');
 
-// As etiquetas que os motores de busca e as pré-visualizações lêem e que a
+// As etiquetas que os motores de busca e as pré-visualizações leem e que a
 // página ainda não tem: endereço canónico, og:url, og:image, JSON-LD.
 function seoHead(html, req, lang) {
   const p = new URL(req.url, 'http://x').pathname;

@@ -2,18 +2,18 @@
 //
 // O OMIE publica os preços por "dia de mercado" e "período": o período N é o
 // N-ésimo quarto de hora do dia, contado a partir da meia-noite de MADRID
-// (CET no Inverno, CEST no Verão). Portugal está uma hora atrás. Aqui
+// (CET no inverno, CEST no verão). Portugal está uma hora atrás. Aqui
 // convertes isso em instantes UTC e em dias/horas de Lisboa.
 //
 // O que tens de ter sempre em mente:
-//   - A hora muda no último domingo de Março e no último domingo de Outubro,
-//     sempre às 01:00 UTC. Em Março o dia tem 23 h (92 quartos), em Outubro
+//   - A hora muda no último domingo de março e no último domingo de outubro,
+//     sempre às 01:00 UTC. Em março o dia tem 23 h (92 quartos), em outubro
 //     25 h (100 quartos).
-//   - Em Outubro, a mesma hora de relógio acontece duas vezes. Só o instante
+//   - Em outubro, a mesma hora de relógio acontece duas vezes. Só o instante
 //     UTC (ou o offset) as distingue.
 import { euDstDays, zonedParts } from '../time.js';
 
-// Horas de diferença de Madrid para UTC: CET = +1 (Inverno), CEST = +2 (Verão).
+// Horas de diferença de Madrid para UTC: CET = +1 (inverno), CEST = +2 (verão).
 const CET_OFFSETS = { winter: 1, summer: 2 };
 
 // O offset de Madrid à MEIA-NOITE do dia de mercado.
@@ -56,7 +56,7 @@ export function marketPeriodToLisbon(marketDayIso, marketPeriod) {
 }
 
 // Quantos quartos de hora tem um dia de Lisboa: 92 no último domingo de
-// Março, 100 no último domingo de Outubro, 96 nos outros.
+// março, 100 no último domingo de outubro, 96 nos outros.
 export function expectedQuartersForLisbonDay(lisbonDayIso) {
   const { spring, autumn } = dstBounds(lisbonDayIso);
   if (lisbonDayIso === spring) return 92;
@@ -66,7 +66,7 @@ export function expectedQuartersForLisbonDay(lisbonDayIso) {
 
 // Lê um ISO que já está em hora de Lisboa (com offset) e devolve o dia, os
 // minutos desde a meia-noite e o offset. É o offset que distingue as duas
-// passagens da hora repetida em Outubro.
+// passagens da hora repetida em outubro.
 export function lisbonParts(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})?$/.exec(String(iso || ''));
   if (!m) return null;
@@ -88,14 +88,14 @@ export function lisbonWallClock(utcMs) {
 // Lisboa. É ESTE o "hoje" que deves usar para validades de tarifários, TAR e
 // dias do OMIE. Não uses `CURRENT_DATE` na BD nem
 // `new Date().toISOString().slice(0, 10)`: os dois dão o dia em UTC, que
-// entre a meia-noite e a 01:00 de Verão em Lisboa ainda é ontem.
+// entre a meia-noite e a 01:00 de verão em Lisboa ainda é ontem.
 export function civilDay(at = new Date(), tz = 'Europe/Lisbon') {
   return zonedParts(at, tz).ymd;
 }
 
 // A meia-noite de um dia de Lisboa, em milissegundos UTC.
 // No dia da mudança, a meia-noite ainda está no offset antigo: WET (+0) em
-// Março, WEST (+1) em Outubro.
+// março, WEST (+1) em outubro.
 export function lisbonMidnightUtc(dayIso) {
   const { spring, autumn } = dstBounds(dayIso);
   const y = Number(dayIso.slice(0, 4)), m = Number(dayIso.slice(5, 7)), d = Number(dayIso.slice(8, 10));

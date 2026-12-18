@@ -111,7 +111,7 @@ describe('servidor: hardening HTTP', () => {
       headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify(body),
     })).json();
-    // Quarta 21 Out 2026, hora de Verão: 21:00Z = 22:00 de Lisboa, início do
+    // Quarta 21 Out 2026, hora de verão: 21:00Z = 22:00 de Lisboa, início do
     // vazio diário. Quatro quartos de 10 kWh, dois de cada lado.
     const ats = ['2026-10-21T20:30:00.000Z', '2026-10-21T20:45:00.000Z', '2026-10-21T21:00:00.000Z', '2026-10-21T21:15:00.000Z'];
     const omieCycles = { DIARIO: { vazio: 0.05, fora: 0.10 }, SEMANAL: { vazio: 0.07, fora: 0.12 } };
@@ -1101,7 +1101,7 @@ describe('servidor: CEME_API_KEY_RATE_LIMIT', () => {
 });
 
 // No comparador, indexado DIÁRIO (ynerluz) vs fixo SEMANAL (miio)
-// não partilham fronteiras. Sábado 24/10/2026 (ainda hora de Verão): o
+// não partilham fronteiras. Sábado 24/10/2026 (ainda hora de verão): o
 // indexado passa a fora-de-vazio às 08:00, o fixo semanal só às 09:00.
 // O teste de compare.test.js só cobre o motor; este apanha a rota (período
 // de cada tarifário calculado no seu ciclo, e exposto nos dois campos).
@@ -1135,7 +1135,7 @@ describe('servidor: /v1/indexed/quarters com fixo de outro ciclo', () => {
     assert.equal(at('08:00').fixed, 0.2666);
     assert.equal(at('09:00').fixPeriod, 'FORA_VAZIO');
     assert.equal(at('09:00').fixed, 0.3592);
-    assert.equal(at('14:00').fixPeriod, 'VAZIO', 'o semanal volta a vazio às 14:00 (sábado, Verão)');
+    assert.equal(at('14:00').fixPeriod, 'VAZIO', 'o semanal volta a vazio às 14:00 (sábado, verão)');
     assert.equal(at('14:00').period, 'FORA_VAZIO', 'o diário só volta às 22:00');
   });
 
@@ -1144,7 +1144,7 @@ describe('servidor: /v1/indexed/quarters com fixo de outro ciclo', () => {
       { headers: { Authorization: `Bearer ${token2}` } });
     const j = await r.json();
     const at = (hhmm) => j.quarters.find(x => x.start === hhmm);
-    assert.equal(at('15:00').period, 'VAZIO', 'luzigas (semanal, sábado de Verão) em vazio 14:00-20:00');
+    assert.equal(at('15:00').period, 'VAZIO', 'luzigas (semanal, sábado de verão) em vazio 14:00-20:00');
     assert.equal(at('15:00').fixPeriod, 'FORA_VAZIO', 'miio diário em fora até às 22:00');
     assert.equal(at('20:00').period, 'FORA_VAZIO');
     assert.equal(at('20:00').fixPeriod, 'FORA_VAZIO');

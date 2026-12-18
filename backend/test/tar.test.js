@@ -31,7 +31,7 @@ describe('TAR no arranque', () => {
     assert.equal(row.price_eur_kwh, prices.BT.VAZIO);
   });
 
-  it('a TAR de 2027 só entra a 1 de Janeiro, em todas as regiões e tensões', async () => {
+  it('a TAR de 2027 só entra a 1 de janeiro, em todas as regiões e tensões', async () => {
     const [y26, y27] = ['2026-01-01', '2027-01-01'].map(d => TAR.find(e => e.valid_from === d).prices);
     for (const region of Object.keys(REGIONS)) {
       for (const voltage of ['BT', 'MT']) {

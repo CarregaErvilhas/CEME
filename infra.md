@@ -116,7 +116,7 @@ Os dois checks correm de dentro do container (`127.0.0.1:3001/...`). Os códigos
 
 ### Privilégios do processo
 
-O processo da API corre como `cocofree`, um utilizador de sistema criado nos `prepareCommands`, sem shell, sem casa e **sem sudo** ([porquê e como](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/zerops-exposure.md#non-root-process)).
+O processo da API corre como `cocofree`, um utilizador de sistema criado nos `prepareCommands`, sem shell, sem pasta pessoal e **sem sudo** ([porquê e como](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/zerops-exposure.md#non-root-process)).
 
 O que o `cocofree` pode e não pode:
 
@@ -151,7 +151,7 @@ O que a `ceme_app` pode (`db/grants.postgres.sql`, que corre a cada deploy):
 
 Uma tabela nova nos schemas tem de entrar em `grants.postgres.sql` (ou na lista «sem acesso» de `test/grants.test.js`): o teste falha se ficar de fora.
 
-**O que isto fecha.** Uma injecção de SQL, ou código da app com a ligação aberta, deixa de poder apagar ou alterar tabelas (`DROP`, `TRUNCATE`, `ALTER`), ler os contactos internos, criar roles ou ler ficheiros do servidor. Só consegue o que a app já faz: ler e escrever nas tabelas dela.
+**O que isto fecha.** Uma injeção de SQL, ou código da app com a ligação aberta, deixa de poder apagar ou alterar tabelas (`DROP`, `TRUNCATE`, `ALTER`), ler os contactos internos, criar roles ou ler ficheiros do servidor. Só consegue o que a app já faz: ler e escrever nas tabelas dela.
 
 **O que não fecha.** Quem consegue **executar código** na app continua a poder ler e reescrever os dados de produção (tarifários, preços, chaves da API, `omie_meta`) com a `ceme_app`. Para a role dona o ganho depende de ela nunca chegar ao processo: o `DATABASE_MIGRATE_URL` só existe nos `initCommands`, e o arranque da API corre com `env -u DATABASE_MIGRATE_URL`, por isso não está nem no ambiente do `cocofree` nem em `/proc/self/environ`. Não impede, tão-pouco, o abuso de uma credencial da `ceme_app` que vaze por outro lado (logs, backups); limita-o ao mesmo que a app faz.
 
@@ -161,7 +161,7 @@ Com `CEME_SCHEMA_EXTERNAL=1` o `boot.js` não faz DDL: só confirma que as tabel
 
 Em produção já está feito: o `zerops.yml` corre o `migrate-cli` nos `initCommands` e a API liga com a `DATABASE_APP_URL`, uma variável secreta do serviço `api`. Sem ela, a API não tem BD e o deploy chumba no readiness (a versão anterior continua a servir). Num projeto novo, ou para rodar a palavra-passe, segue estes passos.
 
-Cada passo seguinte é seguro de interromper. Variáveis secretas ficam como **Secret** na consola do Zerops; nunca as imprimas nem as cole em chats.
+Cada passo seguinte é seguro de interromper. Variáveis secretas ficam como **Secret** na consola do Zerops; nunca as imprimas nem as coles em chats.
 
 1. **Criar a role** (no teu computador, com acesso à rede privada, por exemplo `zcli vpn up`; troca o host `db` do URL pelo que a VPN resolver). Copia o `connectionString` do serviço `db` da consola do Zerops:
 
@@ -299,9 +299,9 @@ O procedimento é o comum, em [How a Zerops service is exposed](https://github.c
 
 As duas zonas têm `ssl: strict`, `ipv6: on` e `always_use_https: on`, e a Cloudflare acrescenta o HSTS (`Strict-Transport-Security`) às respostas. As regras da zona `ocarroeletrico.com` que afetam outros projetos estão em [Cloudflare: zone-wide rules](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/cloudflare-zone.md). Os outros cabeçalhos de segurança das páginas (CSP e companhia) põe-nos o servidor (`PAGE_SECURITY` em `backend/src/http/pages.js`).
 
-### O CSP e o que a Cloudflare injecta
+### O CSP e o que a Cloudflare injeta
 
-O CSP só deixa correr scripts do próprio domínio e os inline cujo hash vai no cabeçalho. A *Email Address Obfuscation* (ligada na zona do domínio OMIE, desligada na `ocarroeletrico.com`) passa: injecta um script de `/cdn-cgi/` (do próprio domínio) e não mexe nos scripts inline. O link do *AI Labyrinth* é só um link. Uma funcionalidade que injecte scripts inline ou de outro domínio (Rocket Loader, Zaraz, Web Analytics automático, as *JS detections* do Bot Fight Mode) fica bloqueada pelo CSP: se ligares alguma, acrescenta-a lá primeiro.
+O CSP só deixa correr scripts do próprio domínio e os inline cujo hash vai no cabeçalho. A *Email Address Obfuscation* (ligada na zona do domínio OMIE, desligada na `ocarroeletrico.com`) passa: injeta um script de `/cdn-cgi/` (do próprio domínio) e não mexe nos scripts inline. O link do *AI Labyrinth* é só um link. Uma funcionalidade que injete scripts inline ou de outro domínio (Rocket Loader, Zaraz, Web Analytics automático, as *JS detections* do Bot Fight Mode) fica bloqueada pelo CSP: se ligares alguma, acrescenta-a lá primeiro.
 
 ### O IP do cliente
 

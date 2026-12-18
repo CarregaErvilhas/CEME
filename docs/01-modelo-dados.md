@@ -69,7 +69,7 @@ Para corrigires um valor, mudas o seed e o próximo arranque atualiza a versão 
 
 Quando um CEME anuncia um preço novo com data, não mexes em `TARIFFS`: juntas a mudança a `PRICE_CHANGES` (`seed-data.js`). O seed cria uma versão a começar nesse dia, sem fim, e a de `TARIFFS` continua a valer até à véspera, por ser a de `valid_from` mais antigo.
 
-Nos CEME que publicam só a energia e dizem que a TAR em vigor acresce (`TAR_ON_TOP`, no mesmo ficheiro), uma TAR nova em `db/tar.js` cria sozinha a versão desse dia, com a energia da véspera (`versionsOf`). Se fechaste o tarifário à mão, a TAR nova não o reabre: o fim que puseste passa para a versão dela no arranque seguinte. Quem publica o preço já com a TAR dentro só muda quando o CEME o mudar: verifica-os em Janeiro.
+Nos CEME que publicam só a energia e dizem que a TAR em vigor acresce (`TAR_ON_TOP`, no mesmo ficheiro), uma TAR nova em `db/tar.js` cria sozinha a versão desse dia, com a energia da véspera (`versionsOf`). Se fechaste o tarifário à mão, a TAR nova não o reabre: o fim que puseste passa para a versão dela no arranque seguinte. Quem publica o preço já com a TAR dentro só muda quando o CEME o mudar: verifica-os em janeiro.
 
 ## Os preços (`price_component`)
 

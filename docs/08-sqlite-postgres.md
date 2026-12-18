@@ -7,7 +7,7 @@ O mesmo código corre contra duas bases de dados:
 
 ## Quem escolhe
 
-O **ambiente**, não o código. `backend/src/db.js` usa o PostgreSQL quando existe a variável `DATABASE_APP_URL` ou `DATABASE_URL` (a primeira ganha; `db/url.js`), e o `node:sqlite` (ficheiro `DB_PATH`, por omissão `backend/data/ceme.db`) quando não existe. O resto do código só vê `query` / `get` / `run` / `exec` (assíncronas) e escreve SQL num dialecto comum.
+O **ambiente**, não o código. `backend/src/db.js` usa o PostgreSQL quando existe a variável `DATABASE_APP_URL` ou `DATABASE_URL` (a primeira ganha; `db/url.js`), e o `node:sqlite` (ficheiro `DB_PATH`, por omissão `backend/data/ceme.db`) quando não existe. O resto do código só vê `query` / `get` / `run` / `exec` (assíncronas) e escreve SQL num dialeto comum.
 
 | peça | SQLite | PostgreSQL |
 |---|---|---|
@@ -29,7 +29,7 @@ O **ambiente**, não o código. `backend/src/db.js` usa o PostgreSQL quando exis
 
 O schema corre em cada arranque com `CREATE TABLE IF NOT EXISTS`. Isso cria tabelas que faltam, mas **não acrescenta colunas** a tabelas que já existem. Por isso o arranque (`boot.js`) faz, por esta ordem:
 
-1. o schema do dialecto em uso;
+1. o schema do dialeto em uso;
 2. `migrateAddedColumns()` — acrescenta as colunas de `ADDED_COLUMNS` que faltem;
 3. a chave da API, a TAR, o seed e os resumos do OMIE.
 
@@ -43,7 +43,7 @@ Em produção os passos 1 e 2 não correm no processo da API: a role do runtime 
 
 Se te esqueceres do passo 2, o deploy falha: o seed tenta escrever numa coluna que não existe na BD de produção, o serviço não arranca e o site dá 502.
 
-A coluna nova nasce **vazia (NULL) e sem valor por omissão**; o seed preenche depois o que souber. No Postgres, as colunas lêem-se com `to_regclass`, que encontra a tabela pelo mesmo caminho que as queries normais usam.
+A coluna nova nasce **vazia (NULL) e sem valor por omissão**; o seed preenche depois o que souber. No Postgres, as colunas leem-se com `to_regclass`, que encontra a tabela pelo mesmo caminho que as queries normais usam.
 
 O `migrate.test.js` cobre tudo isto em SQLite. Os caminhos só do Postgres não têm teste ([06](06-roadmap.md)); os scripts de privilégios têm só testes estáticos (`grants.test.js`), porque não há servidor nos testes.
 

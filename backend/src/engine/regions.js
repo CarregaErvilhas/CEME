@@ -5,7 +5,7 @@
 // de IVA e as suas regras de "vazio" e "fora de vazio".
 //
 // Vazio / fora de vazio: num tarifário bi-horário a eletricidade é mais
-// barata nas horas de vazio (noite e parte do fim-de-semana). Há dois
+// barata nas horas de vazio (noite e parte do fim de semana). Há dois
 // ciclos, definidos pela ERSE (o regulador da energia):
 //   - DIARIO: as mesmas horas todos os dias;
 //   - SEMANAL: dias úteis, sábado e domingo têm horas diferentes.
@@ -17,13 +17,13 @@
 // OWN_DAY). Em aberto: confirmar a regra de feriados para MT no ciclo
 // semanal (docs/06).
 //
-// A hora de Verão (DST) no Continente vai do último domingo de Março ao
-// último domingo de Outubro. Nas ilhas a época de Verão do sábado é por
-// mês (Junho a Outubro), não por DST.
+// A hora de verão (DST) no Continente vai do último domingo de março ao
+// último domingo de outubro. Nas ilhas a época de verão do sábado é por
+// mês (junho a outubro), não por DST.
 import { euDstRange, zonedParts } from '../time.js';
 
-// true se o instante `date` estiver na hora de Verão de Lisboa (a UE muda
-// sempre às 01:00 UTC: em Março 00:59 → 02:00, em Outubro 01:59 → 01:00).
+// true se o instante `date` estiver na hora de verão de Lisboa (a UE muda
+// sempre às 01:00 UTC: em março 00:59 → 02:00, em outubro 01:59 → 01:00).
 export function isDstLisbon(date) {
   const { start, end } = euDstRange(date.getUTCFullYear());
   const t = date.getTime();
@@ -48,7 +48,7 @@ const h = (hh, mm) => hh * 60 + mm;
 const inRanges = (m, ranges) => ranges.some(([a, b]) => m >= a && m < b);
 
 // Intervalos de fora de vazio ao sábado, no ciclo semanal das ilhas.
-// Junho a Outubro é Verão; o resto do ano é Inverno.
+// Junho a outubro é verão; o resto do ano é inverno.
 function islandSaturdayRanges(region, month) {
   if (region === 'MAD') {
     return (month >= 6 && month <= 10)
@@ -79,7 +79,7 @@ function core({ region, schedule, cycle, weekday, minutes, month, isSummer }) {
   if (weekday === 'Sun') return 'VAZIO';
   if (region === 'CONT') {
     if (weekday !== 'Sat') return minutes >= h(7, 0) ? 'FORA_VAZIO' : 'VAZIO';
-    // Sábado: no Continente, Verão/Inverno segue a hora legal (DST).
+    // Sábado: no Continente, verão/inverno segue a hora legal (DST).
     const fora = isSummer
       ? ((minutes >= h(9, 0) && minutes < h(14, 0)) || (minutes >= h(20, 0) && minutes < h(22, 0)))
       : ((minutes >= h(9, 30) && minutes < h(13, 0)) || (minutes >= h(18, 30) && minutes < h(22, 0)));

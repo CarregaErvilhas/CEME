@@ -67,7 +67,7 @@ describe('estatísticas OMIE — parser do TF', () => {
     assert.notEqual(rows[0].utc, rows[1].utc);
   });
 
-  it('a hora repetida de Outubro dá dois instantes distintos', () => {
+  it('a hora repetida de outubro dá dois instantes distintos', () => {
     const mk = (hora, iv) => `26/10/2025,${hora},${iv},S,V,V,V,V,100,100`;
     const csv = [
       'dia,hora,intervalo,Simples,BD,BS,TD,TS,preco_pt,preco_es',
@@ -106,7 +106,7 @@ function q(day, min, bd, bs, price) {
 }
 
 describe('estatísticas OMIE — agregação', () => {
-  // Dois dias fechados (20 e 21 de Outubro) e um dia estimado (22).
+  // Dois dias fechados (20 e 21 de outubro) e um dia estimado (22).
   const rows = [
     q('2026-10-20', 0, 'V', 'V', 100), q('2026-10-20', 60, 'F', 'F', 200),
     q('2026-10-20', 480, 'F', 'V', 150),
@@ -177,7 +177,7 @@ describe('estatísticas OMIE — agregação', () => {
     assert.equal(d.current.at, '2026-10-21T08:00');
     assert.equal(d.current.price, 160);
     assert.equal(d.current.live, false);
-    // 00:05Z em Outubro (WEST, +1) são 01:05 em Lisboa: o quarter é o das
+    // 00:05Z em outubro (WEST, +1) são 01:05 em Lisboa: o quarter é o das
     // 01:00 (ler a hora de Lisboa como se fosse UTC dava o das 00:00).
     const d2 = aggregate(rows, { cutoff: '2026-10-21', now: new Date('2026-10-21T00:05:00Z') });
     assert.equal(d2.current.at, '2026-10-21T01:00');
@@ -253,7 +253,7 @@ describe('estatísticas OMIE — agregação', () => {
   it('marca como parciais os meses que a janela ou o calendário truncam', () => {
     const d = aggregate(rows, { cutoff: '2026-10-21', now: NOW });
     assert.equal(d.months.length, 1);
-    assert.equal(d.months[0].partial, true, 'só há dois dias de Outubro');
+    assert.equal(d.months[0].partial, true, 'só há dois dias de outubro');
     assert.equal(d.months[0].cut, 'start', 'a janela não começa no dia 1');
     assert.equal(d.months[0].label, '2026/10');
   });

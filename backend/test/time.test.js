@@ -1,12 +1,12 @@
 // Garante as contas de datas partilhadas (src/time.js): os dias de mudança
-// de hora, o relógio de cada fuso (incluindo a hora repetida de Outubro) e
+// de hora, o relógio de cada fuso (incluindo a hora repetida de outubro) e
 // as conversões de dias.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dayNumOf, isoOfDayNum, shiftDays, dmyToIso, euDstDays, euDstRange, zonedParts } from '../src/time.js';
 
 describe('time.js', () => {
-  it('dias de mudança de hora: último domingo de Março e de Outubro', () => {
+  it('dias de mudança de hora: último domingo de março e de outubro', () => {
     assert.deepEqual(euDstDays(2026), { spring: '2026-03-29', autumn: '2026-10-25' });
     assert.deepEqual(euDstDays(2027), { spring: '2027-03-28', autumn: '2027-10-31' });
     const { start, end } = euDstRange(2026);
@@ -14,7 +14,7 @@ describe('time.js', () => {
     assert.equal(new Date(end).toISOString(), '2026-10-25T01:00:00.000Z');
   });
 
-  it('a hora repetida de Outubro distingue-se pelo offset', () => {
+  it('a hora repetida de outubro distingue-se pelo offset', () => {
     const a = zonedParts(new Date('2026-10-25T00:30:00Z'), 'Europe/Lisbon');
     const b = zonedParts(new Date('2026-10-25T01:30:00Z'), 'Europe/Lisbon');
     assert.equal(a.minutes, b.minutes);

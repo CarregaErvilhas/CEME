@@ -30,7 +30,7 @@ export async function indexNowOnce(sites, { getMeta, setMeta, now = Date.now, ..
 }
 
 // Um pedido por domínio, porque o IndexNow só aceita URLs do domínio do
-// pedido. Uma falha fica no log e não pára nada: o sitemap continua lá.
+// pedido. Uma falha fica no log e não interrompe nada: o sitemap continua lá.
 export async function indexNowSubmit(sites, { fetchImpl = fetch, log = console } = {}) {
   for (const { origin, urls } of sites) {
     const host = new URL(origin).host;

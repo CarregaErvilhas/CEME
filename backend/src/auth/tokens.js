@@ -31,7 +31,7 @@ export function signJwt(payload, secret, ttlSec = 86400) {
 //     token diz `alg: none` (sem assinatura) e uma validação descuidada
 //     aceita-o;
 //   - a assinatura compara-se com `timingSafeEqual`, que demora sempre o
-//     mesmo tempo. Uma comparação normal (`===`) pára no primeiro carácter
+//     mesmo tempo. Uma comparação normal (`===`) detém-se no primeiro carácter
 //     diferente, e medindo esse tempo dava, em teoria, para adivinhar a
 //     assinatura aos bocadinhos.
 export function verifyJwt(token, secret) {

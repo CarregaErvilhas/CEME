@@ -2,7 +2,7 @@
 // vez, a partir de server.js.
 //
 // A ordem importa:
-//   1. o schema do dialecto em uso (seguro de repetir);
+//   1. o schema do dialeto em uso (seguro de repetir);
 //   2. colunas novas em tabelas que já existiam (antes do seed, que as usa;
 //      vê db/migrate.js). Com CEME_SCHEMA_EXTERNAL=1, 1 e 2 não correm aqui:
 //      só se confirma que estão feitos;

@@ -79,7 +79,7 @@ Pesar por **quartos** (e não por dias) torna a previsão comparável com a "Mé
 - **Nenhum `FPB D` para os dias que faltam.** `value = null`: o cartão fica vazio em vez de repetir a média do mês.
 - **Mês já fechado.** É só a média real, e `coverageTo` é o último dia do mês.
 - **Dia publicado a meio.** Se o `cutoff` é amanhã (com ~92 quartos à tarde), esse dia conta como real com os quartos que tem, sem `FPB D`: o futuro só entra para dias depois do `cutoff`.
-- **Mudança de hora.** O peso do dia é o número real de quartos (o último domingo de Outubro pesa 100).
+- **Mudança de hora.** O peso do dia é o número real de quartos (o último domingo de outubro pesa 100).
 - **Uma só fonte de futuro.** Sem interpolações nem curvas: um número publicado por dia, usado tal como vem.
 
 ### O período que o cartão mostra
@@ -120,7 +120,7 @@ Cada linha que `stats.js` recebe (montada em `rebuildDerived`) traz:
 
 ## Frescura
 
-Os dados estão na **base de dados** (`omie_spot`, `omie_daily`, `omie_meta`) e o payload da página guarda-se pronto em `omie_meta`. `GET /v1/omie/stats` (`getStats` em `pipeline.js`) trata de três coisas que o podem deixar desactualizado:
+Os dados estão na **base de dados** (`omie_spot`, `omie_daily`, `omie_meta`) e o payload da página guarda-se pronto em `omie_meta`. `GET /v1/omie/stats` (`getStats` em `pipeline.js`) trata de três coisas que o podem deixar desatualizado:
 
 1. **Os dados** — como nas outras leituras do OMIE, o pedido chama `ensureFresh`: passada uma hora, lança a atualização em segundo plano e responde com o que há, com `stale: true` (o rodapé diz "a atualizar em segundo plano"). É isto que mantém o `omie.cocofree.dev`, que só pede `/stats`, atualizado.
 2. **O dia** — um payload calculado noutro dia de Lisboa tem os cartões errados; nesse caso recalcula-se logo, a partir da BD, sem ir à rede.

@@ -250,7 +250,7 @@ export async function lastMarketDay() {
   return d ? String(d).slice(0, 10) : null;
 }
 
-// Até `n` dias com dados à volta de `fromDay` (para o selector de dias):
+// Até `n` dias com dados à volta de `fromDay` (para o seletor de dias):
 // cerca de metade para trás e o resto para a frente, incluindo `fromDay`.
 export async function recentDays(fromDay, n = 10) {
   const before = Math.floor(n / 2);

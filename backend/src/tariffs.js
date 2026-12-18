@@ -248,7 +248,7 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
   if (t.kind === 'FIXED') {
     // O preço final de um fixo não muda com a hora, só com o período, e o
     // quoteSlices já escolhe o período de cada fatia. Mas pode mudar com o
-    // dia (a TAR nova a 1 de Janeiro): uma fatia depois da meia-noite leva a
+    // dia (a TAR nova a 1 de janeiro): uma fatia depois da meia-noite leva a
     // versão do seu dia. Se o tarifário acabou entretanto, fica a do início.
     // A ativação, o apoio e o IEC são os do início.
     const d = discounted(price, split, discountKwh);

@@ -24,7 +24,7 @@ Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar ess
 
 **Tarifário** — uma oferta de um CEME (ex.: "Cartão EDP Charge (Bi-Horário)"). Um CEME tem vários. Tabela `tariff`.
 
-**OPC** — Operador do Ponto de Carregamento. É o dono do posto (o supermercado, a câmara, a empresa da auto-estrada). Cobra uma tarifa pelo uso do posto, que pode ser por kWh, por minuto, por sessão, ou qualquer combinação destes. **Não está no simulador**: cada OPC tem a sua e muda de posto para posto.
+**OPC** — Operador do Ponto de Carregamento. É o dono do posto (o supermercado, a câmara, a empresa da autoestrada). Cobra uma tarifa pelo uso do posto, que pode ser por kWh, por minuto, por sessão, ou qualquer combinação destes. **Não está no simulador**: cada OPC tem a sua e muda de posto para posto.
 
 **DPC** — Detentor de Ponto de Carregamento. Quem tem um posto privado (em casa ou na empresa) ligado à MOBI.E. Num posto destes não há tarifa OPC, por isso a parte da energia é quase a conta toda.
 
@@ -38,9 +38,9 @@ Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar ess
 
 **Sessão (ou carregamento)** — desde que ligas o carro ao posto até desligares. É a unidade de cobrança: a taxa EGME é paga uma vez por sessão, seja ela de 5 ou de 50 kWh.
 
-**AC / DC** — corrente alternada e corrente contínua. Nos postos **AC** (os "normais", até 22 kW) é o carregador de bordo do carro que converte para DC, e é ele que limita a potência. Nos postos **DC** a conversão é feita no posto, e a energia entra diretamente na bateria.
+**AC / DC** — corrente alterna e corrente contínua. Nos postos **AC** (os "normais", até 22 kW) é o carregador de bordo do carro que converte para DC, e é ele que limita a potência. Nos postos **DC** a conversão é feita no posto, e a energia entra diretamente na bateria.
 
-**Carregamento rápido** — os postos DC de potência alta (50 kW ou mais; os ultra-rápidos passam dos 150 kW). Costumam estar em MT (média tensão) e ter tarifas OPC mais altas.
+**Carregamento rápido** — os postos DC de potência alta (50 kW ou mais; os ultrarrápidos passam dos 150 kW). Costumam estar em MT (média tensão) e ter tarifas OPC mais altas.
 
 **Pagamento ad hoc** — pagar no próprio posto, com cartão bancário ou QR code, sem cartão de nenhum CEME. O regulamento europeu **AFIR** (Alternative Fuels Infrastructure Regulation) obriga os postos novos e os rápidos a aceitá-lo. Nesse caso quem vende a energia é o CEME escolhido pelo posto, não um tarifário que tu escolheste.
 
@@ -60,9 +60,9 @@ Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar ess
 
 ## Unidades
 
-**kWh** (quilowatt-hora) — a unidade de energia. Uma bateria de 60 kWh leva 60 kWh de 0% a 100% (mais algumas perdas de carregamento). Os preços dos CEME são em €/kWh.
+**kWh** (kilowatt-hora) — a unidade de energia. Uma bateria de 60 kWh leva 60 kWh de 0% a 100% (mais algumas perdas de carregamento). Os preços dos CEME são em €/kWh.
 
-**kW** (quilowatt) — a unidade de **potência**: a que velocidade a energia entra. Não confundas com kWh: um posto de 50 kW a carregar durante meia hora mete 25 kWh (na prática menos, porque o carro abranda perto dos 80%). Importa para a conta porque uma tarifa OPC por minuto sai mais cara por kWh num posto (ou num carro) de potência baixa: pagas os mesmos minutos por menos energia.
+**kW** (kilowatt) — a unidade de **potência**: a que velocidade a energia entra. Não confundas com kWh: um posto de 50 kW a carregar durante meia hora mete 25 kWh (na prática menos, porque o carro abranda perto dos 80%). Importa para a conta porque uma tarifa OPC por minuto sai mais cara por kWh num posto (ou num carro) de potência baixa: pagas os mesmos minutos por menos energia.
 
 **MWh** (megawatt-hora) — 1000 kWh. O mercado grossista fala em €/MWh. Para passar para €/kWh, divides por 1000 (100 €/MWh = 0,10 €/kWh).
 
@@ -70,7 +70,7 @@ Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar ess
 
 ## Horários: vazio e fora de vazio
 
-A eletricidade é mais barata quando há menos procura (maior produção de renováveis, ao fim-de-semana). Um tarifário pode ter:
+A eletricidade é mais barata quando há menos procura (maior produção de renováveis, ao fim de semana). Um tarifário pode ter:
 
 - **Simples** — um preço só, a qualquer hora. No código, período `UNICO`.
 - **Bi-horário** — dois preços: **vazio** (menos procura, `VAZIO`) e **fora de vazio** (às vezes chamado "ponta + cheia" nos tri-horário, `FORA_VAZIO`).
@@ -107,7 +107,7 @@ O tempo é a maior fonte de bugs deste projeto. Antes de mexeres em código com 
 - **Instante** — um momento exato, guardado sempre em UTC (`2026-10-25T01:15:00Z`). Nunca se repete.
 - **Hora de relógio** — o que um relógio de parede mostra num fuso (`01:15` em Lisboa). Pode repetir-se ou não existir.
 - **Dia de calendário** (ou dia civil) — `2026-10-25`, num fuso. "Hoje" em Lisboa e "hoje" em UTC nem sempre são o mesmo dia.
-- **Mudança de hora (DST)** — no último domingo de Março a hora adianta (o dia tem 23 h, 92 quartos de hora) e no último domingo de Outubro atrasa (25 h, 100 quartos).
+- **Mudança de hora (DST)** — no último domingo de março a hora adianta (o dia tem 23 h, 92 quartos de hora) e no último domingo de outubro atrasa (25 h, 100 quartos).
 - **Dia de mercado** — o OMIE conta os dias pela hora de Madrid, que está uma hora à frente de Lisboa. O dia de mercado começa às 23:00 de Lisboa da véspera.
 
 ## Termos do código

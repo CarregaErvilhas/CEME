@@ -1,6 +1,6 @@
 -- Schema da BD em PostgreSQL (produção). A versão para dev é schema.sql:
 -- as duas têm de ter sempre as mesmas tabelas e colunas. As diferenças são
--- só de dialecto (SERIAL em vez de AUTOINCREMENT, now() em vez de
+-- só de dialeto (SERIAL em vez de AUTOINCREMENT, now() em vez de
 -- datetime('now'), DATE/TIMESTAMPTZ em vez de TEXT).
 -- Corre em cada arranque; `IF NOT EXISTS` torna-o seguro de repetir.
 -- Para colunas novas em tabelas que já existem, vê db/migrate.js.

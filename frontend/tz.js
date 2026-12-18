@@ -7,9 +7,9 @@
 // a conversão faz-se aqui, com o Intl, nos dois sentidos.
 //
 // Os dias de mudança de hora (dias de 23 e de 25 horas) são o caso que
-// importa: `zoned` resolve uma hora que não existe (a das 01:xx de Março em
+// importa: `zoned` resolve uma hora que não existe (a das 01:xx de março em
 // Lisboa) para o instante a seguir ao salto, e uma hora que existe duas
-// vezes (a das 01:xx de Outubro) para a primeira passagem — ver tz.test.js.
+// vezes (a das 01:xx de outubro) para a primeira passagem — ver tz.test.js.
 (function (root) {
   const TZ = { CONT: 'Europe/Lisbon', MAD: 'Atlantic/Madeira', AZO: 'Atlantic/Azores' };
 

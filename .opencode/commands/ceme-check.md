@@ -4,7 +4,7 @@ description: Verificar se as tarifas CEME publicadas online divergem do seed/DB 
 
 Verificar as tarifas CEME deste repositório.
 
-**Antes de avançar, lê o guia em `.memories/ceme-tarifas-verificacao.md`** (relativo à raiz do repo): tem o método por CEME (curl/imagens/PDF/browser), onde estão os valores de referência (TAR/EGME), os cuidados na extracção e o fluxo de atualização (backup → seed-data.js → BD → testes). A última verificação está no histórico do git do `backend/src/db/seed-data.js`.
+**Antes de avançar, lê o guia em `.memories/ceme-tarifas-verificacao.md`** (relativo à raiz do repo): tem o método por CEME (curl/imagens/PDF/browser), onde estão os valores de referência (TAR/EGME), os cuidados na extração e o fluxo de atualização (backup → seed-data.js → BD → testes). A última verificação está no histórico do git do `backend/src/db/seed-data.js`.
 
 Âmbito para esta corrida: $ARGUMENTS
 

@@ -3,7 +3,7 @@
 // Os outros testes de i18n olham para o texto do ficheiro; este corre o código
 // a sério num contexto isolado (sem browser, com um `document` falso) e
 // chama as funções que desenham cada vista. Apanha erros de JavaScript que
-// os testes de texto não vêem: uma função tapada por uma variável, uma
+// os testes de texto não veem: uma função tapada por uma variável, uma
 // chamada a uma função que já não existe, um "NaN" impresso no ecrã.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -374,7 +374,7 @@ describe('smoke do frontend', () => {
     const h = run(`(() => { loadS(); return vHome(); })()`, `setLang('pt', false);`);
     // O esc() transforma '<' em '&lt;', por isso '<img' / '<script' não podem
     // aparecer crus. "onerror=alert" aparece como texto mesmo quando escapado
-    // (é só texto), por isso não é um indicador de injecção.
+    // (é só texto), por isso não é um indicador de injeção.
     for (const needle of ['<img', '<script', 'onfocus="', 'onerror="', 'onmouseover="']) {
       assert.ok(!h.includes(needle), `payload não escapado encontrado: ${needle}`);
     }

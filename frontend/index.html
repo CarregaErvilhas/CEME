@@ -412,7 +412,7 @@ function i18n(k, vars) {
 const REG = () => Object.fromEntries(Object.entries(REG_DATA).map(([k, v]) => [k, v[L]]));
 const R = () => REG_DATA[S.region][L];
 // As horas mostradas são as do relógio da região do carregamento (é nele que
-// se lêem os períodos), no formato ISO aaaa/mm/dd hh:mm (24h).
+// se leem os períodos), no formato ISO aaaa/mm/dd hh:mm (24h).
 const regionTz = () => CEME_TZ.TZ[S.region] || CEME_TZ.TZ.CONT;
 const locDate = iso => CEME_TZ.toWall(new Date(iso), regionTz());
 const fmtNum = n => L === 'en' ? String(n) : String(n).replace('.', ',');
@@ -1034,8 +1034,8 @@ function svgChart(days, a, b) {
 }
 // Colapsa quartos em faixas contíguas: 10:30, 10:45, 11:00 -> "10:30–11:15".
 // A contiguidade e a ordem vêm do INSTANTE (`utc`), não da hora de relógio:
-// no dia da mudança de hora de Outubro há dois quartos "01:00" (ordenar os
-// rótulos misturava-os), e na de Março o relógio salta das 00:45 para as
+// no dia da mudança de hora de outubro há dois quartos "01:00" (ordenar os
+// rótulos misturava-os), e na de março o relógio salta das 00:45 para as
 // 02:00 sem que haja buraco nenhum.
 function ranges(quarters) {
   const qs = quarters.toSorted((a, b) => (a.utc < b.utc ? -1 : 1));
@@ -1055,7 +1055,7 @@ async function loadQuarters(a, date) {
   if (!a) return;
   try {
     // As horas mostram-se no relógio da região do carregamento, que é onde se
-    // lêem os períodos (vazio/fora).
+    // leem os períodos (vazio/fora).
     const q = await api(`/v1/indexed/quarters?tariff=${a.id}&region=${S.region}&tz=${encodeURIComponent(regionTz())}${S.fix ? '&fixed=' + S.fix : ''}${date ? '&date=' + date : ''}`);
     const byPrice = q.quarters.toSorted((x, y) => x.price - y.price);
     const wins = ranges(byPrice.slice(0, 8));

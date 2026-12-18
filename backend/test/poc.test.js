@@ -139,7 +139,7 @@ describe('quarters CSV defensivo', () => {
     assert.equal(rows[0].day, '2026-10-15');
     assert.equal(rows[0].min, 0);
     assert.equal(rows[95].min, 23 * 60 + 45, 'o último é 23:45');
-    // Os instantes são 15 minutos a apartar e em UTC (Lisboa em Outubro = +1).
+    // Os instantes estão separados por 15 minutos e em UTC (Lisboa em outubro = +1).
     assert.equal(rows[0].utc, '2026-10-14T23:00:00.000Z');
     assert.equal(rows[95].utc, '2026-10-15T22:45:00.000Z');
   });

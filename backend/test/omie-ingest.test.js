@@ -72,7 +72,7 @@ describe('ingestão OMIE — instante e mudança de hora', () => {
     // não se chocam.
     const a = lisbonMidnightUtc('2026-10-25');
     const b = lisbonMidnightUtc('2026-10-26');
-    // O dia 25 de Outubro tem 25 horas: das 00:00 às 00:00 do dia 26.
+    // O dia 25 de outubro tem 25 horas: das 00:00 às 00:00 do dia 26.
     assert.equal((b - a) / 3600000, 25);
     assert.equal(expectedQuartersForLisbonDay('2026-10-25'), 100);
     assert.equal(expectedQuartersForLisbonDay('2026-03-29'), 92);
@@ -127,7 +127,7 @@ describe('ingestão OMIE — a BD', () => {
     assert.ok(rows.length >= 1);
   });
 
-  it('a janela explícita reescreve os dias recentes do TF (não só Dezembro)', async () => {
+  it('a janela explícita reescreve os dias recentes do TF (não só dezembro)', async () => {
     // O ficheiro do TF vai até ao fim do ano. Com a janela explícita, os
     // dias recentes (onde o TF troca estimativas por valores reais) também
     // são reescritos, e não só os últimos dias do ficheiro.
@@ -143,7 +143,7 @@ describe('ingestão OMIE — a BD', () => {
     assert.equal(got['2026-05-10'], 10, 'fora da janela: congela (não reescreve)');
     assert.equal(got['2026-05-19'], 99, 'dentro da janela: revisto');
     assert.equal(got['2026-05-25'], 99, 'dentro da janela: revisto');
-    assert.equal(got['2026-12-29'], 10, 'fora da janela: congela, mesmo sendo Dezembro');
+    assert.equal(got['2026-12-29'], 10, 'fora da janela: congela, mesmo sendo dezembro');
     assert.equal(got['2026-12-30'], 99, 'dia novo: escreve sempre');
   });
 
@@ -161,13 +161,13 @@ describe('ingestão OMIE — a BD', () => {
 });
 
 // O ficheiro do TF está em hora de RELÓGIO de Lisboa. Nos dias de mudança de
-// hora a hora de relógio não é tempo decorrido desde a meia-noite (em Março
-// salta uma hora, em Outubro repete uma). Estes testes usam linhas tal como o
+// hora a hora de relógio não é tempo decorrido desde a meia-noite (em março
+// salta uma hora, em outubro repete uma). Estes testes usam linhas tal como o
 // TF as publica e confirmam que cada uma cai no instante certo.
 describe('TF — hora de relógio → instante, nos dias de mudança de hora', () => {
   const HEAD = 'dia,hora,intervalo,Simples,BD,BS,TD,TS,preco_pt,preco_es';
   const csvDay = (d, rows) => rows.map(([hora, iv], i) => `${d},${hora},${iv},S,V,V,V,V,${10 + i},${10 + i}`);
-  it('Março (29/03/2026): depois do salto 00:59 → 02:00, os instantes continuam seguidos', async () => {
+  it('março (29/03/2026): depois do salto 00:59 → 02:00, os instantes continuam seguidos', async () => {
     const { parseTfQuarters } = await import('../src/omie/tf.js');
     const text = [HEAD, ...csvDay('29/03/2026', [
       ['00:15', '[00:00-00:15['], ['00:30', '[00:15-00:30['], ['00:45', '[00:30-00:45['],
@@ -179,7 +179,7 @@ describe('TF — hora de relógio → instante, nos dias de mudança de hora', (
       '2026-03-29T00:45:00.000Z', '2026-03-29T01:00:00.000Z', '2026-03-29T01:15:00.000Z',
     ]);
   });
-  it('Outubro (25/10/2026): a hora 01:xx repetida dá dois instantes distintos, por ordem', async () => {
+  it('outubro (25/10/2026): a hora 01:xx repetida dá dois instantes distintos, por ordem', async () => {
     const { parseTfQuarters } = await import('../src/omie/tf.js');
     const text = [HEAD, ...csvDay('25/10/2026', [
       ['01:45', '[01:30-01:45['], ['01:00', '[01:45-01:00['], ['01:15', '[01:00-01:15['],

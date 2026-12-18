@@ -160,7 +160,7 @@ Tudo o que é infra (Zerops, DNS, CI) está em [infra.md](infra.md).
     grupo/, fonts/, grupo.js  # gerados por scripts/brand.mjs a partir de brand/
     manifest.webmanifest, sw.js, pwa.js, install.js, install.css, icon-*.png, icon.svg, og.png   # PWA e pré-visualizações
   docs/                       # vê a lista abaixo
-  scripts/                    # extracção de dados (etl-*) e previews
+  scripts/                    # extração de dados (etl-*) e previews
   .github/                    # CI, dependabot, CODEOWNERS
 ```
 

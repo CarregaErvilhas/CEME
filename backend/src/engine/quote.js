@@ -8,7 +8,7 @@ const up2 = (v) => Math.ceil(v * 100 - 1e-9) / 100;
 //
 // "Fixo" quer dizer que o comercializador (o CEME) publica um €/kWh que não
 // depende do mercado. Pode ter um preço só (SIMPLES) ou dois, um para as
-// horas de vazio (noite, fim-de-semana) e outro para fora de vazio (BI_HORARIO).
+// horas de vazio (noite, fim de semana) e outro para fora de vazio (BI_HORARIO).
 //
 // O €/kWh que guardamos é o FINAL, já com a TAR (tarifa de acesso às redes)
 // lá dentro, porque é isso que os CEME publicam. Por isso aqui não se soma

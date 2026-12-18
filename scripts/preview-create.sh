@@ -26,7 +26,7 @@ if [ "$CEME_READONLY" = "1" ]; then
 elif [ "$USE_SNAPSHOT" = "1" ]; then
   : "${PROD_DB_URL:?PROD_DB_URL é obrigatório com USE_SNAPSHOT=1}"
   echo "==> Snapshot da DB de produção"
-  # dump selectivo: sem o OMIE (re-ingerido a pedido; omie_meta tem o ETag da
+  # dump seletivo: sem o OMIE (re-ingerido a pedido; omie_meta tem o ETag da
   # produção) nem credenciais (docs/preview-envs.md)
   # pg_dump "$PROD_DB_URL" --no-owner --no-acl --format=custom --compress=9 \
   #   --exclude-table=omie_spot --exclude-table=omie_daily \

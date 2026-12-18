@@ -73,7 +73,7 @@ describe('tradução dos nomes dos tarifários', () => {
     // Words that mean the translation did not reach that name.
     const sobra = /\b(sócio|scrição|Clientes|Cartão|Bi-Horário|Tarifário|Energia Verde|Mobilidade Elétrica|desconto|pré-pago|pós-pago)\b/;
     const maus = nomes.map(n => [n, en(n)]).filter(([, t]) => sobra.test(t));
-    // "Energia" é catching "AB Energia" e "MEO Energia", que são marcas.
+    // "Energia" apanha "AB Energia" e "MEO Energia", que são marcas.
     maus.pop();
     assert.deepEqual(maus, [], `nomes por traduzir: ${maus.map(m => m[0]).join(', ')}`);
   });

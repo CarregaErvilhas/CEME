@@ -18,11 +18,11 @@ O seed (`backend/src/db/seed.js`) é **convergente**: faz `INSERT ... ON CONFLIC
 Por isso:
 - Preview por seed → deixa o seed correr (comportamento por defeito).
 - Preview por snapshot → `CEME_SKIP_SEED=1` (salta o seed, mantém schema + tar; o snapshot preserva-se).
-- Preview readonly em prod → `CEME_READONLY=1` (salta tudo que escreve).
+- Preview readonly em prod → `CEME_READONLY=1` (salta tudo o que escreve).
 
 ## Copiar dados da produção
 
-Os backups do Zerops não servem para isto: a chave de encriptação é **por projeto**, por isso um backup da produção não se restaura noutro projeto, e o restore é manual (descarregar + `pg_restore`). Faz antes um dump selectivo.
+Os backups do Zerops não servem para isto: a chave de encriptação é **por projeto**, por isso um backup da produção não se restaura noutro projeto, e o restore é manual (descarregar + `pg_restore`). Faz antes um dump seletivo.
 
 **Não** copies a BD inteira. Deixa de fora:
 
@@ -101,7 +101,7 @@ O `zerops.yml` do repo já define build/run. O serviço arranca com seed por omi
 ### 4. Restaurar snapshot (se `USE_SNAPSHOT=1`)
 
 ```sh
-# dump selectivo da produção (readonly) — sem o OMIE (re-ingerido a pedido) nem credenciais
+# dump seletivo da produção (readonly) — sem o OMIE (re-ingerido a pedido) nem credenciais
 pg_dump "$PROD_DB_URL" --no-owner --no-acl --format=custom --compress=9 \
   --exclude-table=omie_spot --exclude-table=omie_daily \
   --exclude-table=omie_meta \
@@ -134,7 +134,7 @@ Se preferires não copiar dados (só leitura da BD de produção):
 
 ### 6. Registar domínio (opcional)
 
-Se quiseres `pr-<N>.ceme.ocarroeletrico.com` em vez do URL default do Zerops:
+Se quiseres `pr-<N>.ceme.ocarroeletrico.com` em vez do URL por omissão do Zerops:
 
 1. Registar o hostname no L7 balancer do projeto preview (API Zerops, `POST .../public-http-routing`), apontando para o serviço `api`, porta 3001.
 2. Criar registo `AAAA` no Cloudflare para `pr-<N>...` → IPv6 do projeto preview, proxy ativo.
@@ -179,7 +179,7 @@ Este procedimento é manual. Automatizá-lo no GitHub Actions obrigava a guardar
 Quando o utilizador pedir "criar preview da PR #N":
 
 1. Ler este documento e `infra.md` §2-3.
-2. Perguntar ao utilizador: snapshot ou seed? readonly prod ou não? domínio custom ou URL default do Zerops?
+2. Perguntar ao utilizador: snapshot ou seed? readonly prod ou não? domínio custom ou URL por omissão do Zerops?
 3. Recolher variáveis em falta (PR_NUMBER, PROD_DB_URL se snapshot) **sem** as escrever em ficheiros do repo.
 4. Executar os passos de `scripts/preview-create.sh` um a um, parando em cada comando destrutivo ou externo para confirmação (os comandos estão comentados no script; vê a nota no topo).
 5. Nunca executar `zcli project delete` ou alterações de DNS sem confirmação explícita.

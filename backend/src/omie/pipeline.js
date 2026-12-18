@@ -269,7 +269,7 @@ async function hasData() {
 // 0,5 s até 5 s: num arranque a frio com muitos pedidos, a BD vê uma consulta
 // de cada vez, não uma por pedido a cada 500 ms. Cada pedido é um registo na
 // lista de espera, com o seu temporizador: ao fim do seu prazo sai da lista e
-// recebe `false`, sem ficar preso à espera dos outros. A consulta pára quando
+// recebe `false`, sem ficar preso à espera dos outros. A consulta termina quando
 // a lista fica vazia.
 const waiters = new Set();
 let polling = null;
@@ -353,7 +353,7 @@ export async function getDaily(days = 60) {
 }
 
 // Os quartos de hora de um dia de Lisboa (para o comparador), mais a lista
-// de dias à volta para o selector.
+// de dias à volta para o seletor.
 export async function getQuarters(lisDay) {
   await ensureFresh();
   const rows = await spotForDay(lisDay);
@@ -367,7 +367,7 @@ let memStats = null;
 
 // GET /v1/omie/stats: o payload da página de estatísticas.
 //
-// Três coisas podem deixá-lo desactualizado, e cada uma tem o seu remédio:
+// Três coisas podem deixá-lo desatualizado, e cada uma tem o seu remédio:
 //   - os dados: ensureFresh() atualiza ao fim de 1 hora;
 //   - o dia: se o payload foi calculado noutro dia de Lisboa, os cartões
 //     "hoje"/"amanhã" estão errados e recalcula-se já, a partir da BD;

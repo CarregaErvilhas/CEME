@@ -589,8 +589,8 @@ export const PROMOS = [
     url: 'https://www.luzigas.pt/app-mobilidade-eletrica/', checked: '2026-10-30',
   },
   {
-    // O regulamento só fala de 2 de Março a 31 de Maio; a página da
-    // promoção, mais recente, diz até 31 de Dezembro.
+    // O regulamento só fala de 2 de março a 31 de maio; a página da
+    // promoção, mais recente, diz até 31 de dezembro.
     id: 'moeve-cepsa-2026-03', ceme: 'moeve',
     name: 'Moeve Preço Único: até 0,50 €/kWh tudo incluído nos postos Moeve/Cepsa (a partir do 2.º kWh; o gow devolve 0,02 €/kWh em saldo)',
     network: 'Cepsa/Moeve', target: 'FINAL', eurKwh: 0.50, from: '2026-03-02', to: '2026-12-31',

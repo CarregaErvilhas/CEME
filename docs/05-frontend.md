@@ -22,7 +22,7 @@ E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (te
 | `GET /sobre`, `GET /about` | página Sobre |
 | `GET /contactos`, `GET /contact` | página Contactos |
 | `GET /privacidade`, `GET /privacy` | página Privacidade (atualiza-a se o site passar a guardar alguma coisa nova no browser) |
-| `GET /grupo`, `GET /group` | os outros sites do grupo O Carro Elétrico (`grupo.html` + `grupo.js`) |
+| `GET /grupo`, `GET /group` | os outros sites do grupo d'O Carro Elétrico (`grupo.html` + `grupo.js`) |
 | `GET /tabela` | tabela em bruto dos tarifários (`noindex, nofollow`, sem links no site) |
 | `GET /omie`, `GET /omie.html` | estatísticas OMIE (e a raiz de `omie.cocofree.dev`) |
 | `GET /api` | guia da API (EN) |
@@ -34,7 +34,7 @@ E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (te
 | `GET /robots.txt`, `/sitemap.xml`, `/llms.txt`, `/<INDEXNOW_KEY>.txt` | ficheiros para motores de busca e assistentes |
 | `GET /manifest.webmanifest` (`/manifest.json`), `/sw.js` (`/service-worker.js`), `/pwa.js`, `/install.js`, `/install.css`, `/icon-*.png` | PWA |
 | `GET /favicon.ico` | o ícone de 32 px (PNG), para quem o pede sem ler o `<link rel="icon">` |
-| `GET /icon.svg` | o ícone das abas em SVG: traz as suas próprias regras `prefers-color-scheme`, por isso escurece com o tema escuro do browser (o Safari ignora-as e mostra o claro). Os PNG continuam a ser o desenho original |
+| `GET /icon.svg` | o ícone dos separadores em SVG: traz as suas próprias regras `prefers-color-scheme`, por isso escurece com o tema escuro do browser (o Safari ignora-as e mostra o claro). Os PNG continuam a ser o desenho original |
 | `GET /.well-known/security.txt` | o contacto para problemas de segurança (RFC 9116), com o `Expires` sempre 180 dias à frente |
 
 JS, CSS e HTML vão com `cache-control: no-cache`: o browser guarda-os mas pergunta sempre ao servidor, por isso nunca fica com uma versão antiga depois de um deploy. Os JS e CSS levam também um `ETag` (o hash do ficheiro), e o que não mudou volta como `304` sem corpo. Os ícones vão com `immutable`.
@@ -45,7 +45,7 @@ As páginas HTML levam ainda os cabeçalhos de segurança de `PAGE_SECURITY` (`b
 
 Cada interface tem um link para a outra. Quando abres `/assistente` ou `/simulador`, o **servidor** grava a escolha num cookie (`ceme_ui`, 1 ano, `Path=/`, `SameSite=Lax`, e `Secure` quando o pedido veio por https). A rota `/` só **lê** o cookie, nunca o escreve, por isso quem chega pela primeira vez vê sempre o assistente.
 
-Ser um cookie lido pelo servidor (e não `localStorage` lido por JS) faz com que `GET /` responda logo com a página certa, sem piscar nem redireccionar, e funcione mesmo sem JavaScript. Um valor desconhecido no cookie dá o assistente.
+Ser um cookie lido pelo servidor (e não `localStorage` lido por JS) faz com que `GET /` responda logo com a página certa, sem piscar nem redirecionar, e funcione mesmo sem JavaScript. Um valor desconhecido no cookie dá o assistente.
 
 ## O assistente
 
@@ -138,7 +138,7 @@ As regras da comparação estão em `backend/src/engine/compare.js`:
 - a taxa de ativação fica de fora (cobra-se uma vez, não por quarto);
 - um período sem preço no fixo dá `null`, nunca 0.
 
-As faixas de quartos seguidos ("10:30–12:30") calculam-se pelo instante (`ranges()`), por causa da hora repetida de Outubro.
+As faixas de quartos seguidos ("10:30–12:30") calculam-se pelo instante (`ranges()`), por causa da hora repetida de outubro.
 
 O gráfico de 60 dias usa uma cópia da fórmula dos indexados escrita no browser (`idxPrice`). O `formula.test.js` garante que dá o mesmo que o motor: se mudares uma, muda a outra.
 
@@ -146,7 +146,7 @@ O gráfico de 60 dias usa uma cópia da fórmula dos indexados escrita no browse
 
 Alguns tarifários têm uma nota (`tariff_version.notes`). Chega do servidor como um **código** (ex.: `AC_DC_FLAT`) e é traduzida no browser (`NOTE_KEY`); um código desconhecido mostra-se tal e qual. A nota aparece em três sítios: tooltip no nome, um badge visível no cartão e uma linha no detalhe da conta. Tem de se ler sem passar o rato.
 
-Hoje só os tarifários `myAtlante (AC)` da Atlante têm nota: o preço é o dos postos AC (corrente alternada); nos postos DC o CEME tem um preço com a tarifa do posto incluída, que o simulador não calcula.
+Hoje só os tarifários `myAtlante (AC)` da Atlante têm nota: o preço é o dos postos AC (corrente alterna); nos postos DC o CEME tem um preço com a tarifa do posto incluída, que o simulador não calcula.
 
 ### A etiqueta "média OMIE da sessão" (`billing`)
 
@@ -242,7 +242,7 @@ Testado em `backend/test/i18n.test.js`: casos fixos, marcas intactas, nenhum nom
 
 ## Testes do frontend
 
-`backend/test/frontend-smoke.test.js` corre o script do simulador num contexto isolado (sem browser, com um `document` falso) e chama as funções que desenham cada vista (`vHome()`, `vCmp()`, `badges()`, `detail()`, `renderFavModal()`). Apanha erros de JavaScript que os testes de texto não vêem. O `assistente-smoke.test.js` faz o mesmo para o assistente. Se criares um script partilhado novo, tens de o carregar também nesses testes.
+`backend/test/frontend-smoke.test.js` corre o script do simulador num contexto isolado (sem browser, com um `document` falso) e chama as funções que desenham cada vista (`vHome()`, `vCmp()`, `badges()`, `detail()`, `renderFavModal()`). Apanha erros de JavaScript que os testes de texto não veem. O `assistente-smoke.test.js` faz o mesmo para o assistente. Se criares um script partilhado novo, tens de o carregar também nesses testes.
 
 ## PWA
 
