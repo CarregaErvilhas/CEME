@@ -16,7 +16,7 @@ const periods = (q) => q.slices.map(s => s.period);
 const cents = (x) => Math.round(x * 100);
 
 describe('quoteSlices', () => {
-  it('uma fatia é exactamente o quoteFixed', () => {
+  it('uma fatia é exatamente o quoteFixed', () => {
     for (const at of ['2026-10-21T12:00:00Z', '2026-10-21T23:00:00Z', '2026-03-29T01:30:00Z']) {
       for (const region of ['CONT', 'MAD', 'AZO']) {
         for (const kwh of [0.1, 7.3, 56.8]) {
@@ -185,7 +185,7 @@ describe('quoteOne com profile (fixo)', () => {
   const profile = ['2026-12-31T23:45:00Z', '2027-01-01T00:00:00Z'].map(at => ({ at: new Date(at), kwh: 10 }));
   const quote = (next, extra) => quoteOne(t, { at: profile[0].at, day: '2026-12-31', kwh: 20, region: 'CONT', profile, ...extra }, pricing(next));
 
-  it('depois da meia-noite, o preço da versão do dia novo; a activação é a do início', () => {
+  it('depois da meia-noite, o preço da versão do dia novo; a ativação é a do início', () => {
     const q = quote(2);
     assert.deepEqual(q.slices.map(s => s.final), [0.2, 0.1]);
     assert.equal(q.parts.activation, 0.11);

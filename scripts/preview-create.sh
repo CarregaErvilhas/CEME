@@ -10,7 +10,7 @@ DOMAIN="${DOMAIN:-}"
 USE_SNAPSHOT="${USE_SNAPSHOT:-0}"
 CEME_READONLY="${CEME_READONLY:-0}"
 
-echo "==> Criar projecto Zerops: $PROJECT_NAME"
+echo "==> Criar projeto Zerops: $PROJECT_NAME"
 # zcli project create "$PROJECT_NAME"
 echo "    (comando comentado: descomentar após validar zcli version)"
 # export ZEROPS_PROJECT_ID=...

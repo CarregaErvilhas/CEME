@@ -1,6 +1,6 @@
 # Infra — CEME v2 no Zerops + Cloudflare
 
-Aqui está a infraestrutura do CEME: onde corre o serviço, como chega lá o código, o DNS e o CI. O que é comum aos projectos do grupo está no repositório [Architecture](https://github.com/CarregaErvilhas/Architecture), em inglês: [como se expõe um serviço Zerops](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/zerops-exposure.md) e [as regras da zona Cloudflare](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/cloudflare-zone.md).
+Aqui está a infraestrutura do CEME: onde corre o serviço, como chega lá o código, o DNS e o CI. O que é comum aos projetos do grupo está no repositório [Architecture](https://github.com/CarregaErvilhas/Architecture), em inglês: [como se expõe um serviço Zerops](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/zerops-exposure.md) e [as regras da zona Cloudflare](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/cloudflare-zone.md).
 
 Visão geral:
 
@@ -17,10 +17,10 @@ GitHub Actions ──► só corre os testes
 ## 1. Princípios
 
 - **Um serviço serve tudo.** O `api` (Node.js) serve a API em `/v1/*` e o frontend em `/`.
-- **A base de dados é PostgreSQL gerido pelo Zerops.** O seed só preenche uma BD vazia e actualiza os tarifários; a fonte de verdade é a BD.
+- **A base de dados é PostgreSQL gerido pelo Zerops.** O seed só preenche uma BD vazia e atualiza os tarifários; a fonte de verdade é a BD.
 - **Os preços do OMIE ficam na BD** (`omie_spot`, `omie_daily`, `omie_meta`): sobrevivem aos deploys e são partilhados entre instâncias. Só os CSV do TF ficam em disco, como cache descartável. Não há Redis nem outra cache gerida.
-- **Os tarifários actualizam-se pelo seed** (e por verificação com um agente; vê `.opencode/commands/ceme-check.md`). Não há painel de administração.
-- **DNS na Cloudflare**, com proxy activo e a origem em IPv6 no Zerops.
+- **Os tarifários atualizam-se pelo seed** (e por verificação com um agente; vê `.opencode/commands/ceme-check.md`). Não há painel de administração.
+- **DNS na Cloudflare**, com proxy ativo e a origem em IPv6 no Zerops.
 - **Nenhuma credencial do Zerops no GitHub.**
 
 ---
@@ -34,7 +34,7 @@ A configuração do runtime está em `zerops.yml`; a criação dos serviços em 
 | `api` | nodejs | 24 | `backend/src/server.js`: serve frontend + API na porta 3001 |
 | `db` | postgresql | 18 | a BD (tabelas em `docs/01-modelo-dados.md`) |
 
-Todos os serviços estão na mesma rede privada do projecto. O `api` chega ao `db` pelo nome interno (`db`), com duas ligações: `DATABASE_APP_URL` (a role `ceme_app`, só DML, a do processo da API) e `DATABASE_MIGRATE_URL` (a role dona, só nos `initCommands`). Vê «Privilégios da base de dados».
+Todos os serviços estão na mesma rede privada do projeto. O `api` chega ao `db` pelo nome interno (`db`), com duas ligações: `DATABASE_APP_URL` (a role `ceme_app`, só DML, a do processo da API) e `DATABASE_MIGRATE_URL` (a role dona, só nos `initCommands`). Vê «Privilégios da base de dados».
 
 Para criares os serviços de raiz: `zcli project service-import zerops-import.yaml -P <project-id>`. O `JWT_SECRET` do `api` é gerado nesse import (`<@generateRandomString(<32>)>`, precisa de `#yamlPreprocessor=on`).
 
@@ -47,7 +47,7 @@ Deploy à mão, só em último recurso: `zcli push api --setup api` na raiz do r
 | `api` | 1 CPU / 0,25 GB / 1 GB disco | 2 CPU / 1 GB / 5 GB | 1 a 2 |
 | `db` | 1 CPU / 0,25 GB / 1 GB disco | 2 CPU / 1 GB / 5 GB | 1 (`single`) |
 
-Todos em `SHARED`, `startCpuCoreCount: 1`. Os máximos estão fixados por API (`PUT /service-stack/{id}/autoscaling`) porque, sem isso, o `db` herda um tecto de 8 vCPU / 48 GB / 250 GB. Paga-se pelo uso, mas o disco nunca encolhe.
+Todos em `SHARED`, `startCpuCoreCount: 1`. Os máximos estão fixados por API (`PUT /service-stack/{id}/autoscaling`) porque, sem isso, o `db` herda um teto de 8 vCPU / 48 GB / 250 GB. Paga-se pelo uso, mas o disco nunca encolhe.
 
 ```json
 { "customAutoscaling": { "verticalAutoscaling": {
@@ -96,7 +96,7 @@ O que acontece num deploy:
 
 1. O build corre num container temporário; o `api` em produção não mexe.
 2. O resultado vai para o armazenamento interno do Zerops.
-3. O container novo arranca **ao lado** do actual (`temporaryShutdown: false`; `maxContainerCount: 2` dá espaço aos dois).
+3. O container novo arranca **ao lado** do atual (`temporaryShutdown: false`; `maxContainerCount: 2` dá espaço aos dois).
 4. O readiness check pergunta a `/readyz` no container novo: 200 só quando o processo **e a BD** respondem.
 5. Se passar, o novo entra no balanceador e o antigo sai e é apagado.
 6. Se não passar em 120 s, o novo é apagado, a versão fica `DEPLOY_FAILED` e **a anterior continua a servir**. Um deploy mau não deita o site abaixo.
@@ -157,9 +157,9 @@ Uma tabela nova nos schemas tem de entrar em `grants.postgres.sql` (ou na lista 
 
 Com `CEME_SCHEMA_EXTERNAL=1` o `boot.js` não faz DDL: só confirma que as tabelas e as colunas de `ADDED_COLUMNS` existem e recusa-se a arrancar se faltar alguma (com `migrate-cli` não corrido, o deploy falha no readiness e a versão anterior continua a servir). Sem a variável (dev, testes, SQLite) o arranque faz tudo.
 
-#### Criar a role `ceme_app` (projecto novo, ou para lhe trocar a palavra-passe)
+#### Criar a role `ceme_app` (projeto novo, ou para lhe trocar a palavra-passe)
 
-Em produção já está feito: o `zerops.yml` corre o `migrate-cli` nos `initCommands` e a API liga com a `DATABASE_APP_URL`, uma variável secreta do serviço `api`. Sem ela, a API não tem BD e o deploy chumba no readiness (a versão anterior continua a servir). Num projecto novo, ou para rodar a palavra-passe, segue estes passos.
+Em produção já está feito: o `zerops.yml` corre o `migrate-cli` nos `initCommands` e a API liga com a `DATABASE_APP_URL`, uma variável secreta do serviço `api`. Sem ela, a API não tem BD e o deploy chumba no readiness (a versão anterior continua a servir). Num projeto novo, ou para rodar a palavra-passe, segue estes passos.
 
 Cada passo seguinte é seguro de interromper. Variáveis secretas ficam como **Secret** na consola do Zerops; nunca as imprimas nem as cole em chats.
 
@@ -214,11 +214,11 @@ E no `psql` com a role dona: `SELECT usename, count(*) FROM pg_stat_activity GRO
 
 O schema (`CREATE TABLE IF NOT EXISTS`) **não acrescenta colunas** a tabelas que já existem, e a BD de produção já tem todas. Uma coluna nova numa tabela existente tem de entrar também em `ADDED_COLUMNS` (`db/migrate.js`), que o `migrate-cli` aplica nos `initCommands`. Se te esqueceres, o arranque da API não a encontra, recusa-se a arrancar e o deploy chumba no readiness (a versão anterior continua a servir). O procedimento está em `docs/08-sqlite-postgres.md` («Para acrescentares uma coluna»).
 
-### Actualizar o Postgres (recriar o `db`)
+### Atualizar o Postgres (recriar o `db`)
 
-O `db` é `postgresql:single`, e o Zerops **não actualiza** um serviço `single`: fica na versão menor com que foi criado, sem patches de segurança. Para passares para a versão menor mais recente tens de criar o serviço de novo e repor os dados. (Num serviço HA o Zerops troca os containers um a um, mas o projecto fica em `single` por custo; a BD só se alcança pela rede privada, por isso o risco de ficar atrás é pequeno.)
+O `db` é `postgresql:single`, e o Zerops **não atualiza** um serviço `single`: fica na versão menor com que foi criado, sem patches de segurança. Para passares para a versão menor mais recente tens de criar o serviço de novo e repor os dados. (Num serviço HA o Zerops troca os containers um a um, mas o projeto fica em `single` por custo; a BD só se alcança pela rede privada, por isso o risco de ficar atrás é pequeno.)
 
-Fá-lo quando sair um aviso de segurança do PostgreSQL que te afecte, e de vez em quando mesmo sem aviso. Conta com **alguns minutos sem API**: o serviço novo tem de se chamar `db` (o `zerops.yml` lê `${db_connectionString}` e a `DATABASE_APP_URL` aponta ao host `db`), e dois serviços não podem ter o mesmo nome, por isso o antigo sai antes de o novo entrar.
+Fá-lo quando sair um aviso de segurança do PostgreSQL que te afete, e de vez em quando mesmo sem aviso. Conta com **alguns minutos sem API**: o serviço novo tem de se chamar `db` (o `zerops.yml` lê `${db_connectionString}` e a `DATABASE_APP_URL` aponta ao host `db`), e dois serviços não podem ter o mesmo nome, por isso o antigo sai antes de o novo entrar.
 
 Precisas de acesso à rede privada (`zcli vpn up`; troca o host `db` dos URLs pelo que a VPN resolver) e de um `psql`/`pg_dump` da **mesma versão maior** que o serviço. Como na criação da `ceme_app`: credenciais com `read -rs`, nunca impressas nem coladas em chats.
 
@@ -227,7 +227,7 @@ Precisas de acesso à rede privada (`zcli vpn up`; troca o host `db` dos URLs pe
 2. **Fazer o dump** (o `connectionString` do `db` está nas variáveis do serviço, na consola):
 
    ```bash
-   read -rs OLD_URL                     # connectionString do db actual
+   read -rs OLD_URL                     # connectionString do db atual
    psql "$OLD_URL" -Atc "SELECT version()"
    psql "$OLD_URL" -Atc "SELECT relname, n_live_tup FROM pg_stat_user_tables ORDER BY 1" > antes.txt
    pg_dump "$OLD_URL" -Fc --no-owner --no-privileges -f ceme.dump
@@ -267,7 +267,7 @@ Depois confirma os limites de recursos (`GET /service-stack/{id}`, «Recursos» 
 
 O `n_live_tup` é uma estimativa e pode vir a 0 logo a seguir à reposição; corre `ANALYZE;` no `psql` antes do segundo `SELECT` se o `diff` mostrar diferenças.
 
-7. **Recriar a `ceme_app`** com uma palavra-passe nova: passos 1 a 4 de «Criar a role `ceme_app`», com `MAIN_URL="$NEW_URL"`. O passo 4 actualiza a `DATABASE_APP_URL` do `api`.
+7. **Recriar a `ceme_app`** com uma palavra-passe nova: passos 1 a 4 de «Criar a role `ceme_app`», com `MAIN_URL="$NEW_URL"`. O passo 4 atualiza a `DATABASE_APP_URL` do `api`.
 
 8. **Descongelar e fazer deploy.** Tira a `CEME_READONLY` do `api` e faz um deploy (consola, ou `zcli push api --setup api`), para os `initCommands` correrem o `migrate-cli` contra o `db` novo e o processo ler a `DATABASE_APP_URL` nova. Um reinício não chega: não corre os `initCommands`.
 
@@ -297,7 +297,7 @@ O procedimento é o comum, em [How a Zerops service is exposed](https://github.c
 | Região do Zerops (host da API) | `prg1` |
 | Caminho para verificar | `/healthz` |
 
-As duas zonas têm `ssl: strict`, `ipv6: on` e `always_use_https: on`, e a Cloudflare acrescenta o HSTS (`Strict-Transport-Security`) às respostas. As regras da zona `ocarroeletrico.com` que afectam outros projectos estão em [Cloudflare: zone-wide rules](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/cloudflare-zone.md). Os outros cabeçalhos de segurança das páginas (CSP e companhia) põe-nos o servidor (`PAGE_SECURITY` em `backend/src/http/pages.js`).
+As duas zonas têm `ssl: strict`, `ipv6: on` e `always_use_https: on`, e a Cloudflare acrescenta o HSTS (`Strict-Transport-Security`) às respostas. As regras da zona `ocarroeletrico.com` que afetam outros projetos estão em [Cloudflare: zone-wide rules](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/cloudflare-zone.md). Os outros cabeçalhos de segurança das páginas (CSP e companhia) põe-nos o servidor (`PAGE_SECURITY` em `backend/src/http/pages.js`).
 
 ### O CSP e o que a Cloudflare injecta
 
@@ -320,7 +320,7 @@ curl -s -o /dev/null -D - -X POST https://ceme.ocarroeletrico.com/v1/session | g
 
 O primeiro pedido de cada rede tem de mostrar `9`. Se o segundo mostrar `8`, o contador é partilhado e o valor está errado.
 
-O valor só é de confiança com a [Access Policy](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/zerops-exposure.md#access-policy) activa (`defaultPolicy: deny`): sem ele, quem vá directo à origem escreve o `X-Forwarded-For` que quiser. E se a variável estiver também definida na GUI do serviço, as duas têm de dizer o mesmo.
+O valor só é de confiança com a [Access Policy](https://github.com/CarregaErvilhas/Architecture/blob/main/Docs/zerops-exposure.md#access-policy) ativa (`defaultPolicy: deny`): sem ele, quem vá direto à origem escreve o `X-Forwarded-For` que quiser. E se a variável estiver também definida na GUI do serviço, as duas têm de dizer o mesmo.
 
 ---
 
@@ -352,22 +352,22 @@ Notas:
 - A integração só se vê na API do **serviço** (`GET /service-stack/{id}` → `githubIntegration`). O endpoint `external-repository-integration-status` responde `githubAuthorizationRequired` a quem não for a conta que autorizou o GitHub; não quer dizer que esteja avariada.
 - Ligar o GitHub faz-se na interface web do Zerops: o OAuth só aceita o endereço de retorno `https://app.zerops.io/`.
 
-Porque não `zcli push` no CI: obrigava a guardar um token do Zerops no GitHub. Mesmo um token limitado ao projecto é uma credencial de longa duração, que dá acesso de leitura a variáveis sensíveis (`JWT_SECRET`, `DATABASE_URL`) e aos backups, guardada onde qualquer pessoa com push a `main` a consegue ler. O Zerops ainda não tem tokens de curta duração (OIDC). Com o webhook, não há credencial nenhuma no GitHub. O que garante que nada chega a `main` sem testes verdes é a protecção do `main` (4.3).
+Porque não `zcli push` no CI: obrigava a guardar um token do Zerops no GitHub. Mesmo um token limitado ao projeto é uma credencial de longa duração, que dá acesso de leitura a variáveis sensíveis (`JWT_SECRET`, `DATABASE_URL`) e aos backups, guardada onde qualquer pessoa com push a `main` a consegue ler. O Zerops ainda não tem tokens de curta duração (OIDC). Com o webhook, não há credencial nenhuma no GitHub. O que garante que nada chega a `main` sem testes verdes é a proteção do `main` (4.3).
 
 ### 4.2.1 Aviso ao IndexNow depois do deploy
 
 Com `INDEXNOW: "on"` (no `zerops.yml`), um minuto depois de arrancar o processo envia ao IndexNow os URLs do sitemap de cada domínio público (`backend/src/http/indexnow.js`). Só avisa se nenhuma instância o fez nas últimas 6 horas (a hora fica em `omie_meta`, chave `indexnow_at`): um restart ou um scale-out não repete o aviso. É assim que o Bing sabe que há páginas novas sem esperar pelo rastreio. A chave é pública e é servida em `/<chave>.txt`. Uma falha só aparece no log. Em local e nas previews a variável não está definida, por isso não se envia nada.
 
-### 4.3 Protecção do `main`
+### 4.3 Proteção do `main`
 
 Feita com um **ruleset** do GitHub (e não com a branch protection clássica: os rulesets juntam-se por camadas, têm lista de bypass e vê-os quem lê o repositório):
 
 - alvo `main`, `enforcement: active`;
-- `required_status_checks`: o check `test`, com `strict_required_status_checks_policy: true` (o ramo tem de estar actualizado com o `main`);
+- `required_status_checks`: o check `test`, com `strict_required_status_checks_policy: true` (o ramo tem de estar atualizado com o `main`);
 - `pull_request` com `required_review_thread_resolution: true`: **qualquer conversa de review por resolver bloqueia o merge**. Até uma sugestão esquecida do próprio autor. Resolves pela API com `mutation { resolveReviewThread(input:{threadId:"..."}) }`;
 - `non_fast_forward` e `deletion`: sem force-push nem apagar o ramo.
 
-Sem isto, um push directo a `main` (ou um merge com testes vermelhos) chegava ao Zerops e ia para produção.
+Sem isto, um push direto a `main` (ou um merge com testes vermelhos) chegava ao Zerops e ia para produção.
 
 ### 4.4 Segredos
 
@@ -379,7 +379,7 @@ Sem isto, um push directo a `main` (ou um merge com testes vermelhos) chegava ao
 
 ### 4.6 Dependências e dono
 
-- `.github/dependabot.yml`: npm e GitHub Actions, semanal, com um intervalo mínimo entre actualizações. As actions do `ci.yml` estão fixadas por SHA (com a versão em comentário), que o Dependabot também actualiza.
+- `.github/dependabot.yml`: npm e GitHub Actions, semanal, com um intervalo mínimo entre atualizações. As actions do `ci.yml` estão fixadas por SHA (com a versão em comentário), que o Dependabot também atualiza.
 - `.github/CODEOWNERS`: um dono para o repositório todo.
 
 ---

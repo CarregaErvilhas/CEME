@@ -77,7 +77,7 @@ describe('dicionário partilhado (strings.js)', () => {
 
   // A regra "se as duas páginas dizem o mesmo, vive em common" só se mantém se
   // houver um teste a apanhar os duplicados — texto igual em duas chaves de
-  // sítios diferentes é exactamente o divórcio que se quer evitar.
+  // sítios diferentes é exatamente o divórcio que se quer evitar.
   it('não há texto repetido entre sítios diferentes', () => {
     const iguais = [];
     for (const l of LANGS) {

@@ -18,7 +18,7 @@ describe('pickComponents: coerência por versão', () => {
     assert.throws(() => pickComponents([r('VAZIO', 0.11), r('FORA_VAZIO', 0.12)]), /divergentes/);
   });
 
-  // Uma linha com NULL não pode apagar a taxa de activação já vista.
+  // Uma linha com NULL não pode apagar a taxa de ativação já vista.
   it('NULL depois de um valor também é divergência (não zera a EGME)', async () => {
     const out = pickComponents([r('VAZIO', 0.1088), { period: 'FORA_VAZIO', energy_eur_kwh: 0.1, activation_eur: null, support_eur: 0, iec_eur_kwh: 0.001 }]);
     assert.equal(out.act, 0.1088);   // nunca se apaga com NULL
@@ -58,9 +58,9 @@ describe('seed: distingue variantes', () => {
   });
 });
 
-describe('auditoria EGME (tarifa de activação)', () => {
+describe('auditoria EGME (tarifa de ativação)', () => {
   const fresh = seededDb;
-  // CEMEs que não cobram EGME. Todos os restantes devem ter uma activação > 0.
+  // CEMEs que não cobram EGME. Todos os restantes devem ter uma ativação > 0.
   const SEM_EGME = new Set(['miio']);
 
   it('o valor legal é o do dia do carregamento; só os de anos anteriores contam como atrasados', () => {

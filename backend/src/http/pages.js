@@ -76,7 +76,7 @@ const STATIC = {
   '/og.png': { file: 'og.png', headers: ICON, missing: 404 },
   // Browsers, leitores de feeds e crawlers pedem /favicon.ico sem olhar para o
   // <link rel="icon"> das páginas. Sem esta rota caía na API e levava um 401.
-  // Um PNG servido neste caminho é aceite por todos os browsers actuais.
+  // Um PNG servido neste caminho é aceite por todos os browsers atuais.
   '/favicon.ico': { file: 'icon-32.png', headers: ICON, missing: 404 },
   // A fonte Nunito, carregada pelo @font-face das páginas, com a licença OFL ao
   // lado (quem serve a fonte serve a licença).

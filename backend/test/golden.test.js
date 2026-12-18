@@ -79,7 +79,7 @@ describe('golden: cenário regulatório (EGME 2026 legal em vigor)', () => {
   // 0,1088 (Regul. ERSE 7/2026). O seed fica com o PUBLISHED e a API marca
   // `activation_stale`; aqui congela-se o total QUE O CENÁRIO legal daria
   // (8,31 − 8,25 = 0,06 ≈ (0,1572 − 0,1088) × 1,23) — em qualquer dos
-  // sentidos da actualização. Um CEME que passe a publicar o valor legal sai
+  // sentidos da atualização. Um CEME que passe a publicar o valor legal sai
   // desta lista.
   const EGME_2026 = 0.1088;
   for (const [id, scenarioTotal, scenarioKwh] of [
@@ -229,7 +229,7 @@ describe('cobertura do seed', () => {
     assert.equal(fv('miio-bt-miioonebi', '2026-11-30'), 0.2892);
     assert.equal(fv('miio-bt-miioonebi-2', '2026-12-01'), 0.3192);
     assert.equal(fv('miio-mt-miioonebi', '2026-12-01'), 0.2812);
-    // A activação e o IEC não mudam.
+    // A ativação e o IEC não mudam.
     const nov = quoteFromDb(db, 'miio-bt-miiobihor', { at: at('2026-11-30') });
     const dez = quoteFromDb(db, 'miio-bt-miiobihor', { at: at('2026-12-01') });
     assert.deepEqual([dez.act, dez.iec], [nov.act, nov.iec]);
@@ -421,7 +421,7 @@ describe('cobertura do seed', () => {
   });
 
   it('a EGME só falta no miio', async () => {
-    // Os indexados também têm de levar a taxa de activação do seed.
+    // Os indexados também têm de levar a taxa de ativação do seed.
     const db = await seeded();
     const sem = db.prepare(`SELECT DISTINCT t.ceme_id FROM tariff t
       JOIN tariff_version v ON v.tariff_id=t.id JOIN price_component pc ON pc.tariff_version_id=v.id

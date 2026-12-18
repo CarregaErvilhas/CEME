@@ -3,7 +3,7 @@
 // A página não tinha testes: o código só corria num browser, e a lista de
 // resultados é a parte que mais depressa parte (filtros, formatação, chaves de
 // tradução). Aqui corre-se o ficheiro num contexto isolado e chamam-se as
-// vistas directamente — incluindo o filtro de populares, que faltava face ao
+// vistas diretamente — incluindo o filtro de populares, que faltava face ao
 // simulador completo.
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';

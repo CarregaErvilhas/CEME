@@ -21,7 +21,7 @@ E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (te
 | `GET /index.html` | o mesmo que `/` |
 | `GET /sobre`, `GET /about` | página Sobre |
 | `GET /contactos`, `GET /contact` | página Contactos |
-| `GET /privacidade`, `GET /privacy` | página Privacidade (actualiza-a se o site passar a guardar alguma coisa nova no browser) |
+| `GET /privacidade`, `GET /privacy` | página Privacidade (atualiza-a se o site passar a guardar alguma coisa nova no browser) |
 | `GET /grupo`, `GET /group` | os outros sites do grupo O Carro Elétrico (`grupo.html` + `grupo.js`) |
 | `GET /tabela` | tabela em bruto dos tarifários (`noindex, nofollow`, sem links no site) |
 | `GET /omie`, `GET /omie.html` | estatísticas OMIE (e a raiz de `omie.cocofree.dev`) |
@@ -63,7 +63,7 @@ As respostas ficam em `sessionStorage['ceme:wizard']` (sobrevivem a um reload, d
 Duas vistas, também pelo hash:
 
 - `#/` — o ranking (`POST /v1/simulate`): energia em kWh ou pela bateria, região, data e hora do carregamento, pesquisa e filtros (verde, populares, sem condições, favoritos), o aviso de âmbito e o detalhe da conta de cada tarifário. «Populares» vem ligado por omissão; o estado guardado em `localStorage['ceme:S']` só o desliga se fores tu a mexer-lhe (`popularPicked`). Nas primeiras visitas o botão faz uma animação curta quando aparece no ecrã, para mostrar que se pode desligar (`popHint`, contador em `localStorage['ceme:popHint']`).
-- `#/comparar` — indexado vs fixo: o preço actual lado a lado, um gráfico de 60 dias e a tabela de quartos de hora com o preço do indexado **e do fixo**, marcando onde cada um ganha.
+- `#/comparar` — indexado vs fixo: o preço atual lado a lado, um gráfico de 60 dias e a tabela de quartos de hora com o preço do indexado **e do fixo**, marcando onde cada um ganha.
 
 O comparador ignora a pesquisa e os filtros (verde, com condições, favoritos): é uma ferramenta para comparar dois tarifários quaisquer, não uma vista filtrada. A escolha guarda-se por `ceme|nome` e não por `id`, porque o `id` muda entre BT e MT e o tarifário é o mesmo.
 
@@ -71,11 +71,11 @@ O comparador ignora a pesquisa e os filtros (verde, com condições, favoritos):
 
 Uns controlos mudam o número (e têm de pedir ao servidor), outros só mudam o que se mostra. A regra, em `route()`:
 
-| controlo | acção | porquê |
+| controlo | ação | porquê |
 |---|---|---|
 | modo kWh ⇄ bateria | `refresh()` | muda a energia, logo o preço |
 | valor de kWh, capacidade | `refresh()` | idem |
-| slider mín/máx (a arrastar) | actualiza **só** os números que dependem dele | redesenhar tudo substituía o próprio slider a meio do gesto |
+| slider mín/máx (a arrastar) | atualiza **só** os números que dependem dele | redesenhar tudo substituía o próprio slider a meio do gesto |
 | slider mín/máx (ao largar) | `refresh()` | o gesto acabou |
 | região | `refresh()` | muda o IVA e os horários |
 | BT ⇄ MT | `route()` | a resposta já traz as duas variantes; só muda qual se mostra |
@@ -85,11 +85,11 @@ Uns controlos mudam o número (e têm de pedir ao servidor), outros só mudam o 
 
 ### Funcionalidades
 
-- **Energia:** kWh directo ou bateria (capacidade + % mínima e máxima). O valor efectivo é `effKwh()`; é esse que aparece em todo o lado, nunca o `S.kwh` cru. No ecrã sai sempre com **uma casa decimal** (`kwhTxt()`); o valor bruto só vai para as contas. O campo de edição fica cru, para poderes escrever `40` e não `40,0`.
+- **Energia:** kWh direto ou bateria (capacidade + % mínima e máxima). O valor efetivo é `effKwh()`; é esse que aparece em todo o lado, nunca o `S.kwh` cru. No ecrã sai sempre com **uma casa decimal** (`kwhTxt()`); o valor bruto só vai para as contas. O campo de edição fica cru, para poderes escrever `40` e não `40,0`.
 - **Data e hora:** formato `aaaa/mm/dd hh:mm` (24 h), escrito e mostrado no **relógio da região** do carregamento (`frontend/tz.js`, funções `fromWall`/`toWall`). Nos dias de mudança de hora, uma hora que não existe passa para depois do salto e uma hora repetida fica na primeira passagem (testes em `tz.test.js`). Por omissão é "agora"; se o relógio do browser estiver desviado mais de 5 minutos, usa a hora do servidor. O assistente usa as mesmas funções.
 - **OMIE de referência:** por omissão, as médias de vazio/fora de vazio por ciclo do último dia **completo** de `/v1/omie/daily`. No ranking, em automático, e sempre no assistente, a web manda também `useSpot` e cada indexado é cotado ao quarto de hora do carregamento. O slider do comparador desliga o automático e passa a valer para todos.
 - **Ramal (BT/MT):** a tensão escolhida no cartão de energia. `dedupByRamal()` deixa uma entrada por `ceme|nome`, na variante dessa tensão. É a mesma função no ranking, no modal de favoritos e no comparador.
-- **A conta linha a linha:** o detalhe de cada tarifário mostra o `parts` do motor: energia + TAR (separadas quando se sabe), IEC, activação, total sem IVA, IVA e total ([02](02-motor-calculo.md)). O período usado na conta vem assinalado.
+- **A conta linha a linha:** o detalhe de cada tarifário mostra o `parts` do motor: energia + TAR (separadas quando se sabe), IEC, ativação, total sem IVA, IVA e total ([02](02-motor-calculo.md)). O período usado na conta vem assinalado.
 - **Favoritos:** a estrela nos cartões e o modal "Gerir favoritos", agrupado por CEME, com pesquisa e filtros. Guardados em `localStorage['ceme:favs']`, sem conta nem BD.
 - **Barra de preço com cor:** o comprimento é proporcional ao preço; a cor vai de verde a vermelho numa escala **logarítmica** entre o mais barato e o mais caro de **toda** a lista (`heatColor()`/`heatOf()`), por isso não muda quando filtras. É logarítmica porque, com uma escala linear, quase tudo ficava verde (os mais caros estão muito acima da mediana).
 - **Pesquisa:** ignora acentos (`deaccent()`: "luzigas" encontra "LUZiGÁS") e procura nas duas línguas ao mesmo tempo (`searchText()`).
@@ -109,7 +109,7 @@ O custo de um carregamento MOBI.E tem várias parcelas e o simulador só calcula
    | TAR | ✅ incluída no €/kWh |
    | IEC | ✅ |
    | IVA | ✅ (taxa da região) |
-   | Taxa de activação do CEME | ✅ |
+   | Taxa de ativação do CEME | ✅ |
    | **Tarifa OPC (uso do posto)** | ❌ |
    | Taxa cobrada pelo OPC | ❌ |
    | Outros serviços | ❌ |
@@ -135,7 +135,7 @@ As regras da comparação estão em `backend/src/engine/compare.js`:
 - cada tarifário é cotado **no seu período** (um bi-horário tem preço de vazio e de fora de vazio, e os ciclos dos dois podem ser diferentes);
 - um fixo **simples** só tem `UNICO`, que vale para todos os períodos;
 - os dois lados arredondam a 4 casas **antes** de comparar;
-- a taxa de activação fica de fora (cobra-se uma vez, não por quarto);
+- a taxa de ativação fica de fora (cobra-se uma vez, não por quarto);
 - um período sem preço no fixo dá `null`, nunca 0.
 
 As faixas de quartos seguidos ("10:30–12:30") calculam-se pelo instante (`ranges()`), por causa da hora repetida de Outubro.
@@ -150,7 +150,7 @@ Hoje só os tarifários `myAtlante (AC)` da Atlante têm nota: o preço é o dos
 
 ### A etiqueta "média OMIE da sessão" (`billing`)
 
-Alguns indexados são facturados pela média do OMIE de todas as horas em que o carro esteve ligado, e não pelo quarto de hora de cada kWh (vê [02](02-motor-calculo.md)). O servidor marca-os com `billing: 'MEDIA_SESSAO'`. O simulador e o assistente cotam um quarto de hora só, por isso esses tarifários levam a etiqueta `tagSession` com o aviso `sessionTip` no title (texto em `common`, em `strings.js`). O aviso aparece também numa linha do detalhe da conta, no simulador, e uma vez por baixo da lista, no assistente.
+Alguns indexados são faturados pela média do OMIE de todas as horas em que o carro esteve ligado, e não pelo quarto de hora de cada kWh (vê [02](02-motor-calculo.md)). O servidor marca-os com `billing: 'MEDIA_SESSAO'`. O simulador e o assistente cotam um quarto de hora só, por isso esses tarifários levam a etiqueta `tagSession` com o aviso `sessionTip` no title (texto em `common`, em `strings.js`). O aviso aparece também numa linha do detalhe da conta, no simulador, e uma vez por baixo da lista, no assistente.
 
 ### A etiqueta "com condições" (`bundle`)
 
@@ -158,7 +158,7 @@ Alguns indexados são facturados pela média do OMIE de todas as horas em que o 
 
 | exemplos | a condição |
 |---|---|
-| LUZiGÁS *Cliente Casa e CEME*, eVaz *Plano Move HOME*, Goldenergy *Clientes Comercialização* | ser cliente de electricidade em casa |
+| LUZiGÁS *Cliente Casa e CEME*, eVaz *Plano Move HOME*, Goldenergy *Clientes Comercialização* | ser cliente de eletricidade em casa |
 | miio one | ter uma subscrição |
 | ACP *sócio ACP*, EDP *Associados UVE* | ser sócio de uma associação |
 | EDP/MEO *Colaboradores* | trabalhar na empresa |
@@ -211,7 +211,7 @@ O inglês é **britânico** (`en-GB`). Os textos escrevem-se como um nativo diri
 
 `OPC` aparece como `OPC / CPO` (o site da MOBI.E em inglês usa *Charging Point Operator*).
 
-O português é **europeu**, nunca do Brasil: `utilizador`, `ecrã`, `ficheiro`, `fatura`, `electricidade`. Nada de `usuário`, `tela`, `arquivo`, `celular`, `você`.
+O português é **europeu**, nunca do Brasil: `utilizador`, `ecrã`, `ficheiro`, `fatura`, `eletricidade`. Nada de `usuário`, `tela`, `arquivo`, `celular`, `você`.
 
 ### O que não se traduz
 

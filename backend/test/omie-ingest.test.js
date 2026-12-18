@@ -114,7 +114,7 @@ describe('ingestão OMIE — a BD', () => {
     await upsertSpot(rows, 'OMIE_ES'); // outra vez
     const n = await query(`SELECT COUNT(*) c FROM omie_spot WHERE source = 'OMIE_ES' AND day_lisbon = '2026-10-20'`);
     assert.equal(n[0].c, 2, 'não duplicou');
-    // E o preço foi actualizado, não duplicado.
+    // E o preço foi atualizado, não duplicado.
     await upsertSpot([{ ...rows[0], pt: 123 }], 'OMIE_ES');
     const got = await spotForDay('2026-10-20');
     assert.equal(got.length, 2);

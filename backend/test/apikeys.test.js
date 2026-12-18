@@ -54,7 +54,7 @@ describe('apikeys', () => {
     await assert.rejects(rotateKey(db, 'nao-existe'), /não existe/);
   });
 
-  it('revoke pelo cliente revoga todas as activas e não toca na env-key', async () => {
+  it('revoke pelo cliente revoga todas as ativas e não toca na env-key', async () => {
     const a = await createClient(db, 'p2c');
     const b = await rotateKey(db, 'p2c');
     assert.equal(await revoke(db, 'p2c'), 2);

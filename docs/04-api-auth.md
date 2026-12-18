@@ -4,7 +4,7 @@ O guia para quem usa a API de fora (em inglês) está em `/api` (`frontend/api.h
 
 ## A regra
 
-Nenhuma rota `/v1/*` responde sem credencial, com uma excepção: `POST /v1/session`, que é quem te dá o token (não pode pedir um).
+Nenhuma rota `/v1/*` responde sem credencial, com uma exceção: `POST /v1/session`, que é quem te dá o token (não pode pedir um).
 
 Também não pedem credencial as páginas HTML, os ficheiros estáticos (JS, CSS, PWA, ícones) e as verificações `/healthz` e `/readyz`, porque não são API. Qualquer outro caminho desconhecido cai na autenticação: sem credencial recebes **401**, não 404.
 
@@ -27,7 +27,7 @@ Todos os 401 têm o código `unauthorized`; a mensagem diz o que correu mal (cre
 
 A variável `CEME_API_KEY` manda na linha `env-key` da BD. Como a BD sobrevive aos reinícios, o arranque sincroniza nos dois sentidos:
 
-- **com** `CEME_API_KEY`: grava o hash e reactiva a chave. Mudar o valor da variável invalida a chave antiga;
+- **com** `CEME_API_KEY`: grava o hash e reativa a chave. Mudar o valor da variável invalida a chave antiga;
 - **sem** `CEME_API_KEY`: revoga a chave que estiver na BD.
 
 `CEME_API_KEY_RATE_LIMIT` (pedidos por minuto, inteiro positivo) define o limite dessa chave a cada arranque. Sem ela, ou com um valor inválido (fica um aviso no log), o limite volta aos 60. Testado em `server.test.js` («CEME_API_KEY_RATE_LIMIT»).
@@ -46,7 +46,7 @@ node tools/api-key.mjs limit <cliente> 120           # muda o limite
 node tools/api-key.mjs list                          # clientes e chaves
 ```
 
-`create` e `rotate` copiam a chave para o clipboard (só o prefixo aparece no ecrã) e testam-na contra `/v1/health` do site (`--base` para outro, `--no-check` para saltar). Guarda-a logo: na BD só fica o hash. Ao rodar, a chave antiga continua activa até a revogares, para o cliente trocar sem ficar sem serviço. O limite vale logo, sem reiniciar: o servidor lê-o a cada pedido.
+`create` e `rotate` copiam a chave para o clipboard (só o prefixo aparece no ecrã) e testam-na contra `/v1/health` do site (`--base` para outro, `--no-check` para saltar). Guarda-a logo: na BD só fica o hash. Ao rodar, a chave antiga continua ativa até a revogares, para o cliente trocar sem ficar sem serviço. O limite vale logo, sem reiniciar: o servidor lê-o a cada pedido.
 
 O cliente é sempre `THIRD_PARTY`: com outro `kind` a chave entrava, mas o rate limit passava a ser por IP. Sem URL da BD o script recusa-se a correr (senão escrevia no SQLite local, onde o servidor de produção nunca a via); `--local` força o SQLite, para dev. A linha `env-key` é da variável e o script não lhe mexe. A lógica está em `backend/src/auth/apikeys.js`, testada em `apikeys.test.js`.
 
@@ -56,7 +56,7 @@ O servidor arranca sempre. Sem `JWT_SECRET`, usa um segredo de dev conhecido (`d
 
 ## Validação dos pedidos
 
-- `POST /v1/simulate` recusa corpos acima de **64 KB** (413, contados em bytes), JSON inválido ou que não seja um objecto (400), `kwh` fora de ]0, 1000], `at` que não seja uma data ISO entre 2020 e 2035 e valores `omie*` e os valores dentro de `omieCycles` que não sejam números positivos, `null` incluído (400, com um `error.code` próprio). `omieCycles: null` conta como se não viesse: usa os valores por omissão.
+- `POST /v1/simulate` recusa corpos acima de **64 KB** (413, contados em bytes), JSON inválido ou que não seja um objeto (400), `kwh` fora de ]0, 1000], `at` que não seja uma data ISO entre 2020 e 2035 e valores `omie*` e os valores dentro de `omieCycles` que não sejam números positivos, `null` incluído (400, com um `error.code` próprio). `omieCycles: null` conta como se não viesse: usa os valores por omissão.
 - Cada rota aceita só o seu método HTTP (405, com o cabeçalho `Allow`). O 405 só vem depois da credencial (menos no `/v1/session`, que é público): sem ela, um método errado dá 401, como um caminho que não existe.
 - Um tarifário com dados inconsistentes, ou sem TAR para a região, vai para a **quarentena**: sai da resposta (com um aviso no log com o `id`) e os outros seguem. Um seed com um erro nunca dá um 400.
 
@@ -69,7 +69,7 @@ Uma janela fixa de 60 segundos, contada em memória por cada instância do servi
 - API key: pela chave (os primeiros 8 caracteres), 60 por minuto ou o `api_client.rate_limit` da BD. Para a chave da env, quem manda nesse valor é `CEME_API_KEY_RATE_LIMIT` (vê abaixo).
 - X-API-Key falhadas: por IP, 20 por minuto. Passado o limite, as chaves desse IP levam 429 sem ir à BD, para quem tenta chaves ao calhas não gastar uma query por pedido. Não conta nem bloqueia o Bearer (verifica-se sem BD), nem os pedidos sem credencial (continuam a dar 401, mesmo num caminho que não existe). Uma chave que passou na BD na última hora, a partir de qualquer IP, continua a entrar mesmo de um IP bloqueado; a BD é consultada na mesma, por isso revogar tem efeito imediato. Uma chave válida usada pela primeira vez a partir de um IP bloqueado espera pelo fim do minuto.
 
-Ao passar o limite recebes **429**, com os cabeçalhos `x-ratelimit-limit/remaining/reset` e `retry-after`. O mapa de contadores tem um tecto (10 000 entradas), para um monte de IPs diferentes não encher a memória.
+Ao passar o limite recebes **429**, com os cabeçalhos `x-ratelimit-limit/remaining/reset` e `retry-after`. O mapa de contadores tem um teto (10 000 entradas), para um monte de IPs diferentes não encher a memória.
 
 **O IP atrás de proxies.** Em produção, os pedidos chegam através da Cloudflare e do balanceador, por isso o IP da ligação é sempre o do proxy. A variável `CEME_TRUST_PROXY=N` diz quantos proxies de confiança há à frente: o IP do cliente passa a ser a N-ésima entrada a contar da direita do cabeçalho `X-Forwarded-For` (as da esquerda o cliente pode inventar). Sem a variável, usa-se o IP da ligação. Em produção vale `2` (no `zerops.yml`; vê `infra.md`, «O IP do cliente»): sem ela, todos os visitantes partilhavam o mesmo contador, e 20 chaves erradas de um só cliente bloqueavam as API keys de todos.
 
@@ -154,11 +154,11 @@ Um `tariff` que não seja indexado é trocado pelo primeiro indexado. Erros: 400
 
 `region` ∈ `CONT | MAD | AZO`. Sem `at`, usa agora.
 
-Devolve **todos** os tarifários em vigor no dia do carregamento (o dia na região), já cotados, do mais barato para o mais caro, mais a média (`avg`) e o OMIE usado (`omieRef`). Filtrar é com o cliente. Cada tarifário traz `parts`, a conta linha a linha (energia + TAR, IEC, activação, sem IVA, IVA), que soma o `totalEur` ao cêntimo ([02](02-motor-calculo.md)).
+Devolve **todos** os tarifários em vigor no dia do carregamento (o dia na região), já cotados, do mais barato para o mais caro, mais a média (`avg`) e o OMIE usado (`omieRef`). Filtrar é com o cliente. Cada tarifário traz `parts`, a conta linha a linha (energia + TAR, IEC, ativação, sem IVA, IVA), que soma o `totalEur` ao cêntimo ([02](02-motor-calculo.md)).
 
 Notas:
 
-- `activation` é a taxa de activação **que o CEME publica**. Vai acompanhada de `egme_legal` (o valor legal em vigor no dia do carregamento) e `activation_stale` (`true` quando o CEME ainda publica o valor legal de um ano anterior).
+- `activation` é a taxa de ativação **que o CEME publica**. Vai acompanhada de `egme_legal` (o valor legal em vigor no dia do carregamento) e `activation_stale` (`true` quando o CEME ainda publica o valor legal de um ano anterior).
 - `useSpot: true`: os indexados são cotados ao OMIE do quarto de hora de `at` (e às perdas desse quarto). `omieRef` passa a ser esse OMIE e `omieSpot` (`{utc, eurKwh}`) diz qual foi. Se o quarto não existir, usam-se as médias (`omieCycles` ou `omie*`) e `omieSpot` vem `null`.
 - Sem `useSpot`, com `omieCycles`, cada indexado usa o par vazio/fora **do seu ciclo**; sem `omieCycles`, `omieVazio`/`omieFora` valem para todos; sem nenhum, o `omie` único.
 - `profile` (opcional): o carregamento partido em fatias no tempo, para quem sabe quanto tempo ele demora (um carregamento lento atravessa o início do vazio, vários quartos de hora OMIE, a meia-noite ou a mudança da hora):
@@ -169,11 +169,11 @@ Notas:
                  { "at": "2026-10-21T20:45:00Z", "kwh": 9.6 }, ... ] }
   ```
 
-Cada fatia é cotada no **seu** instante: período vazio/fora, OMIE do seu quarto de hora (com `useSpot`), perdas desse quarto, e preço (nos fixos) ou TAR (nos indexados) do seu dia. A activação, o apoio e o IVA contam uma vez. Quando há `profile`, ele manda: `kwh` é a soma das fatias e `at` a primeira. Parte o carregamento nas fronteiras dos quartos de hora (:00, :15, :30, :45 UTC), porque uma fatia que atravesse uma fronteira é cotada toda no início. Até 400 fatias, por ordem de tempo, `kwh` ≥ 0 em cada uma e a soma entre 0 e 1000; senão `400 bad_profile`.
+Cada fatia é cotada no **seu** instante: período vazio/fora, OMIE do seu quarto de hora (com `useSpot`), perdas desse quarto, e preço (nos fixos) ou TAR (nos indexados) do seu dia. A ativação, o apoio e o IVA contam uma vez. Quando há `profile`, ele manda: `kwh` é a soma das fatias e `at` a primeira. Parte o carregamento nas fronteiras dos quartos de hora (:00, :15, :30, :45 UTC), porque uma fatia que atravesse uma fronteira é cotada toda no início. Até 400 fatias, por ordem de tempo, `kwh` ≥ 0 em cada uma e a soma entre 0 e 1000; senão `400 bad_profile`.
 
 A resposta traz `profile` (`{ slices, from, to, withSpot }`, quantas fatias tiveram OMIE do quarto) e, em cada tarifário com mais de uma fatia, `kwhByPeriod`. `period`, `prices` e `omieRef` continuam a ser os do início. Com `detail: true`, cada tarifário traz também `slices`: o instante, os kWh, o período e o preço final (sem IVA) de cada fatia, e, nos indexados, o OMIE usado e se era do quarto (`omieSpot`). Sem `detail`, as fatias não vêm (são N fatias × cada tarifário).
 
-Os indexados que o CEME factura pela média do OMIE da sessão trazem `billing: "MEDIA_SESSAO"` (sempre, com ou sem `profile`; vê [02](02-motor-calculo.md)). Com `profile` e `useSpot`, a resposta traz `sessionOmie` (`{ eurKwh, hours, from, to }`, as horas tocadas, `to` exclusivo; `null` se faltar o OMIE de algum quarto delas), e esses tarifários são cotados por essa média: `totalEur` e `parts` são os da factura, `sessionOmie` repete a média e junta as perdas usadas (`loss`), e `curve` (`{ totalEur, eurKwhNoIva, parts }`, mais `slices` com `detail`) é a mesma sessão cotada pela curva de carga. Para o carro ficar ligado depois de carregar, manda fatias de 0 kWh até à hora em que o desligas: essas horas também entram na média, e não contam para o `kwhByPeriod`.
+Os indexados que o CEME fatura pela média do OMIE da sessão trazem `billing: "MEDIA_SESSAO"` (sempre, com ou sem `profile`; vê [02](02-motor-calculo.md)). Com `profile` e `useSpot`, a resposta traz `sessionOmie` (`{ eurKwh, hours, from, to }`, as horas tocadas, `to` exclusivo; `null` se faltar o OMIE de algum quarto delas), e esses tarifários são cotados por essa média: `totalEur` e `parts` são os da fatura, `sessionOmie` repete a média e junta as perdas usadas (`loss`), e `curve` (`{ totalEur, eurKwhNoIva, parts }`, mais `slices` com `detail`) é a mesma sessão cotada pela curva de carga. Para o carro ficar ligado depois de carregar, manda fatias de 0 kWh até à hora em que o desligas: essas horas também entram na média, e não contam para o `kwhByPeriod`.
 - `newCustomers: true`: o tarifário só o tem quem adere ao CEME (um cliente que já o era não pode). Entra no ranking, mas quem mostra o preço a um cliente antigo deve deixá-lo de fora ou avisar.
 - `audience` (`null` na maioria): o público a que o tarifário se destina, quando não é qualquer pessoa (`edp-staff` = colaboradores da EDP, `meo-staff` = colaboradores da MEO). Vem no ranking como os outros; quem mostra o preço deve deixá-lo de fora a quem não disse que pertence a esse público.
 - `valid_until` (só nas campanhas): o último dia em que o preço vale, inclusive. No dia seguinte o tarifário deixa de vir.
@@ -181,7 +181,7 @@ Os indexados que o CEME factura pela média do OMIE da sessão trazem `billing: 
 - `"ENERGIA"`: `totalEur` com o desconto (o mesmo carregamento, com `eurKwh` a menos no preço final de cada fatia, antes de IEC, EGME e IVA). Como o do tarifário, sem OPC;
 - `"OPC"`: só `pct`, o desconto na taxa do operador, que este simulador não cota;
 - `"FINAL"`: `totalEur` = kWh × `eurKwh`, o carregamento **todo** (CEME, OPC, taxas e IVA), arredondado para cima ao cêntimo;
-- `"KWH_GRATIS"`: os primeiros `freeKwh` de cada mês civil não pagam energia nem TAR (o IEC, a activação e o IVA pagam-se). `freeKwhLeft` é o que ainda sobra deles e `totalEur` o CEME com esses kWh grátis no início do carregamento. O simulador não guarda nada sobre ninguém: quem chama diz quanto já carregou este mês em `monthKwh` (`{ "id do tarifário": kWh }`, até 100 entradas, senão `400 bad_month_kwh`). Sem entrada para o tarifário, conta-se o mês todo por gastar e `monthKwhKnown` vem `false`.
+- `"KWH_GRATIS"`: os primeiros `freeKwh` de cada mês civil não pagam energia nem TAR (o IEC, a ativação e o IVA pagam-se). `freeKwhLeft` é o que ainda sobra deles e `totalEur` o CEME com esses kWh grátis no início do carregamento. O simulador não guarda nada sobre ninguém: quem chama diz quanto já carregou este mês em `monthKwh` (`{ "id do tarifário": kWh }`, até 100 entradas, senão `400 bad_month_kwh`). Sem entrada para o tarifário, conta-se o mês todo por gastar e `monthKwhKnown` vem `false`.
 
 `newCustomers: true` quer dizer que só vale para quem adere durante a promoção (e `maxHours`, se vier, quanto tempo dura depois da adesão), por isso nunca deve entrar no preço por omissão.
 - As **datas devolvidas são UTC** (`toISOString()`), seja qual for a região. Passar para a hora local é com o cliente. As datas que **envias** em `at` seguem o offset que escreveres.

@@ -18,12 +18,12 @@ O **ambiente**, não o código. `backend/src/db.js` usa o PostgreSQL quando exis
 
 ## Regras para escreveres SQL que corre nos dois
 
-- **Parâmetros `$N`** sempre. Para "insere ou actualiza", usa `INSERT … ON CONFLICT … DO UPDATE SET col = EXCLUDED.col`, que funciona nos dois. `"from"` e `"to"` vão entre aspas (são palavras reservadas).
+- **Parâmetros `$N`** sempre. Para "insere ou atualiza", usa `INSERT … ON CONFLICT … DO UPDATE SET col = EXCLUDED.col`, que funciona nos dois. `"from"` e `"to"` vão entre aspas (são palavras reservadas).
 - **Escritas vão por `run()`**, nunca por `query()`: é o `run()` que respeita o modo readonly. Várias instruções de uma vez (o schema) vão por `exec()`, que também o respeita; o `run()` só corre uma.
-- **Datas são texto `AAAA-MM-DD`.** No Postgres, o `pg.js` regista conversões para que `DATE` e `TIMESTAMP` não virem objectos `Date` (que, passados a JSON, podiam aparecer como o dia anterior). Testado em `pg-parity.test.js`.
+- **Datas são texto `AAAA-MM-DD`.** No Postgres, o `pg.js` regista conversões para que `DATE` e `TIMESTAMP` não virem objetos `Date` (que, passados a JSON, podiam aparecer como o dia anterior). Testado em `pg-parity.test.js`.
 - **"Hoje" vem do código, não da BD.** Nada de `CURRENT_DATE` para validades: dá o dia em UTC nos dois. O dia passa-se como parâmetro (`civilDay()`, vê [02](02-motor-calculo.md)).
 - **Os dois schemas andam juntos.** Uma tabela, coluna ou índice novo vai aos dois ficheiros. O seed é um só (`db/seed.js`, com os dados em `db/seed-data.js`), por isso não há nada a sincronizar.
-- **O seed é convergente:** um arranque com o seed novo actualiza os valores que mudaram, e não mexe em `valid_to` (para não reabrir uma versão fechada à mão).
+- **O seed é convergente:** um arranque com o seed novo atualiza os valores que mudaram, e não mexe em `valid_to` (para não reabrir uma versão fechada à mão).
 
 ## Arranque e migrações (`db/migrate.js`)
 

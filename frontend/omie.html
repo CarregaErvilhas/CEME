@@ -358,7 +358,7 @@ function drawCards(d) {
   const isToday = c.today.date === d.today;
   // Tooltips de validação: a FÓRMULA de cada cartão (soma/n, janela,
   // quantos quarters são mercado, idade dos ficheiros). Nada aqui usa
-  // estimativas OMIP — excepto a previsão (futuros FPB D) e o amanhã antes
+  // estimativas OMIP — exceto a previsão (futuros FPB D) e o amanhã antes
   // das 13h (FPB D do dia, assinalado).
   const f2 = (v) => (v == null ? '—' : Number(v).toFixed(2));
   const tfAge = (() => {
@@ -517,14 +517,14 @@ function draw(d) {
 }
 
 /* --- dados ----------------------------------------------------------- */
-// De quanto em quanto se volta a pedir os dados. O preço "à hora actual"
+// De quanto em quanto se volta a pedir os dados. O preço "à hora atual"
 // muda de quarter a cada 15 minutos, e o cartão tem de acompanhar o
 // relógio — a página não pode ficar parada a mostrar o valor de quando
 // carregou.
 const REFRESH_MS = 60_000;
 // api() vem de /api.js (sessão web, token partilhado entre páginas).
 
-// --- paleta: escolha inicial (persistida ou auto-detectada) ----------
+// --- paleta: escolha inicial (persistida ou auto-detetada) ----------
 (function initPaleta() {
   let inicial = 'folha';
   try { const s = localStorage.getItem('ceme:paleta'); if (s === 'folha' || s === 'daltonismo') inicial = s; } catch (e) {}
@@ -598,7 +598,7 @@ if (cvdCb) cvdCb.addEventListener('change', (e) => {
     msg.textContent = t('err', { m: e.message });
     status.replaceChildren(msg);
   }
-  // De minuto a minuto, para o preço à hora actual acompanhar o quarter.
+  // De minuto a minuto, para o preço à hora atual acompanhar o quarter.
   setInterval(async () => {
     try {
       const d = await api('/v1/omie/stats');

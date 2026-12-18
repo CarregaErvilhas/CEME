@@ -83,7 +83,7 @@ try {
       const k = await keys.rotateKey(db, args[0]);
       deliver(k);
       await check(k.key);
-      console.log(`as chaves antigas de ${args[0]} continuam activas; revoga-as quando o cliente tiver trocado.`);
+      console.log(`as chaves antigas de ${args[0]} continuam ativas; revoga-as quando o cliente tiver trocado.`);
       break;
     }
     case 'revoke': {

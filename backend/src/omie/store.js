@@ -12,7 +12,7 @@ import { run, query, get } from '../db.js';
 import { periodForRegion } from '../engine/regions.js';
 import { shiftDays } from '../time.js';
 
-// Quantos dias antes do último são reescritos em cada actualização (é onde
+// Quantos dias antes do último são reescritos em cada atualização (é onde
 // o OMIE ainda pode corrigir valores).
 const RECENT_DAYS = 3;
 

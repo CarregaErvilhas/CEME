@@ -538,7 +538,7 @@ function vResults() {
       <div>${tags(best)}</div>
     </article>
     <p class="scope">${t('scope')} <a href="https://www.mobie.pt/custo-do-carregamento" target="_blank" rel="noopener">${t('scopeLink')}</a></p>` : '';
-  // O aviso dos indexados facturados pela média da sessão, uma vez, se algum
+  // O aviso dos indexados faturados pela média da sessão, uma vez, se algum
   // aparece na lista (a etiqueta de cada um leva o mesmo texto no title).
   const sessionNote = [best, ...shown].some(r => r?.billing === 'MEDIA_SESSAO') ? `<p class="scope">${t('sessionTip')}</p>` : '';
   const acNote = [best, ...shown].some(r => r?.notes === 'AC_DC_FLAT') ? `<p class="scope">${t('noteACDC')}</p>` : '';

@@ -5,7 +5,7 @@
 -- O mínimo que o código usa (grep a INSERT/UPDATE/DELETE em backend/src):
 --   - SELECT + INSERT + UPDATE nas tabelas que o arranque, o OMIE e a API
 --     escrevem (todas fazem upsert, que precisa dos três);
---   - DELETE só em omie_meta (liberta o lock da actualização do OMIE);
+--   - DELETE só em omie_meta (liberta o lock da atualização do OMIE);
 --   - nada em ceme_contact, suggestion, audit_log: a API não as lê nem
 --     escreve (ceme_contact tem contactos internos).
 -- Sem TRUNCATE, REFERENCES nem TRIGGER, e sem CREATE no schema.

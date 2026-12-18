@@ -1,7 +1,7 @@
 // Testes de rede do servidor: arranca uma instância a sério, como
 // subprocesso, e fala com ela por HTTP. Cobrem o hardening da API: rate limit (com teto no mapa de buckets), validação do /v1/simulate,
 // 413, 405, nosniff, quarentena de tarifário mau e a secret de dev sem
-// emitir tokens em produção. A BD fica num directório temporário.
+// emitir tokens em produção. A BD fica num diretório temporário.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -779,7 +779,7 @@ it('HTML também leva nosniff', async () => {
       assert.ok(semScripts(en).includes('Why this exists'));
     });
 
-    it('etiquetas para os motores de busca: canónico, og:image, JSON-LD, links para os outros projectos', async () => {
+    it('etiquetas para os motores de busca: canónico, og:image, JSON-LD, links para os outros projetos', async () => {
       const { html } = await abrir('/about');
       assert.match(html, /<link rel="canonical" href="https:\/\/ceme\.ocarroeletrico\.com\/sobre">/);
       assert.match(html, /property="og:image" content="https:\/\/ceme\.ocarroeletrico\.com\/og\.png\?v=[0-9a-f]{10}"/);
@@ -925,7 +925,7 @@ it('HTML também leva nosniff', async () => {
     it('JSON inválido → 400', async () => {
       assert.equal((await post('não sou json')).status, 400);
     });
-    it('JSON não-objecto (array/null) → 400', async () => {
+    it('JSON não-objeto (array/null) → 400', async () => {
       assert.equal((await post([1, 2])).status, 400);
     });
     it('kwh negativo/não-numérico → 400', async () => {
@@ -1069,7 +1069,7 @@ describe('servidor: CEME_API_KEY — tirar a env revoga a chave', () => {
 
     p = spawnServer({ ...base, CEME_API_KEY: KEY }, P);
     await waitUp(`${URL_}/`);
-    assert.equal(await health(), 200, 'voltar a pôr a env reactiva-a');
+    assert.equal(await health(), 200, 'voltar a pôr a env reativa-a');
     await stop(p);
   });
 });
@@ -1203,7 +1203,7 @@ describe('servidor: limite de X-API-Key falhadas por IP', () => {
     assert.equal((await get('/v1/health', ip, { 'X-API-Key': KEY })).status, 200);
   });
 
-  it('outro IP não é afectado', async () => {
+  it('outro IP não é afetado', async () => {
     assert.equal((await get('/v1/health', '203.0.113.99', { 'X-API-Key': 'errada' })).status, 401);
   });
 });

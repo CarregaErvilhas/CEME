@@ -13,7 +13,7 @@ echo "==> Remover registo DNS (se existir): $DOMAIN"
 echo "==> Remover hostname do L7 balancer (se registado)"
 # API Zerops
 
-echo "==> Destruir projecto Zerops $ZEROPS_PROJECT_ID"
+echo "==> Destruir projeto Zerops $ZEROPS_PROJECT_ID"
 # zcli project delete "$ZEROPS_PROJECT_ID" --confirm
 
 echo "==> Limpar ficheiros temporários"

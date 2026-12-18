@@ -1,4 +1,4 @@
-// A TAR (tarifa de acesso às redes) da mobilidade eléctrica, em €/kWh sem
+// A TAR (tarifa de acesso às redes) da mobilidade elétrica, em €/kWh sem
 // IVA. Quem a fixa é a ERSE, uma vez por ano; aqui está transcrita à mão.
 //
 // A ERSE publica uma tabela só para Continente, Açores e Madeira; grava-se

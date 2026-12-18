@@ -464,7 +464,7 @@
         s9li2: '<a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener"><b>Mapa dos postos (NAP)</b></a> — todos os postos de carregamento públicos de Portugal, com o estado em tempo real, potências e tarifas OPC, a partir do Ponto de Acesso Nacional.',
         s9li3: '<a href="https://ocarroeletrico.com/" target="_blank" rel="noopener"><b>O Carro Elétrico</b></a> — guias e boas práticas de carregamento.',
         s6h: 'O que este projeto não é',
-        s6li1: 'Não é um comercializador de energia. É uma ferramenta da comunidade, gratuita para quem conduz: não há anúncios, e os teus favoritos não saem do teu browser. Quem a usa de forma intensiva ou para negócio paga uma <a href="https://ocarroeletrico.com/licenciamento/" target="_blank" rel="noopener">licença</a>, e esse dinheiro suporta os sites.',
+        s6li1: 'Não é um comercializador de energia. É uma ferramenta da comunidade, gratuita para quem conduz: não há anúncios, e os teus favoritos não saem do teu browser. Quem a usa de forma intensiva ou para negócio paga uma <a href="https://ocarroeletrico.com/licenciamento/" target="_blank" rel="noopener">licença</a>, e é esse dinheiro que mantém os sites no ar.',
         s6li2: 'Não calcula a tarifa de utilização do posto (OPC) — cada operador publica a sua, no próprio posto. Para o custo total num posto concreto, com a tarifa OPC, há o <a href="https://ohmigo.ocarroeletrico.com/" target="_blank" rel="noopener">ohmigo</a>.',
         s6li3: 'Não substitui o CEME nem a ERSE. Em caso de dúvida, o valor que vale é o do teu comercializador.',
         // 7 — erros

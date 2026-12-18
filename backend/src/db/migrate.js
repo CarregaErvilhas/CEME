@@ -16,7 +16,7 @@ import { RETIRED_TARIFFS, RETIRED_CEMES } from './seed-data.js';
 // Os nomes das colunas de uma tabela (lista vazia se a tabela não existir).
 //
 // No Postgres usa-se `to_regclass`, que encontra a tabela pelo mesmo
-// caminho (search_path) que as queries normais usam. Assim vês exactamente a
+// caminho (search_path) que as queries normais usam. Assim vês exatamente a
 // tabela onde o seed vai escrever.
 async function columns(table) {
   if (USE_PG) {

@@ -12,10 +12,10 @@ O nosso código, documentação, motor de cálculo e seed são `PolyForm-Noncomm
 | Diretivas de TAR | **ERSE** | Informação pública de entidade pública. | Transcritas à mão em `backend/src/db/tar.js` (`TAR`), para as três regiões (`docs/07`). |
 | Perfis de perdas E-REDES | `https://www.e-redes.pt/pt-pt/perfis-de-perdas-2026` | Publicação da E-REDES, sem licença de reutilização explícita. | Convertidos por `scripts/etl-perdas.py` em `backend/src/engine/losses-<ano>.json` (só os factores por quarto de hora). |
 | Valores de IEC, EGME e IVA | **ERSE** / DGEG / Código do IVA | Informação pública. | Idem. |
-| Texto do aviso de âmbito sobre a composição da factura | `https://mobie.pt/custo-do-carregamento` e `https://mobie.pt/pt/carregarveiculo/faq` | **© MOBI.E, todos os direitos reservados.** Sem licença explícita de reutilização. | **Só o link**, nunca o texto copiado. Linkificado no `README.md` e no rodapé do frontend. |
+| Texto do aviso de âmbito sobre a composição da fatura | `https://mobie.pt/custo-do-carregamento` e `https://mobie.pt/pt/carregarveiculo/faq` | **© MOBI.E, todos os direitos reservados.** Sem licença explícita de reutilização. | **Só o link**, nunca o texto copiado. Linkificado no `README.md` e no rodapé do frontend. |
 | Nomes, marcas e URLs dos comercializadores | Cada comercializador, através da sua página pública de tarifas | Propriedade de cada operador. | Referidos apenas para identificar o que se está a comparar, com link para a fonte. Se um operador pedir a remoção do seu link, remove-se. |
-| Mascotes dos sites do grupo d'O Carro Elétrico (`brand/grupo/*.svg`, copiadas no build para `frontend/grupo/`) | Cada site do grupo (O Carro Elétrico, ohmigo, Voltaria, Postos PT, olh'o'posto, AmpereArchive); o `pano.svg` é o logótipo do Panoramax, do projecto Panoramax | Marca de cada site, fora da PolyForm. | Mostradas só na página `/grupo`, ao lado do site a que pertencem, servidas pelo próprio comparador (sem pedidos a outros domínios). |
-| Fonte Nunito (`brand/fonts/nunito-latin.woff2`, subconjunto latino, copiada no build para `frontend/fonts/`) | Projecto Nunito, através do kit da marca do grupo d'O Carro Elétrico (submódulo `brand/`) | **SIL OFL 1.1** (texto da licença ao lado da fonte: `OFL-Nunito.txt`). | Servida sem alterações, pelo próprio comparador (sem pedidos a outros domínios). |
+| Mascotes dos sites do grupo d'O Carro Elétrico (`brand/grupo/*.svg`, copiadas no build para `frontend/grupo/`) | Cada site do grupo (O Carro Elétrico, ohmigo, Voltaria, Postos PT, olh'o'posto, AmpereArchive); o `pano.svg` é o logótipo do Panoramax, do projeto Panoramax | Marca de cada site, fora da PolyForm. | Mostradas só na página `/grupo`, ao lado do site a que pertencem, servidas pelo próprio comparador (sem pedidos a outros domínios). |
+| Fonte Nunito (`brand/fonts/nunito-latin.woff2`, subconjunto latino, copiada no build para `frontend/fonts/`) | Projeto Nunito, através do kit da marca do grupo d'O Carro Elétrico (submódulo `brand/`) | **SIL OFL 1.1** (texto da licença ao lado da fonte: `OFL-Nunito.txt`). | Servida sem alterações, pelo próprio comparador (sem pedidos a outros domínios). |
 
 ## Dependências de runtime
 
@@ -30,7 +30,7 @@ O nosso código, documentação, motor de cálculo e seed são `PolyForm-Noncomm
 
 ## Regra de conduta para novos dados
 
-Qualquer fonte nova que entre no projecto tem de:
+Qualquer fonte nova que entre no projeto tem de:
 
 1. constar desta tabela, com origem e licença;
 2. ter a atribuição visível no sítio (rodapé ou ao lado do dado);

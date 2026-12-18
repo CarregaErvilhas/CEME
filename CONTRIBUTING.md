@@ -2,7 +2,7 @@
 
 O CEME está sob a [PolyForm Noncommercial 1.0.0](LICENSE). O uso comercial é licenciado à parte, caso a caso.
 
-Antes de o teu primeiro pull request poder entrar, assina o [Contributor License Agreement](CLA.md): comenta no pull request com exactamente
+Antes de o teu primeiro pull request poder entrar, assina o [Contributor License Agreement](CLA.md): comenta no pull request com exatamente
 
 > I have read CLA.md and I agree to it, for my past and future contributions to CEME.
 

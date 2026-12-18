@@ -39,7 +39,7 @@ Regra geral: **só preços reais do mercado**. As estimativas do TF para dias ai
 
 | Cartão | O que mostra |
 |---|---|
-| Valor OMIE à hora actual | o preço do quarto de hora em curso; se esse ainda não foi publicado, o último publicado (e o cartão diz que não é "ao vivo") |
+| Valor OMIE à hora atual | o preço do quarto de hora em curso; se esse ainda não foi publicado, o último publicado (e o cartão diz que não é "ao vivo") |
 | Média OMIE de hoje | média do dia de hoje (Lisboa), só com preços reais. Se hoje ainda não tem nenhum, mostra o último dia com preços e o título diz-te isso |
 | Média OMIE de amanhã | se amanhã já tem preços (depois das ~13:00), a média deles; senão, o futuro diário `FPB D` dessa data, marcado como futuro; sem nenhum dos dois, vazio |
 | Média OMIE dos últimos 30 dias | média desde 30 dias antes do último dia com preços até ao último quarto publicado |
@@ -60,7 +60,7 @@ Um contrato de futuros do **OMIP** (o mercado ibérico onde se compra energia pa
 
 ### Do ficheiro ao número
 
-1. **Ingestão** (`pipeline.js`, em cada actualização; idade máxima em `TTL_FUTURES`): `parseTfFutures` lê as tabelas `TABELA_FUTUROS_<zona>`; `parseTfDailyFutures` fica com a zona PT e os contratos `FPB D`, converte a data (`dd/mm/aaaa` → ISO) e ordena. O resultado guarda-se em `omie_meta` (chave `futures`, campo `daily`).
+1. **Ingestão** (`pipeline.js`, em cada atualização; idade máxima em `TTL_FUTURES`): `parseTfFutures` lê as tabelas `TABELA_FUTUROS_<zona>`; `parseTfDailyFutures` fica com a zona PT e os contratos `FPB D`, converte a data (`dd/mm/aaaa` → ISO) e ordena. O resultado guarda-se em `omie_meta` (chave `futures`, campo `daily`).
 2. **Dicionário** (`rebuildDerived`): `daily` passa a `{ 'AAAA-MM-DD': €/MWh }` (`fpbDaily`) e vai para `aggregate()`.
 3. **A parte real.** Os quartos com preço real do mês de Lisboa em curso, até ao último dia com preços publicados (`cutoff`).
 4. **A parte futura.** Para cada dia do mês **depois** do `cutoff` que tenha `FPB D`, soma-se `FPB D × número de quartos desse dia` (`expectedQuartersForLisbonDay`: 96, ou 92/100 nos dias de mudança de hora). Dias sem `FPB D` ficam de fora.
@@ -107,7 +107,7 @@ O "último dia com preços" é o do **último instante publicado pelo omie.es**:
 
 ## Horas e dias
 
-- **Instantes** (o quarto actual, o início e fim das janelas, o último dado no rodapé) mostram-se no **fuso de quem está a ver**, no formato `aaaa/mm/dd hh:mm` (24 h). O backend manda-os em UTC (campos `…Utc`, terminados em `Z`) e o browser converte.
+- **Instantes** (o quarto atual, o início e fim das janelas, o último dado no rodapé) mostram-se no **fuso de quem está a ver**, no formato `aaaa/mm/dd hh:mm` (24 h). O backend manda-os em UTC (campos `…Utc`, terminados em `Z`) e o browser converte.
 - **Dias** (hoje, amanhã, a cobertura da previsão) são dias de **Lisboa**, mostram-se como dia e levam o rótulo "Lisboa". Não são instantes, e convertê-los para outro fuso inventava-lhes uma hora.
 
 Agrupa-se por **dia de Lisboa**: é assim que o TF publica os seus resumos diários e mensais, e é o que o utilizador vê.
@@ -122,13 +122,13 @@ Cada linha que `stats.js` recebe (montada em `rebuildDerived`) traz:
 
 Os dados estão na **base de dados** (`omie_spot`, `omie_daily`, `omie_meta`) e o payload da página guarda-se pronto em `omie_meta`. `GET /v1/omie/stats` (`getStats` em `pipeline.js`) trata de três coisas que o podem deixar desactualizado:
 
-1. **Os dados** — como nas outras leituras do OMIE, o pedido chama `ensureFresh`: passada uma hora, lança a actualização em segundo plano e responde com o que há, com `stale: true` (o rodapé diz "a actualizar em segundo plano"). É isto que mantém o `omie.cocofree.dev`, que só pede `/stats`, actualizado.
+1. **Os dados** — como nas outras leituras do OMIE, o pedido chama `ensureFresh`: passada uma hora, lança a atualização em segundo plano e responde com o que há, com `stale: true` (o rodapé diz "a atualizar em segundo plano"). É isto que mantém o `omie.cocofree.dev`, que só pede `/stats`, atualizado.
 2. **O dia** — um payload calculado noutro dia de Lisboa tem os cartões errados; nesse caso recalcula-se logo, a partir da BD, sem ir à rede.
-3. **O quarto de hora** — o preço "à hora actual" calcula-se a cada pedido, a partir dos últimos quartos guardados no payload (`recent`). A página volta a pedir os dados de minuto a minuto.
+3. **O quarto de hora** — o preço "à hora atual" calcula-se a cada pedido, a partir dos últimos quartos guardados no payload (`recent`). A página volta a pedir os dados de minuto a minuto.
 
 O arranque do servidor também recalcula tudo (`rebuildDerived`); se os futuros ainda não estiverem na BD, vai buscá-los nessa altura.
 
-Em modo readonly (`CEME_READONLY=1`) não se actualiza nem se grava nada: o payload calcula-se em memória a partir do que a BD já tem.
+Em modo readonly (`CEME_READONLY=1`) não se atualiza nem se grava nada: o payload calcula-se em memória a partir do que a BD já tem.
 
 O mercado diário publica o dia inteiro de uma vez (um preço por quarto, não um valor ao segundo). Por isso o **preço** só muda quando o OMIE publica; o que muda a cada 15 minutos é **o quarto** que se mostra.
 
@@ -153,4 +153,4 @@ O servidor olha para o cabeçalho `Host` para decidir o que é a raiz:
 - qualquer outro domínio + `/` → o assistente ou o simulador;
 - `/omie` → a página OMIE em qualquer domínio.
 
-O domínio está registado no balanceador do Zerops (com certificado Let's Encrypt), e o registo `AAAA` na Cloudflare aponta para o IPv6 do projecto, com proxy activo. Vê `infra.md` §3.
+O domínio está registado no balanceador do Zerops (com certificado Let's Encrypt), e o registo `AAAA` na Cloudflare aponta para o IPv6 do projeto, com proxy ativo. Vê `infra.md` §3.

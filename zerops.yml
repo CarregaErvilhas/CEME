@@ -62,12 +62,12 @@ zerops:
         - sudo adduser -S -D -H -s /sbin/nologin -G cocofree cocofree
       # Schema, migrações e privilégios da role do runtime, com a role dona
       # (DATABASE_MIGRATE_URL), antes de a API arrancar. Caminho absoluto: não
-      # depende de haver shell nem de um directório de trabalho. Se falhar, o
+      # depende de haver shell nem de um diretório de trabalho. Se falhar, o
       # readiness chumba e a versão anterior continua a servir.
       initCommands:
         - node /var/www/backend/src/db/migrate-cli.js
       # `run.start` corre sem shell, por isso `cd backend && …` não funciona.
-      # A pasta vai em `workingDir`. `node` directo em vez de `npm start`:
+      # A pasta vai em `workingDir`. `node` direto em vez de `npm start`:
       # menos um processo, e o npm queria escrever logs numa casa que o
       # `cocofree` não tem.
       startCommands:

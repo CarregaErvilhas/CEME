@@ -82,6 +82,6 @@ describe('OMIE — /v1/omie/stats acompanha o dia', () => {
     const d = await getStats({ now });
     assert.equal(d.generatedAt, now.toISOString(), 'recalculado hoje');
     assert.equal(d.stale, false, 'dados frescos: nenhum refresh em curso');
-    assert.ok(d.current && d.current.price != null, 'há preço à hora actual');
+    assert.ok(d.current && d.current.price != null, 'há preço à hora atual');
   });
 });

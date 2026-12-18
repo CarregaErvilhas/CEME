@@ -27,7 +27,7 @@ describe('regiões: janelas próprias', () => {
   });
 });
 
-describe('feriados = próprio dia (sem excepção)', () => {
+describe('feriados = próprio dia (sem exceção)', () => {
   it('10 Jun 2026 (quarta, feriado) ao meio-dia é fora-vazio, não vazio', () => {
     assert.equal(periodForRegion({ region: 'CONT', schedule: 'BI_HORARIA', cycle: 'SEMANAL', at: D('2026-06-10T12:00:00+01:00') }), 'FORA_VAZIO');
   });

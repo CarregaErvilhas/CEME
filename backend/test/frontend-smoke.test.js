@@ -303,7 +303,7 @@ describe('smoke do frontend', () => {
       location.search = ''; Object.assign(S, JSON.parse(antes));
       return r;
     })()`, `setLang('pt', false);`);
-    // via JSON: o objecto vem do contexto vm, outro realm
+    // via JSON: o objeto vem do contexto vm, outro realm
     assert.deepEqual(JSON.parse(JSON.stringify(out)), { region: 'AZO', mode: 'bat', cap: 64, min: 15, max: 85, at: '2026-11-03T09:00:00.000Z', popular: false, picked: true, green: true,
       lixo: { region: 'CONT', mode: 'kwh', at: null } });
   });

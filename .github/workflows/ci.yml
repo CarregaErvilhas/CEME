@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Actions fixadas por SHA (a tag pode ser movida; o SHA não). O
-      # Dependabot actualiza as duas coisas.
+      # Dependabot atualiza as duas coisas.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # O kit da marca (brand/).
@@ -125,5 +125,5 @@ jobs:
 # push chega a main. Assim não existe nenhuma credencial Zerops no GitHub
 # para vazar.
 #
-# O que impede código sem testes de chegar a produção é a protecção do main (exige este
+# O que impede código sem testes de chegar a produção é a proteção do main (exige este
 # job `test` verde antes do merge) — ver infra.md secção 4.

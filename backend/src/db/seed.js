@@ -2,7 +2,7 @@
 // e preços.
 //
 // Corre em cada arranque do servidor e é CONVERGENTE: insere o que falta e
-// actualiza o que mudou (upsert com ON CONFLICT … DO UPDATE). Correr duas
+// atualiza o que mudou (upsert com ON CONFLICT … DO UPDATE). Correr duas
 // vezes dá o mesmo resultado que correr uma.
 //
 // O mesmo código serve SQLite e PostgreSQL: recebe `db` com as funções
@@ -96,7 +96,7 @@ async function upsertVersion(db, t, { from, to, prices, split, regionSplits, act
     [t.id, from, to ? shiftDays(to, 1) : null, to ? 1 : 0, `SEED_${PRICES_VERIFIED_ON}`, v.k ?? null, v.cgs ?? null, NOTES[t.id] ?? null]);
   const [{ id: vid }] = await db.query('SELECT id FROM tariff_version WHERE tariff_id = $1 AND valid_from = $2', [t.id, from]);
 
-  // Os preços do Continente, um por período. A activação
+  // Os preços do Continente, um por período. A ativação
   // (da versão, ou senão do tarifário), o apoio e o IEC repetem-se em cada
   // linha (vê db/components.js). Nos
   // indexados o €/kWh calcula-se na hora, por isso há só uma linha VAZIO
@@ -112,7 +112,7 @@ async function upsertVersion(db, t, { from, to, prices, split, regionSplits, act
   }
 
   // Preços próprios das ilhas (só onde há REGION_SPLITS), com a mesma
-  // activação, apoio e IEC do Continente.
+  // ativação, apoio e IEC do Continente.
   for (const [region, perSplit] of Object.entries(regionSplits || {})) {
     for (const [period, s] of Object.entries(perSplit)) {
       await db.run(`INSERT INTO price_component_region (tariff_version_id, region, period, ${PRICE_COLS.join(', ')})

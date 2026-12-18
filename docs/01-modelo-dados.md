@@ -8,7 +8,7 @@ Aqui tens as tabelas da base de dados e o que cada uma guarda. As colunas estão
 |---|---|---|
 | CEME, tarifários, preços | páginas públicas de cada CEME | escritos à mão em `backend/src/db/seed-data.js` |
 | TAR | ERSE | escrita à mão em `backend/src/db/tar.js` (`TAR`) |
-| taxa de activação legal | ERSE | escrita à mão em `backend/src/tariffs.js` (`EGME_LEGAL`), uma entrada por ano |
+| taxa de ativação legal | ERSE | escrita à mão em `backend/src/tariffs.js` (`EGME_LEGAL`), uma entrada por ano |
 | IVA por região | Código do IVA | `REGIONS` em `engine/regions.js` |
 | perdas na rede | E-REDES | `engine/losses-<ano>.json`, gerado por `scripts/etl-perdas.py` |
 | preços OMIE | omie.es e dados.tiagofelicia.pt | ingestão automática ([03](03-omie-ingestao.md)) |
@@ -34,7 +34,7 @@ Aqui tens as tabelas da base de dados e o que cada uma guarda. As colunas estão
 |---|---|
 | `omie_spot` | um preço por quarto de hora e por fonte, com a chave no instante UTC |
 | `omie_daily` | resumo de cada dia: média, mínimo, máximo e as médias de vazio e fora de vazio em cada ciclo (é o que `/v1/omie/daily` devolve) |
-| `omie_meta` | pares chave/valor com o estado da ingestão: hora da última actualização, ETag do ficheiro oficial, estatísticas já calculadas, futuros, o lock entre instâncias |
+| `omie_meta` | pares chave/valor com o estado da ingestão: hora da última atualização, ETag do ficheiro oficial, estatísticas já calculadas, futuros, o lock entre instâncias |
 
 ### API
 
@@ -49,7 +49,7 @@ Estas tabelas existem no schema mas o código ainda não as usa. Estão aqui par
 
 | tabela | para quê |
 |---|---|
-| `suggestion` | sugestões de correcção enviadas pela comunidade |
+| `suggestion` | sugestões de correção enviadas pela comunidade |
 | `audit_log` | registo de quem mudou o quê |
 
 ## Como funcionam as versões
@@ -63,9 +63,9 @@ A versão em vigor num dia é a que tem `valid_from <= dia` e (`valid_to` vazio 
 
 Uma **campanha** é uma versão com fim marcado (`campaign = 1`), que vem do `to` do tarifário no seed. As que já acabaram estão em `CAMPAIGN_END` (`seed-data.js`), ficam com `status = 'EXPIRED'` e desaparecem do simulador no dia a seguir ao fim. As datas de uma campanha são do seed: se o `to` muda, o próximo arranque muda o `valid_to`, e se o `to` sai a versão reabre e deixa de ser campanha. Numa versão que fechaste à mão (`campaign = 0`) o seed não mexe no `valid_to`.
 
-As versões do seed começam na data em que os preços foram verificados (`PRICES_VERIFIED_ON`): não sabemos quando cada contrato começou, e a interface mostra "preços verificados em", não "em vigor desde". A excepção são as campanhas e os tarifários lançados depois dessa data, que têm `from` no seed.
+As versões do seed começam na data em que os preços foram verificados (`PRICES_VERIFIED_ON`): não sabemos quando cada contrato começou, e a interface mostra "preços verificados em", não "em vigor desde". A exceção são as campanhas e os tarifários lançados depois dessa data, que têm `from` no seed.
 
-Para corrigires um valor, mudas o seed e o próximo arranque actualiza a versão existente. Só crias uma versão nova quando interessa guardar o preço antigo com a sua validade (por exemplo, uma campanha).
+Para corrigires um valor, mudas o seed e o próximo arranque atualiza a versão existente. Só crias uma versão nova quando interessa guardar o preço antigo com a sua validade (por exemplo, uma campanha).
 
 Quando um CEME anuncia um preço novo com data, não mexes em `TARIFFS`: juntas a mudança a `PRICE_CHANGES` (`seed-data.js`). O seed cria uma versão a começar nesse dia, sem fim, e a de `TARIFFS` continua a valer até à véspera, por ser a de `valid_from` mais antigo.
 
@@ -76,13 +76,13 @@ Nos CEME que publicam só a energia e dizem que a TAR em vigor acresce (`TAR_ON_
 Cada versão tem uma linha por período: `VAZIO` e `FORA_VAZIO` nos bi-horários, `UNICO` nos simples.
 
 - **`energy_eur_kwh`** é o preço **final** que o CEME publica, já com a TAR dentro e sem IVA. É o que entra na conta dos fixos.
-- **`energy_only_eur_kwh`** e **`tar_eur_kwh`** são o mesmo preço partido em energia + TAR. Só existem quando o CEME publica a separação; senão ficam NULL. Não inventamos a separação, porque a diferença seria uma conta nossa e o CEME pode ter usado uma TAR diferente da actual.
-- **`activation_eur`** é a taxa de activação por carregamento, tal como o CEME a publica.
+- **`energy_only_eur_kwh`** e **`tar_eur_kwh`** são o mesmo preço partido em energia + TAR. Só existem quando o CEME publica a separação; senão ficam NULL. Não inventamos a separação, porque a diferença seria uma conta nossa e o CEME pode ter usado uma TAR diferente da atual.
+- **`activation_eur`** é a taxa de ativação por carregamento, tal como o CEME a publica.
 - **`support_eur`** e **`iec_eur_kwh`**: o apoio por carregamento e o IEC.
 
-A taxa de activação, o apoio e o IEC são do tarifário, não do período, mas repetem-se em todas as linhas. Se divergirem entre linhas, os dados estão errados e o tarifário vai para a quarentena (`db/components.js`).
+A taxa de ativação, o apoio e o IEC são do tarifário, não do período, mas repetem-se em todas as linhas. Se divergirem entre linhas, os dados estão errados e o tarifário vai para a quarentena (`db/components.js`).
 
-Os indexados não têm preço guardado (é calculado na hora), mas têm uma linha `VAZIO` com a taxa de activação, o apoio e o IEC.
+Os indexados não têm preço guardado (é calculado na hora), mas têm uma linha `VAZIO` com a taxa de ativação, o apoio e o IEC.
 
 ## Preços das ilhas (`price_component_region`)
 
@@ -94,7 +94,7 @@ As três regiões (`CONT`, `MAD`, `AZO`) têm IVA, fuso e horários próprios ([
 
 ## O seed
 
-Os dados estão em `backend/src/db/seed-data.js`: os CEME e os tarifários como objectos com campos nomeados (a legenda de cada campo está por cima de `TARIFFS`). Quem os grava é `backend/src/db/seed.js`, o mesmo código para SQLite e PostgreSQL. Corre em cada arranque e é **convergente**: insere o que falta e actualiza o que mudou. Não mexe em `valid_to`, para não reabrir uma versão que alguém fechou à mão.
+Os dados estão em `backend/src/db/seed-data.js`: os CEME e os tarifários como objetos com campos nomeados (a legenda de cada campo está por cima de `TARIFFS`). Quem os grava é `backend/src/db/seed.js`, o mesmo código para SQLite e PostgreSQL. Corre em cada arranque e é **convergente**: insere o que falta e atualiza o que mudou. Não mexe em `valid_to`, para não reabrir uma versão que alguém fechou à mão.
 
 A TAR tem o seu próprio ficheiro, `backend/src/db/tar.js`, com uma entrada por ano; o arranque também a grava por upsert.
 

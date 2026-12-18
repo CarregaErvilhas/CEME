@@ -4,9 +4,9 @@ O simulador trabalha com três regiões: Portugal Continental (`CONT`), Madeira 
 
 ## IVA
 
-A mobilidade eléctrica paga a **taxa normal** de IVA da região onde carregas. As taxas estão em `REGIONS`. Fontes: art. 18.º do Código do IVA e o Ofício-Circulado 25045/2024.
+A mobilidade elétrica paga a **taxa normal** de IVA da região onde carregas. As taxas estão em `REGIONS`. Fontes: art. 18.º do Código do IVA e o Ofício-Circulado 25045/2024.
 
-A taxa reduzida dos primeiros 200 kWh (Lei 38/2024) é só para o fornecimento de electricidade em casa, não para a MOBI.E. (`quoteFixed` aceita um `vatRate` próprio, para o caso de um CEME das ilhas faturar com outra taxa, mas hoje não há nenhum.)
+A taxa reduzida dos primeiros 200 kWh (Lei 38/2024) é só para o fornecimento de eletricidade em casa, não para a MOBI.E. (`quoteFixed` aceita um `vatRate` próprio, para o caso de um CEME das ilhas faturar com outra taxa, mas hoje não há nenhum.)
 
 ## Fusos
 
@@ -54,7 +54,7 @@ Quando um CEME cobra diferente nas ilhas, as linhas dessa região ficam em `pric
 
 ## TAR nas ilhas
 
-A ERSE publica **uma** tabela de TAR da mobilidade eléctrica para o Continente, os Açores e a Madeira («Tarifas de Acesso às Redes da Mobilidade Elétrica em Portugal continental, RAA e RAM», Diretiva n.º 1/2026, art. 23.º). Os valores são os mesmos nas três regiões.
+A ERSE publica **uma** tabela de TAR da mobilidade elétrica para o Continente, os Açores e a Madeira («Tarifas de Acesso às Redes da Mobilidade Elétrica em Portugal continental, RAA e RAM», Diretiva n.º 1/2026, art. 23.º). Os valores são os mesmos nas três regiões.
 
 Mesmo assim, cada região tem as suas linhas na tabela `tar` (`TAR` em `backend/src/db/tar.js`), porque a TAR procura-se sempre pela região do carregamento: uma região sem TAR é um erro (quarentena), nunca um zero.
 

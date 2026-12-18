@@ -1,7 +1,7 @@
-// Junta as linhas de `price_component` de uma versão de tarifário num objecto.
+// Junta as linhas de `price_component` de uma versão de tarifário num objeto.
 //
 // Cada versão tem uma linha por período (VAZIO, FORA_VAZIO ou UNICO), com o
-// €/kWh desse período. A taxa de activação, o IEC e o apoio são valores do
+// €/kWh desse período. A taxa de ativação, o IEC e o apoio são valores do
 // tarifário, não do período, e por isso o seed repete-os em todas as linhas.
 // Se duas linhas tiverem valores diferentes, os dados estão errados e
 // atiras um erro: quem chama põe o tarifário de quarentena (sai do ranking)
@@ -13,7 +13,7 @@ export function pickComponents(rows) {
   let act = null, iec = null, sup = null;
   // Funde o valor `v` desta linha com o que já se viu (`cur`). Um NULL nunca
   // apaga um valor já visto (senão uma linha incompleta zerava a taxa de
-  // activação em silêncio); dois valores diferentes são erro.
+  // ativação em silêncio); dois valores diferentes são erro.
   const ritmo = (cur, v) => {
     if (cur == null) return v;
     if (v != null && v !== cur) throw new Error('componentes divergentes (act/IEC/apoio diferem por período)');

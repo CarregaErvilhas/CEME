@@ -1,6 +1,6 @@
 // Rate limit: no máximo N pedidos por minuto, contados em memória (cada
 // instância do servidor conta os seus). A sessão web conta por IP; uma API
-// key conta pela chave. O mapa de contadores tem um tecto de entradas, para
+// key conta pela chave. O mapa de contadores tem um teto de entradas, para
 // um monte de IPs diferentes não encher a memória.
 import { fail } from './respond.js';
 

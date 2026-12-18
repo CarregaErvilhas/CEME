@@ -13,7 +13,7 @@
 //
 // Variáveis de ambiente opcionais (úteis em previews, docs/preview-envs.md):
 //   CEME_READONLY=1  não escreve nada na BD: salta tudo isto menos a leitura,
-//                    o OMIE não actualiza, e db.js recusa qualquer escrita.
+//                    o OMIE não atualiza, e db.js recusa qualquer escrita.
 //                    Para ligares a uma BD que não é tua.
 //   CEME_SKIP_SEED=1 corre tudo menos o seed, para não pisar dados copiados
 //                    de outro ambiente.
@@ -34,7 +34,7 @@ const log = (...a) => console.warn('[ceme-v2]', ...a);
 
 export async function boot() {
   const skipSeed = READONLY || process.env.CEME_SKIP_SEED === '1';
-  if (READONLY) log('modo READONLY: bootstrap de escrita desactivado.');
+  if (READONLY) log('modo READONLY: bootstrap de escrita desativado.');
 
   if (!READONLY) {
     if (SCHEMA_EXTERNAL) {
@@ -65,7 +65,7 @@ export async function boot() {
 
 // A API key de terceiros vem da variável CEME_API_KEY; na BD fica só o hash
 // (linha 'env-key'). A variável manda:
-//   - definida: grava o hash e reactiva a chave (trocar o valor invalida a
+//   - definida: grava o hash e reativa a chave (trocar o valor invalida a
 //     antiga);
 //   - ausente: revoga a chave que estiver na BD.
 // CEME_API_KEY_RATE_LIMIT (pedidos por minuto) manda no limite dessa chave;

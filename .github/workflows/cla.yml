@@ -1,7 +1,7 @@
 name: CLA
 
 # Verifica que cada autor de pull request assinou o CLA.md, com o CLA Assistant
-# Lite. Assinar é comentar no pull request a frase exacta do CLA.md ("How to
+# Lite. Assinar é comentar no pull request a frase exata do CLA.md ("How to
 # sign"); a action guarda-a em signatures/v1/cla.json no branch
 # cla-signatures, que o ruleset do main não cobre. Os passos vivem no
 # OCarroEletrico, para o grupo ter uma só cópia (ver docs/shared-ci.md lá);
@@ -36,7 +36,7 @@ jobs:
       notsigned-comment: >-
         Obrigado por contribuíres para o CEME. Antes de isto poder entrar,
         lê o [Contributor License Agreement](https://github.com/CarregaErvilhas/CEME/blob/main/CLA.md)
-        e assina-o comentando neste pull request exactamente a frase abaixo.
+        e assina-o comentando neste pull request exatamente a frase abaixo.
         Só assinas uma vez.
       allsigned-comment: Todos os autores assinaram o CLA. Obrigado!
       allowlist: FernandoMiguel,*[bot]

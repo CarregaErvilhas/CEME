@@ -24,7 +24,7 @@ for (const y of YEARS) {
   profiles.set(y, { start: Date.parse(p.start), BT: p.BT, MT: p.MT });
 }
 
-// Perdas (fracção: 0.1485 = 14,85 %) do quarto de hora que contém `at`.
+// Perdas (fração: 0.1485 = 14,85 %) do quarto de hora que contém `at`.
 // null se não houver perfil para esse ano.
 export function lossAt(voltage, at) {
   const t = at instanceof Date ? at.getTime() : Date.parse(at);

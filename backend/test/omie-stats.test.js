@@ -87,7 +87,7 @@ describe('estatísticas OMIE — parser do TF', () => {
     assert.throws(() => parseTfQuarters('a,b,c\n1,2,3'), /schema inesperado/);
   });
 
-  it('tira o dia de mercado do bloco de actualizações do OMIP', () => {
+  it('tira o dia de mercado do bloco de atualizações do OMIP', () => {
     const txt = 'TABELA_ATUALIZACOES\nchave,valor\nData_Valores_OMIE,22/10/2026\nData_Valores_OMIP,20/10/2026';
     assert.equal(parseOmieCutoff(txt), '2026-10-22');
     assert.equal(parseOmieCutoff('nada aqui'), null);
@@ -170,7 +170,7 @@ describe('estatísticas OMIE — agregação', () => {
     assert.equal(d.total.quarters, 6);
   });
 
-  it('o preço à hora actual é o quarter em curso (no relógio de Lisboa)', () => {
+  it('o preço à hora atual é o quarter em curso (no relógio de Lisboa)', () => {
     const d = aggregate(rows, { cutoff: '2026-10-21', now: NOW });
     // 13:00 UTC → o quarter das 13:00; o último publicado que não passa
     // disso é o das 08:00.
@@ -290,7 +290,7 @@ describe('estatísticas OMIE — o agora', () => {
   });
 });
 
-describe('estatísticas OMIE — o preço à hora actual é vivo', () => {
+describe('estatísticas OMIE — o preço à hora atual é vivo', () => {
   // 12:00Z = 13:00 em Lisboa (WEST). Os quartos da cauda estão em hora de
   // Lisboa, sem `utc` (o caminho de fallback).
   const NOW = new Date('2026-10-21T12:00:00Z');
@@ -324,7 +324,7 @@ describe('estatísticas OMIE — o preço à hora actual é vivo', () => {
     assert.equal(c.live, false);
   });
 
-  it('o quarter futuro (estimativa) nunca alimenta o preço actual', () => {
+  it('o quarter futuro (estimativa) nunca alimenta o preço atual', () => {
     const comFuturo = {
       cutoff: '2026-10-21',
       recent: [...payload.recent, { dn: dnOf('2026-10-22'), min: 0, price: 99 }],

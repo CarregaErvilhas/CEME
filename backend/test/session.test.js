@@ -6,10 +6,10 @@ import { HOUR_MS, hourQuarters, sessionHours, sessionLoss, sessionOmie } from '.
 import { indexedPrice } from '../src/engine/indexed.js';
 import { quoteOne, vmeta } from '../src/tariffs.js';
 
-// Uma sessão real facturada pela LUZiGÁS (Cliente Casa e CEME, BTN, ciclo
+// Uma sessão real faturada pela LUZiGÁS (Cliente Casa e CEME, BTN, ciclo
 // semanal): ligada 1267 min, 21,705 kWh. A LUZiGÁS mandou a conta: estes 21
 // preços horários do OMIE (€/kWh), a média, K, CGS e perdas, e o preço
-// unitário da energia que deu os 3,37 € facturados. A TAR veio à parte
+// unitário da energia que deu os 3,37 € faturados. A TAR veio à parte
 // (21,705 kWh × 0,0266 = 0,5774 €).
 const HOURLY = [0.00022, 0.00016, 0.00007, 0, -0.00001, 0.00139, 0.05693, 0.15144, 0.19374, 0.19664, 0.18526,
   0.17523, 0.16509, 0.16787, 0.16598, 0.15911, 0.15788, 0.1627, 0.17659, 0.21113, 0.24139];

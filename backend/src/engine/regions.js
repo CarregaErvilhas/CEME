@@ -4,7 +4,7 @@
 // Madeira (MAD) e Açores (AZO). Cada uma tem o seu fuso horário, a sua taxa
 // de IVA e as suas regras de "vazio" e "fora de vazio".
 //
-// Vazio / fora de vazio: num tarifário bi-horário a electricidade é mais
+// Vazio / fora de vazio: num tarifário bi-horário a eletricidade é mais
 // barata nas horas de vazio (noite e parte do fim-de-semana). Há dois
 // ciclos, definidos pela ERSE (o regulador da energia):
 //   - DIARIO: as mesmas horas todos os dias;

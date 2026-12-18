@@ -1,7 +1,7 @@
 // Os números da página de estatísticas do OMIE (/omie e omie.cocofree.dev).
 //
 // Recebes as linhas de quartos de hora já reconciliadas (pipeline.js) e
-// devolves um objecto com:
+// devolves um objeto com:
 //   - months: uma linha por mês (13 meses), com a média simples e as médias
 //     de vazio e fora de vazio ("cheia") nos ciclos semanal e diário;
 //   - total: as mesmas médias sobre toda a janela de 366 dias;
@@ -12,13 +12,13 @@
 // As escalas de cor das tabelas são feitas no frontend (frontend/omie.html).
 //
 // Regra da casa: as médias só usam preços reais do mercado. A única
-// excepção são os futuros diários (FPB D), que entram no cartão "amanhã"
+// exceção são os futuros diários (FPB D), que entram no cartão "amanhã"
 // quando o dia ainda não foi publicado e na previsão do mês. Detalhe em
 // docs/09-omie-estatisticas.md.
 
 // Tamanho da janela das tabelas, em dias.
 export const WINDOW_DAYS = 366;
-// Quantos quartos recentes ficam no payload, para o "preço à hora actual"
+// Quantos quartos recentes ficam no payload, para o "preço à hora atual"
 // poder ser recalculado a cada pedido (ver currentPrice).
 export const TAIL_ROWS = 400;
 
@@ -277,7 +277,7 @@ export function aggregate(rows, { cutoff = null, now = new Date(), fpbDaily = {}
 }
 
 // O preço do quarto de hora que está a decorrer agora (ou do último com
-// preço real, se o actual ainda não foi publicado; nesse caso live: false).
+// preço real, se o atual ainda não foi publicado; nesse caso live: false).
 // Chama-se a cada pedido, porque o payload guardado tem horas e o quarto
 // muda a cada 15 minutos. O preço em si só muda quando o OMIE publica: ele
 // publica o dia inteiro de uma vez.
