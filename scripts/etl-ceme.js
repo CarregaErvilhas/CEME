@@ -16,7 +16,7 @@
 //   node scripts/etl-ceme.js > splits.json
 //   node scripts/etl-ceme.js <valores.tsv> <formulas.tsv> <tar.tsv>   # outros ficheiros
 //
-// A saída é um objecto com chave `ceme|nome|tensão` e, por período, a
+// A saída é um objeto com chave `ceme|nome|tensão` e, por período, a
 // energia, a TAR, o preço final e a referência da célula da TAR. Passar
 // isto para o `SPLITS` do seed (chave = id do tarifário) é à mão: há nomes
 // repetidos entre tensões e ciclos, e o casamento confere-se a olho.

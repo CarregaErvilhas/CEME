@@ -36,8 +36,8 @@ Thumbs.db
 *.pem
 *.key
 
-# Notas de sessão e artefactos de trabalho que vivem no directório do utilizador,
-# não no projecto.
+# Notas de sessão e artefactos de trabalho que vivem no diretório do utilizador,
+# não no projeto.
 ADVERSARIAL_REVIEW_*.md
 
 # Vindos do kit da marca (submódulo brand/), postos aqui por scripts/brand.mjs.

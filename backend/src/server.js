@@ -14,8 +14,8 @@
 // Glossário rápido (mais em docs/00-glossario.md):
 //   CEME: a empresa que te vende a energia no posto (via cartão/app);
 //   TAR:  tarifa de acesso às redes, fixada pela ERSE;
-//   EGME: a taxa de activação cobrada por carregamento;
-//   IEC:  imposto especial sobre a electricidade;
+//   EGME: a taxa de ativação cobrada por carregamento;
+//   IEC:  imposto especial sobre a eletricidade;
 //   OMIE: o mercado grossista ibérico, de onde vem o preço dos indexados.
 import http from 'node:http';
 import { query, USE_PG } from './db.js';

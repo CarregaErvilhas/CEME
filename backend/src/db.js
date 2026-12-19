@@ -13,7 +13,7 @@
 // exec(sql)          → várias instruções de uma vez, sem parâmetros (o schema)
 //
 // Para SQLite, as funções vêm de db/sqlite.js (sqliteApi), que os testes
-// também usam directamente com BDs em memória.
+// também usam diretamente com BDs em memória.
 
 import { sqliteApi } from './db/sqlite.js';
 import { runtimeUrl } from './db/url.js';
@@ -21,7 +21,7 @@ import { runtimeUrl } from './db/url.js';
 const DATABASE_URL = runtimeUrl(process.env);
 
 let impl;
-let dbInstance = null; // só em SQLite: alguns testes mexem directamente na BD
+let dbInstance = null; // só em SQLite: alguns testes mexem diretamente na BD
 
 if (DATABASE_URL) {
   const pg = await import('./db/pg.js');

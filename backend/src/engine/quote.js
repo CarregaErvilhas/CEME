@@ -8,7 +8,7 @@ const up2 = (v) => Math.ceil(v * 100 - 1e-9) / 100;
 //
 // "Fixo" quer dizer que o comercializador (o CEME) publica um €/kWh que não
 // depende do mercado. Pode ter um preço só (SIMPLES) ou dois, um para as
-// horas de vazio (noite, fim-de-semana) e outro para fora de vazio (BI_HORARIO).
+// horas de vazio (noite, fim de semana) e outro para fora de vazio (BI_HORARIO).
 //
 // O €/kWh que guardamos é o FINAL, já com a TAR (tarifa de acesso às redes)
 // lá dentro, porque é isso que os CEME publicam. Por isso aqui não se soma
@@ -17,9 +17,9 @@ const up2 = (v) => Math.ceil(v * 100 - 1e-9) / 100;
 //
 // A conta imita a fatura: cada parcela arredonda para cima ao cêntimo, e o
 // total, depois do IVA da região, também.
-//   total = ROUNDUP( ROUNDUP(activação) + ROUNDUP(apoio)
+//   total = ROUNDUP( ROUNDUP(ativação) + ROUNDUP(apoio)
 //                  + ROUNDUP(kWh × preço final) + ROUNDUP(kWh × IEC) ) × IVA
-// IEC é o imposto especial sobre a electricidade; a taxa de activação (EGME)
+// IEC é o imposto especial sobre a eletricidade; a taxa de ativação (EGME)
 // cobra-se uma vez por carregamento. O IVA vem de REGIONS (regions.js) e é
 // sempre a taxa normal: a taxa reduzida dos primeiros kWh é só para casa.
 //
@@ -28,9 +28,9 @@ const up2 = (v) => Math.ceil(v * 100 - 1e-9) / 100;
 //   energyTar  = ROUNDUP(kWh × preço final)
 //     energy, tar: a mesma parcela partida em duas, quando o período tem
 //     `split`. A TAR arredonda ao cêntimo e a energia fica com o resto,
-//     para energy + tar dar exactamente energyTar.
+//     para energy + tar dar exatamente energyTar.
 //   iec        = ROUNDUP(kWh × IEC)
-//   activation = ROUNDUP(activação)     support = ROUNDUP(apoio)
+//   activation = ROUNDUP(ativação)     support = ROUNDUP(apoio)
 //   base       = soma das anteriores (sem IVA)
 //   vatEur     = total − base
 export function quoteFixed({ schedule, cycle, at, kwh, price, activation = 0, support = 0, iec = 0, region = 'CONT', vatRate, split }) {
@@ -48,7 +48,7 @@ export function quoteFixed({ schedule, cycle, at, kwh, price, activation = 0, su
 // isto com uma fatia:
 //   - energia+TAR: soma de kWh × preço de cada fatia, arredondada UMA vez
 //     (a fatura traz uma linha por carregamento, não uma por quarto de hora);
-//   - IEC sobre o total de kWh; activação e apoio uma vez; IVA no fim.
+//   - IEC sobre o total de kWh; ativação e apoio uma vez; IVA no fim.
 // Com mais de uma fatia devolve também `kwhByPeriod` e `slices` (o período
 // e o preço final de cada fatia), para mostrar de onde vem o total.
 export function quoteSlices({ schedule, cycle, slices, activation = 0, support = 0, iec = 0, region = 'CONT', vatRate }) {

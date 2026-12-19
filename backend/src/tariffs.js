@@ -23,7 +23,7 @@ import { ExpectedError } from './http/expected.js';
 // "Hoje" em Portugal, para escolher a versão em vigor (vê civilDay).
 export const today = () => civilDay();
 
-// Fórmula, perdas fixas e modo de facturação de um indexado (VERSIONS no seed).
+// Fórmula, perdas fixas e modo de faturação de um indexado (VERSIONS no seed).
 export function vmeta(tid) {
   const v = VERSIONS[tid] || {};
   const loss = (v.loss != null) ? v.loss : null;
@@ -87,7 +87,7 @@ export function compRows(rows, vid) {
   return out;
 }
 
-// A taxa de activação legal (tarifa da EGME aplicável aos CEME), em
+// A taxa de ativação legal (tarifa da EGME aplicável aos CEME), em
 // €/carregamento sem IVA. Fixa-a a ERSE, uma vez por ano. Um ano novo é uma
 // entrada nova, no fim; não apagues as antigas: servem os carregamentos
 // desses anos e o `activation_stale`.
@@ -97,12 +97,12 @@ export const EGME_LEGAL = [
   { valid_from: '2027-01-01', price: 0.0520 }, // Diretiva ERSE n.º 8/2026 (numeração da ERSE), art. 8.º
 ];
 
-// Usamos sempre a taxa de activação que o CEME publica. Cada tarifário vai
+// Usamos sempre a taxa de ativação que o CEME publica. Cada tarifário vai
 // com dois campos extra:
 //   egme_legal:       o valor legal em vigor no dia do carregamento, para
 //                     referência (antes da primeira entrada, o mais antigo);
 //   activation_stale: true se o CEME ainda publica o valor legal de um ano
-//                     anterior (provavelmente não actualizou a página).
+//                     anterior (provavelmente não atualizou a página).
 // Um valor próprio acima do legal é legítimo e não é marcado.
 export function egmeFlags(act, day) {
   const i = Math.max(0, EGME_LEGAL.findLastIndex(e => e.valid_from <= day));
@@ -156,7 +156,7 @@ export function tarStatus(t, validFrom, tarStarts, day) {
 // região), cores das marcas, TAR e promoções. São 6 queries por pedido, em
 // vez de várias por tarifário.
 //
-// Devolve um objecto com funções que já não vão à BD:
+// Devolve um objeto com funções que já não vão à BD:
 //   version(vid) → a linha de tariff_version
 //   vidOn(tariffId, day) → a versão em vigor nesse dia, ou null
 //   comps(vid)   → { price, act, iec, sup, split } (vê compRows)
@@ -248,9 +248,9 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
   if (t.kind === 'FIXED') {
     // O preço final de um fixo não muda com a hora, só com o período, e o
     // quoteSlices já escolhe o período de cada fatia. Mas pode mudar com o
-    // dia (a TAR nova a 1 de Janeiro): uma fatia depois da meia-noite leva a
+    // dia (a TAR nova a 1 de janeiro): uma fatia depois da meia-noite leva a
     // versão do seu dia. Se o tarifário acabou entretanto, fica a do início.
-    // A activação, o apoio e o IEC são os do início.
+    // A ativação, o apoio e o IEC são os do início.
     const d = discounted(price, split, discountKwh);
     const byDay = new Map([[day, d]]);
     const priceOn = (sliceDay) => {
@@ -292,7 +292,7 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
   // usa: é o que o CEME cobra de facto. As médias ficam como plano B.
   const spotKwh = spot?.omieKwh ?? null;
   const out = {};
-  // Aqui a separação energia + TAR é exacta: a TAR é uma parcela da fórmula.
+  // Aqui a separação energia + TAR é exata: a TAR é uma parcela da fórmula.
   const splitIdx = {};
   for (const per of ['VAZIO', 'FORA_VAZIO']) {
     // A TAR é a da região do carregamento. Sem TAR, erro (quarentena).

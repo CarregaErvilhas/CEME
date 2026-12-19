@@ -12,7 +12,7 @@ import { run, query, get } from '../db.js';
 import { periodForRegion } from '../engine/regions.js';
 import { shiftDays } from '../time.js';
 
-// Quantos dias antes do último são reescritos em cada actualização (é onde
+// Quantos dias antes do último são reescritos em cada atualização (é onde
 // o OMIE ainda pode corrigir valores).
 const RECENT_DAYS = 3;
 
@@ -250,7 +250,7 @@ export async function lastMarketDay() {
   return d ? String(d).slice(0, 10) : null;
 }
 
-// Até `n` dias com dados à volta de `fromDay` (para o selector de dias):
+// Até `n` dias com dados à volta de `fromDay` (para o seletor de dias):
 // cerca de metade para trás e o resto para a frente, incluindo `fromDay`.
 export async function recentDays(fromDay, n = 10) {
   const before = Math.floor(n / 2);

@@ -126,12 +126,12 @@ export function parseTfQuarters(text) {
 
     const list = days.get(day) || [];
     // Como chegar ao instante UTC de cada linha:
-    // não dá para fazer "meia-noite + hora de relógio", porque em Março o
-    // relógio salta das 00:59 para as 02:00 e em Outubro a 01:00–02:00
+    // não dá para fazer "meia-noite + hora de relógio", porque em março o
+    // relógio salta das 00:59 para as 02:00 e em outubro a 01:00–02:00
     // acontece duas vezes. Em vez disso, gera-se a lista real de quartos do
     // dia (lisbonDayQuarters) e procura-se o primeiro, A SEGUIR ao da linha
     // anterior, com a mesma hora de início. É isso que põe a segunda "01:00"
-    // de Outubro na segunda passagem. Também não se usa a posição da linha:
+    // de outubro na segunda passagem. Também não se usa a posição da linha:
     // se faltasse uma, todas as seguintes ficavam 15 minutos ao lado.
     // A hora de início lê-se de `intervalo` ("[00:45-02:00[") ou, se faltar,
     // de `hora` (que é o FIM do quarto; "23:59" quer dizer 24:00).

@@ -2,7 +2,7 @@
 //
 // Num indexado, a conta que parece óbvia é cobrar cada kWh ao OMIE do quarto
 // de hora em que ele entrou na bateria (a "curva de carga"): é o que o
-// quoteOne faz com um `profile`. Mas nem todos os CEMEs facturam assim. A
+// quoteOne faz com um `profile`. Mas nem todos os CEMEs faturam assim. A
 // LUZiGÁS, por exemplo, não olha para a curva: pega no preço OMIE de cada
 // hora em que o carro esteve ligado, do início ao fim da sessão, faz a média
 // simples dessas horas (todas pesam igual, carregue o carro muito, pouco ou
@@ -61,7 +61,7 @@ export function sessionOmie(hours, omieOf) {
   };
 }
 
-// As perdas médias (fracção) nos quartos de hora dessas mesmas horas, para a
+// As perdas médias (fração) nos quartos de hora dessas mesmas horas, para a
 // conta usar um só valor, como o OMIE. null se faltar o perfil de perdas.
 export function sessionLoss(voltage, s) {
   const t0 = Date.parse(s.from), t1 = Date.parse(s.to);

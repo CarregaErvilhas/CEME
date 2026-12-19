@@ -12,7 +12,7 @@
 //   - Compara-se energia com energia, no MESMO instante, mas cada tarifário
 //     no SEU período (vazio/fora de vazio). Um indexado de ciclo diário e um
 //     fixo de ciclo semanal não mudam de período às mesmas horas.
-//   - A taxa de activação (cobrada uma vez por carregamento) fica de fora: não
+//   - A taxa de ativação (cobrada uma vez por carregamento) fica de fora: não
 //     se repete a cada quarto de hora, e somá-la aqui enviesava o resultado.
 //   - Sem fixo escolhido não há vencedor. Um vencedor calculado contra o
 //     tarifário errado engana mais do que não dizer nada.

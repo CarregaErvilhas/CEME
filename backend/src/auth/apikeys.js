@@ -51,7 +51,7 @@ export async function createClient(db, client, { limit = 60, name } = {}) {
   return addKey(db, client);
 }
 
-// Mais uma chave para um cliente que já existe. As antigas continuam activas
+// Mais uma chave para um cliente que já existe. As antigas continuam ativas
 // até as revogares, para o cliente trocar sem ficar sem serviço.
 export async function rotateKey(db, client) {
   checkClient(client);
@@ -59,7 +59,7 @@ export async function rotateKey(db, client) {
   return addKey(db, client);
 }
 
-// Revoga uma chave (pelo id) ou todas as activas de um cliente. Devolve
+// Revoga uma chave (pelo id) ou todas as ativas de um cliente. Devolve
 // quantas revogou.
 export async function revoke(db, target) {
   if (target === ENV_KEY) throw new Error('env-key é gerida pela variável CEME_API_KEY: tira a variável e reinicia');

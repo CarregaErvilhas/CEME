@@ -5,18 +5,18 @@
 //   2. dados.tiagofelicia.pt (TF): dá a classificação vazio/fora de vazio,
 //      preenche buracos, estima dias ainda não publicados e traz os futuros.
 //
-// Não há tarefa agendada (cron). Quem actualiza são os próprios pedidos:
+// Não há tarefa agendada (cron). Quem atualiza são os próprios pedidos:
 // qualquer leitura do OMIE chama ensureFresh(), que olha para a hora da
-// última actualização (`omie_meta.last_refresh`):
+// última atualização (`omie_meta.last_refresh`):
 //   - se tem menos de 1 hora, não faz nada;
-//   - se é mais velha, lança a actualização em segundo plano e responde logo
+//   - se é mais velha, lança a atualização em segundo plano e responde logo
 //     com o que já há;
-//   - se a BD ainda está vazia, espera pela actualização (não há nada para
+//   - se a BD ainda está vazia, espera pela atualização (não há nada para
 //     mostrar).
 //
 // Pode haver várias instâncias do servidor ao mesmo tempo. Para não irem
 // todas buscar os ficheiros, há um lock guardado na BD: só quem o tiver faz a
-// actualização. Se duas o fizessem, os dados não se estragavam (os upserts
+// atualização. Se duas o fizessem, os dados não se estragavam (os upserts
 // são idempotentes), só se gastava rede.
 //
 // Com CEME_READONLY=1 não se escreve nada: as estatísticas calculam-se em
@@ -39,7 +39,7 @@ import { dayNumOf, shiftDays } from '../time.js';
 // O crédito às fontes que vai nas respostas da API (a licença do TF obriga).
 export const SOURCE_LABEL = `${OMIE_LABEL} + ${TF_SOURCE}`;
 
-// Idade máxima dos dados antes de uma nova actualização.
+// Idade máxima dos dados antes de uma nova atualização.
 const TTL_MS = 60 * 60 * 1000;
 // Um lock com mais do que isto considera-se abandonado (a instância que o
 // tinha morreu a meio) e outra pode ficar com ele.
@@ -82,7 +82,7 @@ export async function releaseLock(token) {
 
 // --------------------------------------------------------------- refresh
 
-// A actualização completa: omie.es, TF, futuros e por fim os resumos.
+// A atualização completa: omie.es, TF, futuros e por fim os resumos.
 // Uma fonte que falhe fica no `log` e as outras seguem.
 export async function refreshAll({ now = new Date() } = {}) {
   const log = [];
@@ -231,7 +231,7 @@ export async function rebuildDerived({ now = new Date(), persist = !READONLY } =
   // O último dia com preço real, tirado dos próprios dados.
   const marketDays = rows.filter(r => !r.est).map(r => r.day).sort();
   const cutoff = marketDays.length ? marketDays[marketDays.length - 1] : null;
-  // Os futuros diários (FPB D), guardados pela actualização. Se ainda não
+  // Os futuros diários (FPB D), guardados pela atualização. Se ainda não
   // existirem, vão-se buscar agora.
   let fut = await getMetaJson('futures');
   if (!fut || !Array.isArray(fut.daily)) {
@@ -269,7 +269,7 @@ async function hasData() {
 // 0,5 s até 5 s: num arranque a frio com muitos pedidos, a BD vê uma consulta
 // de cada vez, não uma por pedido a cada 500 ms. Cada pedido é um registo na
 // lista de espera, com o seu temporizador: ao fim do seu prazo sai da lista e
-// recebe `false`, sem ficar preso à espera dos outros. A consulta pára quando
+// recebe `false`, sem ficar preso à espera dos outros. A consulta termina quando
 // a lista fica vazia.
 const waiters = new Set();
 let polling = null;
@@ -302,7 +302,7 @@ function settle(fn) {
 }
 
 // Garante dados frescos (vê o cabeçalho). Com `wait: true` espera sempre
-// pela actualização em vez de a deixar em segundo plano.
+// pela atualização em vez de a deixar em segundo plano.
 export async function ensureFresh({ wait = false } = {}) {
   if (READONLY) return { fresh: true, readonly: true };
   const empty = !(await hasData());
@@ -312,7 +312,7 @@ export async function ensureFresh({ wait = false } = {}) {
 
   const token = await acquireLock();
   if (!token) {
-    // Outra instância está a actualizar. Só esperas por ela se a BD estiver vazia.
+    // Outra instância está a atualizar. Só esperas por ela se a BD estiver vazia.
     if (empty) await waitForData();
     return { fresh: false, locked: true };
   }
@@ -353,7 +353,7 @@ export async function getDaily(days = 60) {
 }
 
 // Os quartos de hora de um dia de Lisboa (para o comparador), mais a lista
-// de dias à volta para o selector.
+// de dias à volta para o seletor.
 export async function getQuarters(lisDay) {
   await ensureFresh();
   const rows = await spotForDay(lisDay);
@@ -367,12 +367,12 @@ let memStats = null;
 
 // GET /v1/omie/stats: o payload da página de estatísticas.
 //
-// Três coisas podem deixá-lo desactualizado, e cada uma tem o seu remédio:
-//   - os dados: ensureFresh() actualiza ao fim de 1 hora;
+// Três coisas podem deixá-lo desatualizado, e cada uma tem o seu remédio:
+//   - os dados: ensureFresh() atualiza ao fim de 1 hora;
 //   - o dia: se o payload foi calculado noutro dia de Lisboa, os cartões
 //     "hoje"/"amanhã" estão errados e recalcula-se já, a partir da BD;
 //   - o quarto de hora: o preço "agora" (currentPrice) calcula-se a cada pedido.
-// `stale: true` avisa a página de que há uma actualização a correr.
+// `stale: true` avisa a página de que há uma atualização a correr.
 export async function getStats({ now = new Date() } = {}) {
   let payload = READONLY ? memStats : await getMetaJson('stats');
   const st = await ensureFresh({ wait: !payload });
@@ -401,7 +401,7 @@ export async function getStats({ now = new Date() } = {}) {
 
 // Vai buscar o ficheiro de futuros do TF (com a cache em disco de tf.js) e
 // monta o payload de /v1/omie/futures. Devolve também o texto, de onde a
-// actualização tira o último dia de mercado.
+// atualização tira o último dia de mercado.
 async function fetchFutures() {
   const { text } = await fetchCachedFile('tf-futuros.csv', TF_FUTURES_URL, TTL_FUTURES);
   return {

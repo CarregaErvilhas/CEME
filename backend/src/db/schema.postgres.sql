@@ -1,12 +1,12 @@
 -- Schema da BD em PostgreSQL (produção). A versão para dev é schema.sql:
 -- as duas têm de ter sempre as mesmas tabelas e colunas. As diferenças são
--- só de dialecto (SERIAL em vez de AUTOINCREMENT, now() em vez de
+-- só de dialeto (SERIAL em vez de AUTOINCREMENT, now() em vez de
 -- datetime('now'), DATE/TIMESTAMPTZ em vez de TEXT).
 -- Corre em cada arranque; `IF NOT EXISTS` torna-o seguro de repetir.
 -- Para colunas novas em tabelas que já existem, vê db/migrate.js.
 
--- Os comercializadores (CEME = Comercializador de Electricidade para a
--- Mobilidade Eléctrica): as empresas que te vendem a energia quando
+-- Os comercializadores (CEME = Comercializador de Eletricidade para a
+-- Mobilidade Elétrica): as empresas que te vendem a energia quando
 -- carregas o carro num posto público, através do cartão ou da app delas.
 CREATE TABLE IF NOT EXISTS ceme (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, brand_color TEXT,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS tariff_version (
 --   energy_only_eur_kwh + tar_eur_kwh: o mesmo preço partido em energia e
 --     TAR, só quando o CEME publica a separação (senão ficam NULL).
 --   activation_eur: taxa por carregamento; support_eur: apoio por
---     carregamento; iec_eur_kwh: imposto especial sobre a electricidade.
+--     carregamento; iec_eur_kwh: imposto especial sobre a eletricidade.
 CREATE TABLE IF NOT EXISTS price_component (
   tariff_version_id INTEGER NOT NULL REFERENCES tariff_version(id),
   period TEXT NOT NULL CHECK (period IN ('VAZIO','FORA_VAZIO','UNICO')),
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS promo (
       OR (target = 'KWH_GRATIS' AND free_kwh > 0 AND eur_kwh IS NULL AND pct IS NULL))
 );
 
--- TAR (Tarifas de Acesso às Redes): o que se paga pelo uso da rede eléctrica,
+-- TAR (Tarifas de Acesso às Redes): o que se paga pelo uso da rede elétrica,
 -- fixado todos os anos pela ERSE (o regulador). €/kWh por região, tensão e
 -- período, com validade.
 CREATE TABLE IF NOT EXISTS tar (
@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS tar (
 );
 
 -- Os preços do OMIE, um por quarto de hora (96 por dia; 92 ou 100 nos dias
--- de mudança de hora). O OMIE é o mercado grossista ibérico de electricidade.
+-- de mudança de hora). O OMIE é o mercado grossista ibérico de eletricidade.
 --
 -- A chave é o INSTANTE em UTC (ts_utc), nunca a hora local: no dia em que a
 -- hora atrasa, a 01:00–02:00 de Lisboa acontece duas vezes, e só o instante
@@ -174,13 +174,13 @@ CREATE TABLE IF NOT EXISTS omie_daily (
 );
 
 -- Pares chave/valor com o estado da ingestão do OMIE: quando foi a última
--- actualização, o ETag do ficheiro oficial (para não o voltar a descarregar
+-- atualização, o ETag do ficheiro oficial (para não o voltar a descarregar
 -- se não mudou), as estatísticas já calculadas e o lock entre réplicas.
 CREATE TABLE IF NOT EXISTS omie_meta (
   key TEXT PRIMARY KEY, value TEXT, updated_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Por usar (vê docs/06): sugestões de correcção enviadas pela comunidade.
+-- Por usar (vê docs/06): sugestões de correção enviadas pela comunidade.
 CREATE TABLE IF NOT EXISTS suggestion (
   id SERIAL PRIMARY KEY, tariff_id TEXT,
   payload_json TEXT NOT NULL, status TEXT DEFAULT 'PENDING',

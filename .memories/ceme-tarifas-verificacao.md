@@ -3,7 +3,7 @@
 Guia para um agente (ou para ti) confirmar que os preços do seed batem com o que cada CEME publica. Usado pelo comando `/ceme-check` (`.opencode/commands/ceme-check.md`). Caminhos relativos à raiz do repo.
 
 Ficheiros-chave:
-- `backend/src/db/seed-data.js` — a única fonte: CEMES, SPLITS (energia+TAR), TARIFFS (um objecto por tarifário: `prices` finais c/ TAR, `act`, `url`…; legenda por cima de TARIFFS).
+- `backend/src/db/seed-data.js` — a única fonte: CEMES, SPLITS (energia+TAR), TARIFFS (um objeto por tarifário: `prices` finais c/ TAR, `act`, `url`…; legenda por cima de TARIFFS).
 - `backend/src/db/seed.js` — grava os dados na BD (SQLite e Postgres); não tem valores.
 - `backend/data/ceme.db` — SQLite: `ceme(id, website)`, `tariff(id, ceme_id, kind, voltage, source_url)`, `tariff_version(id, tariff_id→tariff.id, k_index_eur_mwh, cgs_eur_mwh)`, `price_component(tariff_version_id, period, energy_eur_kwh=final c/ TAR, activation_eur, energy_only_eur_kwh, tar_eur_kwh)`.
 - Quando foi a última verificação e o que mudou: `git log -p backend/src/db/seed-data.js`.
@@ -14,11 +14,11 @@ Existe o comando `/ceme-check` (`.opencode/commands/ceme-check.md`) que carrega 
 ## Regras do seed
 - `energy_eur_kwh` = preço **final** (energia + TAR, s/ IVA). `energy_only`/`tar` só quando o CEME/sheet separava; "não se inventa" decomposição.
 - `act` = taxa por carregamento **publicada pelo CEME**. Pode estar acima do valor legal (`EGME_LEGAL` em `backend/src/tariffs.js`); não se "corrige" por razões regulatórias. Só muda se a página do CEME passar a publicar outro valor.
-- Quando a página diverge do seed E o utilizador autoriza, actualiza-se o `seed-data.js` e a BD. A fonte e a data ficam na mensagem do commit.
+- Quando a página diverge do seed E o utilizador autoriza, atualiza-se o `seed-data.js` e a BD. A fonte e a data ficam na mensagem do commit.
 
 ## Valores de referência
 - TAR da mobilidade: `TAR` em `backend/src/db/tar.js`.
-- Taxa de activação legal: `EGME_LEGAL` em `backend/src/tariffs.js`.
+- Taxa de ativação legal: `EGME_LEGAL` em `backend/src/tariffs.js`.
 - IVA por região: `REGIONS` em `backend/src/engine/regions.js`.
 
 ## Dump de expectativas da DB (primeiro passo)
@@ -36,7 +36,7 @@ ORDER BY t.ceme_id, t.id, p.period COLLATE NOCASE;"
 ## Como ler os preços de cada CEME
 curl estático (valores no HTML): enable (página /condutores: publica só a ENERGIA, um valor no Continente e outro nas ilhas, e diz que exclui TAR, EGME, IEC e IVA; o final é energia + TAR, com REGION_SPLITS no seed), evaz (tabela PricesTable no HTML), goldenergy (em goldenergy.pt/**mobilidade-eletrica/**, não no blog), luzigas (K e CGS), meo (preços por escalão; o tarifário "Colaboradores" não aparece no site), repsol, viaverde (publica a energia), bluecharge (página inicial).
 
-Imagens PNG de tarifário (download + read da imagem): charge2go (`/tarifarios/` → imagem desktop `TARIFARIOS-*.png`, energia sem TAR; ⚠️ há uma `mobile_image` desactualizada ao lado, ignora-a), evpower (`/particulares/` → imagem `tarifario_*.png`), acp (a página só mostra uma nota sobre a TAR; os valores vêm de um screenshot pedido ao utilizador).
+Imagens PNG de tarifário (download + read da imagem): charge2go (`/tarifarios/` → imagem desktop `TARIFARIOS-*.png`, energia sem TAR; ⚠️ há uma `mobile_image` desatualizada ao lado, ignora-a), evpower (`/particulares/` → imagem `tarifario_*.png`), acp (a página só mostra uma nota sobre a TAR; os valores vêm de um screenshot pedido ao utilizador).
 
 PDFs (pypdf, em subagent se conveniente): galp (`galp-electric-tabela-precos-descontos-MMYY.pdf`, ligado de cartao-galpelectric-info), prio (prio.pt/downloads/file422_pt.pdf), factorenergia (`Tabela-precos-vecard-jan-2026-novo-logo.pdf`, ligado em factorenergia.pt/servicos/cartao-mobilidade-eletrica/), mobismart (`mobismart.pt/precos/EVCE-Tabela-precos-CEME-energia_PT.pdf`).
 
@@ -44,7 +44,7 @@ JS/React (browser `tools.browser.evaluate` + `document.body.innerText`): edp (`e
 
 Sem valores a comparar (app-only/documentos): iberdrola (app), moeve (app GOW), hgp (site sem tarifário), ynerluz (só fórmulas indexadas; preços de referência são de eletricidade doméstica).
 
-## Gotchas de extracção
+## Gotchas de extração
 - JS/React: `browser.screenshot` precisa de tab visível (falha se janela escondida); `browser.find` pode vir vazio; **usar `browser.evaluate` com `document.body.innerText`** (com `try/catch`).
 - Tabs obtidas via `tabs.open` podem ganhar IDs novos ao reconectar (usar `tabs.list` para reconciliar).
 - `miio.com` dá `ERR_TUNNEL_CONNECTION_FAILED` no browser; curl passa.
@@ -55,9 +55,9 @@ Sem valores a comparar (app-only/documentos): iberdrola (app), moeve (app GOW), 
 
 ## Fluxo de update autorizada (seed+DB+testes)
 1. `cp backend/data/ceme.db backend/data/ceme.db.bak-YYYYMMDD`.
-2. `seed-data.js`: SPLITS (energia) e TARIFFS (`prices`, `act`, `url`). Cada tarifário é um objecto com `id`, por isso procura pelo id (`id: 'bluecharge-bt-cartobluecha'`) e edita só essa linha; o mesmo CEME tem normalmente uma linha BT e outra MT (e às vezes `-2` para o ciclo semanal). Os URLs dos CEME estão em CEMES (`website`).
-3. Se a data de verificação muda para todos, actualiza `PRICES_VERIFIED_ON`.
-4. Aplica à BD local: `cd backend && node src/db/seed.js` (o seed é convergente; actualiza os valores que mudaram). Verifica com SELECT depois.
+2. `seed-data.js`: SPLITS (energia) e TARIFFS (`prices`, `act`, `url`). Cada tarifário é um objeto com `id`, por isso procura pelo id (`id: 'bluecharge-bt-cartobluecha'`) e edita só essa linha; o mesmo CEME tem normalmente uma linha BT e outra MT (e às vezes `-2` para o ciclo semanal). Os URLs dos CEME estão em CEMES (`website`).
+3. Se a data de verificação muda para todos, atualiza `PRICES_VERIFIED_ON`.
+4. Aplica à BD local: `cd backend && node src/db/seed.js` (o seed é convergente; atualiza os valores que mudaram). Verifica com SELECT depois.
 5. `cd backend && npm test` (`node --test test/*.test.js`). Testes com âncoras: `test/golden.test.js` (GOLDEN, cenário regulatório, ROUNDUP), `test/preco-split.test.js` (decomposição). Re-congelar âncoras com o motor, não à mão:
    ```sh
    node --input-type=module -e "
@@ -75,5 +75,5 @@ Sem valores a comparar (app-only/documentos): iberdrola (app), moeve (app GOW), 
      console.log(id, q.totalEur.toFixed(4), q.eurKwhNoIva.toFixed(4));
    }"
    ```
-Regras do re-freeze: actualiza só as âncoras dos tarifários cujos valores mudaram; cenário regulatório (EGME) só leva tarifários com `act` acima do legal no seed — se o CEME passou a publicar o valor legal, sai da lista. Actualiza sempre os comentários dos testes.
+Regras do re-freeze: atualiza só as âncoras dos tarifários cujos valores mudaram; cenário regulatório (EGME) só leva tarifários com `act` acima do legal no seed — se o CEME passou a publicar o valor legal, sai da lista. Atualiza sempre os comentários dos testes.
 6. Relatório final: tabela batem certo / drift aplicado / sem publicação; nunca push (local apenas).

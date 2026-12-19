@@ -95,7 +95,7 @@ test('waitForData: cada pedido desiste no seu prazo e sai da espera partilhada',
   await ate(89_999);
   assert.equal(fimA, undefined); // o A ainda espera mesmo antes dos 90 s
   await ate(90_000);
-  assert.equal(fimA, false);     // e desiste exactamente aos 90 s
+  assert.equal(fimA, false);     // e desiste exatamente aos 90 s
   await ate(100_000);
   assert.equal(await b, true);   // o B continua: os dados chegam aos ~95 s
 

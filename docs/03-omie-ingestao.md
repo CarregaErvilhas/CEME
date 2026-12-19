@@ -1,6 +1,6 @@
 # 03 — Como chegam os preços do OMIE
 
-Os tarifários indexados e a página de estatísticas precisam do preço do mercado grossista (o OMIE) para cada quarto de hora. Este documento explica de onde vêm esses preços, como se guardam e quando se actualizam. O código está em `backend/src/omie/`.
+Os tarifários indexados e a página de estatísticas precisam do preço do mercado grossista (o OMIE) para cada quarto de hora. Este documento explica de onde vêm esses preços, como se guardam e quando se atualizam. O código está em `backend/src/omie/`.
 
 Se "OMIE", "MIBEL" ou "quarto de hora" não te dizem nada, lê primeiro o [glossário](00-glossario.md).
 
@@ -22,32 +22,32 @@ Os CSV do TF guardam-se em disco (`backend/data/`, fora do git) e só se voltam 
 | `parse.js` | lê as linhas do ficheiro do omie.es, com validação |
 | `convert.js` | contas de datas e fusos (dia de mercado → instante, dias de Lisboa) |
 | `store.js` | grava e lê na BD; junta as duas fontes (`reconcile`) |
-| `pipeline.js` | orquestra tudo: quando actualizar, o lock, as leituras da API |
+| `pipeline.js` | orquestra tudo: quando atualizar, o lock, as leituras da API |
 | `stats.js` | calcula os números da página de estatísticas ([09](09-omie-estatisticas.md)) |
 
 ## A chave é o instante
 
 Tudo se guarda em **UTC**, com a chave no **instante** (`ts_utc`).
 
-A hora local nunca é a chave: na mudança de hora de Outubro, a 01:00–02:00 de Lisboa acontece duas vezes, e duas linhas com a mesma hora de relógio chocavam. O instante nunca se repete. (A tabela das mudanças de hora está em [02](02-motor-calculo.md).)
+A hora local nunca é a chave: na mudança de hora de outubro, a 01:00–02:00 de Lisboa acontece duas vezes, e duas linhas com a mesma hora de relógio chocavam. O instante nunca se repete. (A tabela das mudanças de hora está em [02](02-motor-calculo.md).)
 
 Ao lado do instante, cada linha guarda o **dia de Lisboa** (`day_lisbon`) e os **minutos desde a meia-noite de Lisboa** (`min_lisbon`). É por eles que se agrupa por dia e por mês, e assim os números batem com os que o TF publica.
 
 "Hoje" é sempre o dia de Lisboa (`civilDay()` em `omie/convert.js`), nunca o dia UTC.
 
-## Quando se actualiza
+## Quando se atualiza
 
-**Não há tarefa agendada (cron).** A actualização acontece quando alguém lê dados do OMIE (`/v1/omie/daily`, `/v1/indexed/quarters`, `/v1/omie/stats`). Cada leitura chama `ensureFresh()`, que olha para a hora da última actualização (`omie_meta.last_refresh`):
+**Não há tarefa agendada (cron).** A atualização acontece quando alguém lê dados do OMIE (`/v1/omie/daily`, `/v1/indexed/quarters`, `/v1/omie/stats`). Cada leitura chama `ensureFresh()`, que olha para a hora da última atualização (`omie_meta.last_refresh`):
 
 - se tem menos de uma hora (`REFRESH_TTL_MS` em `pipeline.js`), não faz nada;
-- se é mais velha, lança a actualização **em segundo plano** e responde logo com o que já há (o `/stats` responde com `stale: true` enquanto isso);
-- se a BD **ainda está vazia**, o pedido **espera** pela actualização, porque não há nada para mostrar.
+- se é mais velha, lança a atualização **em segundo plano** e responde logo com o que já há (o `/stats` responde com `stale: true` enquanto isso);
+- se a BD **ainda está vazia**, o pedido **espera** pela atualização, porque não há nada para mostrar.
 
 Os futuros (`/v1/omie/futures`) têm a sua própria idade máxima (`TTL_FUTURES`). As estatísticas também se recalculam quando muda o dia de Lisboa ([09](09-omie-estatisticas.md)).
 
-Uma actualização (`refreshAll()`) faz, por ordem: omie.es, TF, futuros e, no fim, recalcula os resumos (`omie_daily` e as estatísticas). Se uma fonte falhar, fica escrito no log e as outras continuam.
+Uma atualização (`refreshAll()`) faz, por ordem: omie.es, TF, futuros e, no fim, recalcula os resumos (`omie_daily` e as estatísticas). Se uma fonte falhar, fica escrito no log e as outras continuam.
 
-### O que se reescreve em cada actualização
+### O que se reescreve em cada atualização
 
 Os upserts não duplicam nada, mas também não vale a pena reescrever tudo:
 
@@ -61,11 +61,11 @@ Pode haver mais do que uma instância a correr. Para não irem todas buscar os f
 - **Ficar com o lock**: `INSERT … ON CONFLICT DO NOTHING`. Se já existir e estiver expirado (`LOCK_TTL_MS`), tiras-o com um *compare-and-swap*: um `UPDATE … WHERE value = <o que leste>`, que só muda a linha se ninguém lhe mexeu entretanto. Se duas instâncias tentarem ao mesmo tempo, só uma ganha.
 - **Largar o lock**: `DELETE … WHERE value = <o teu token>`. Se o teu lock expirou e outra instância ficou com ele, não lho apagas.
 
-Testado em `omie-lock.test.js`. Mesmo que duas instâncias actualizassem ao mesmo tempo, os dados não se estragavam: só se gastava rede.
+Testado em `omie-lock.test.js`. Mesmo que duas instâncias atualizassem ao mesmo tempo, os dados não se estragavam: só se gastava rede.
 
 ### Modo readonly
 
-Com `CEME_READONLY=1` (a BD não é tua, por exemplo um preview a ler a produção) não se actualiza nem se grava nada: `ensureFresh` não faz nada e as estatísticas calculam-se em memória. Como rede de segurança, qualquer `run()` em `db.js` atira um erro neste modo.
+Com `CEME_READONLY=1` (a BD não é tua, por exemplo um preview a ler a produção) não se atualiza nem se grava nada: `ensureFresh` não faz nada e as estatísticas calculam-se em memória. Como rede de segurança, qualquer `run()` em `db.js` atira um erro neste modo.
 
 ### Onde ficam os dados
 
@@ -85,7 +85,7 @@ Juntar na leitura, e não na escrita, faz com que a ordem em que as fontes chega
 
 `https://www.omie.es/sites/default/files/dados/NUEVA_SECCION/INT_PBC_EV_H_ACUM.TXT`
 
-Uma janela dos últimos ~12 meses, com 96 períodos por dia (92 no dia da mudança de hora de Março, 100 no de Outubro). Se o corpo vier abaixo de um tamanho mínimo (`omiees.js`), é tratado como erro: uma página de erro servida com 200 não pode passar por dados.
+Uma janela dos últimos ~12 meses, com 96 períodos por dia (92 no dia da mudança de hora de março, 100 no de outubro). Se o corpo vier abaixo de um tamanho mínimo (`omiees.js`), é tratado como erro: uma página de erro servida com 200 não pode passar por dados.
 
 Formato (latin1, separador `;`): `Fecha(d/m/aaaa);Periodo(1..100);ES(€/MWh);PT(€/MWh);...` Decimais com vírgula (`219,86`). Na maioria das horas o preço PT é igual ao ES; só diferem quando a ligação entre os dois países está saturada.
 
@@ -93,19 +93,19 @@ Não precisas de credenciais: o ficheiro é público.
 
 ## Do período de mercado ao instante
 
-O `Periodo N` é o N-ésimo quarto de hora do **dia de mercado**, que vai das 00:00 às 24:00 de **Madrid** (CET/CEST). A conversão é directa:
+O `Periodo N` é o N-ésimo quarto de hora do **dia de mercado**, que vai das 00:00 às 24:00 de **Madrid** (CET/CEST). A conversão é direta:
 
 ```
 instante = meia-noite de Madrid no dia de mercado + (N − 1) × 15 min
 ```
 
-No dia da mudança de hora, a meia-noite ainda está no offset **antigo** (CET +1 em Março, CEST +2 em Outubro), porque a mudança é à 01:00 UTC, depois da meia-noite local.
+No dia da mudança de hora, a meia-noite ainda está no offset **antigo** (CET +1 em março, CEST +2 em outubro), porque a mudança é à 01:00 UTC, depois da meia-noite local.
 
 **Dia de mercado ≠ dia de Lisboa.** O dia de mercado de Madrid começa às 23:00 de Lisboa da véspera. Por isso, quando o OMIE publica o dia D+1 (por volta das 13:00), o dia de Lisboa D+1 fica só com **92** quartos: as 23:00–24:00 de Lisboa pertencem ao dia de mercado D+2, que ainda não saiu. O `/v1/omie/daily` marca cada dia com `complete` (tem o número de quartos esperado), e a web usa como referência o último dia completo.
 
 ## O ficheiro do TF
 
-O ficheiro do TF, ao contrário, está em **hora de relógio de Lisboa**, e os dias são dias de Lisboa. Calcular o instante como "meia-noite + hora de relógio" falha nos dias de mudança de hora (em Março o relógio salta das 00:59 para as 02:00). Por isso o código gera a lista real de quartos desse dia (`lisbonDayQuarters`) e procura, a seguir ao quarto da linha anterior, o primeiro com a mesma hora de início (coluna `intervalo`). Assim, a segunda "01:00" de Outubro cai na segunda passagem, e uma linha em falta não desloca as seguintes.
+O ficheiro do TF, ao contrário, está em **hora de relógio de Lisboa**, e os dias são dias de Lisboa. Calcular o instante como "meia-noite + hora de relógio" falha nos dias de mudança de hora (em março o relógio salta das 00:59 para as 02:00). Por isso o código gera a lista real de quartos desse dia (`lisbonDayQuarters`) e procura, a seguir ao quarto da linha anterior, o primeiro com a mesma hora de início (coluna `intervalo`). Assim, a segunda "01:00" de outubro cai na segunda passagem, e uma linha em falta não desloca as seguintes.
 
 Os dois ficheiros alinham-se pelo **instante**, nunca pelo número do período.
 

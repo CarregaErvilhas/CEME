@@ -10,7 +10,7 @@ DOMAIN="${DOMAIN:-}"
 USE_SNAPSHOT="${USE_SNAPSHOT:-0}"
 CEME_READONLY="${CEME_READONLY:-0}"
 
-echo "==> Criar projecto Zerops: $PROJECT_NAME"
+echo "==> Criar projeto Zerops: $PROJECT_NAME"
 # zcli project create "$PROJECT_NAME"
 echo "    (comando comentado: descomentar após validar zcli version)"
 # export ZEROPS_PROJECT_ID=...
@@ -26,7 +26,7 @@ if [ "$CEME_READONLY" = "1" ]; then
 elif [ "$USE_SNAPSHOT" = "1" ]; then
   : "${PROD_DB_URL:?PROD_DB_URL é obrigatório com USE_SNAPSHOT=1}"
   echo "==> Snapshot da DB de produção"
-  # dump selectivo: sem o OMIE (re-ingerido a pedido; omie_meta tem o ETag da
+  # dump seletivo: sem o OMIE (re-ingerido a pedido; omie_meta tem o ETag da
   # produção) nem credenciais (docs/preview-envs.md)
   # pg_dump "$PROD_DB_URL" --no-owner --no-acl --format=custom --compress=9 \
   #   --exclude-table=omie_spot --exclude-table=omie_daily \

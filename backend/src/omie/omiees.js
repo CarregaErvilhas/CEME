@@ -1,11 +1,11 @@
 // Vai buscar os preços ao omie.es, a fonte OFICIAL e principal.
 //
 // O OMIE (Operador do Mercado Ibérico de Energia) é quem gere o mercado
-// grossista de electricidade de Portugal e Espanha (o MIBEL). Todos os dias,
+// grossista de eletricidade de Portugal e Espanha (o MIBEL). Todos os dias,
 // por volta das 13:00 de Lisboa, publica os preços de cada quarto de hora do
 // dia seguinte. Um ficheiro público acumula os últimos ~12 meses (~2,8 MB).
 //
-// Para não descarregares 2,8 MB a cada actualização, o pedido é
+// Para não descarregares 2,8 MB a cada atualização, o pedido é
 // CONDICIONAL: mandas o ETag / Last-Modified da última vez e, se o ficheiro
 // não mudou, o servidor responde 304 sem corpo.
 //

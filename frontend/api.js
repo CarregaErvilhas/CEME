@@ -11,7 +11,7 @@
 //   - chamadas feitas ao mesmo tempo partilham um só pedido de sessão;
 //   - num 401 (o token expirou, ou o servidor mudou de segredo) pede outro e
 //     repete o pedido uma vez;
-//   - qualquer outro erro HTTP vira uma excepção com a mensagem do servidor,
+//   - qualquer outro erro HTTP vira uma exceção com a mensagem do servidor,
 //     para não ser confundido com uma lista vazia.
 (function () {
   const KEY = 'ceme:jwt';

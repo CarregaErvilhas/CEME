@@ -1,8 +1,8 @@
 # 02 — Motor de cálculo
 
-O motor é o conjunto de funções que, dado um tarifário e um carregamento (quantos kWh, onde, quando), te dizem quanto custa. São funções puras: não falam com a BD nem com a rede, por isso testas-las facilmente.
+O motor é o conjunto de funções que, dado um tarifário e um carregamento (quantos kWh, onde, quando), te dizem quanto custa. São funções puras: não falam com a BD nem com a rede, por isso é fácil testá-las.
 
-> **Regra deste documento:** explica as regras e diz-te onde vivem os valores. Preços, margens, perdas e resultados de testes não se copiam para aqui, porque mudam e uma cópia desactualizada engana mais do que nenhuma.
+> **Regra deste documento:** explica as regras e diz-te onde vivem os valores. Preços, margens, perdas e resultados de testes não se copiam para aqui, porque mudam e uma cópia desatualizada engana mais do que nenhuma.
 
 ## Onde está o quê
 
@@ -23,16 +23,16 @@ O motor é o conjunto de funções que, dado um tarifário e um carregamento (qu
 
 É aqui que mais bugs nascem, por isso vale a pena perceberes bem. Há três coisas diferentes, que não se misturam:
 
-- **Instante** — um momento exacto, em UTC (`ts_utc`, ou `at` em ISO terminado em `Z`). É a chave de tudo, porque é a única coisa que nunca se repete.
+- **Instante** — um momento exato, em UTC (`ts_utc`, ou `at` em ISO terminado em `Z`). É a chave de tudo, porque é a única coisa que nunca se repete.
 - **Hora de relógio da região** — o período (vazio ou fora de vazio) lê-se na hora local da **região do carregamento** (`REGIONS[region].tz`). Nunca no fuso do browser nem no do servidor. A hora que o utilizador escreve é também a da região (`frontend/tz.js`).
-- **Dia de calendário** — "hoje" é o dia em Portugal, dado por `civilDay()` (`omie/convert.js`). Nunca uses `CURRENT_DATE` da BD nem `new Date().toISOString().slice(0, 10)`: os dois dão o dia em UTC, que entre a meia-noite e a 01:00 de Verão em Lisboa ainda é ontem. A versão do tarifário e a TAR escolhem-se pelo dia **do carregamento**, no relógio da região.
+- **Dia de calendário** — "hoje" é o dia em Portugal, dado por `civilDay()` (`omie/convert.js`). Nunca uses `CURRENT_DATE` da BD nem `new Date().toISOString().slice(0, 10)`: os dois dão o dia em UTC, que entre a meia-noite e a 01:00 de verão em Lisboa ainda é ontem. A versão do tarifário e a TAR escolhem-se pelo dia **do carregamento**, no relógio da região.
 
 **Mudança de hora** (na UE, sempre à 01:00 UTC):
 
 | dia | em Lisboa (e Madeira) | nos Açores |
 |---|---|---|
-| último domingo de Março | 00:59 → **02:00**: a hora **01:00–02:00 não existe** (dia de 23 h, 92 quartos) | 23:59 de sábado → 01:00: a hora 00:00–01:00 não existe |
-| último domingo de Outubro | 01:59 → **01:00**: a hora **01:00–02:00 acontece duas vezes** (dia de 25 h, 100 quartos) | 00:59 → 00:00: a hora 00:00–01:00 repete-se |
+| último domingo de março | 00:59 → **02:00**: a hora **01:00–02:00 não existe** (dia de 23 h, 92 quartos) | 23:59 de sábado → 01:00: a hora 00:00–01:00 não existe |
+| último domingo de outubro | 01:59 → **01:00**: a hora **01:00–02:00 acontece duas vezes** (dia de 25 h, 100 quartos) | 00:59 → 00:00: a hora 00:00–01:00 repete-se |
 
 Em Madrid a hora que salta é a 02:00–03:00. Isto conta porque o OMIE organiza os dias pela hora de Madrid ([03](03-omie-ingestao.md)).
 
@@ -41,7 +41,7 @@ Consequência prática: quando precisas de distinguir as duas passagens da hora 
 ## Regras de período
 
 - **Simples:** sempre `UNICO`.
-- **Bi-horário diário** e **semanal:** as horas de cada região estão em `regions.js` (função `core()`), e as fontes em [07](07-ilhas.md). No Continente, o sábado do ciclo semanal tem horas de Verão e de Inverno, conforme a hora legal (DST). Nas ilhas, conforme o mês (Junho a Outubro é Verão).
+- **Bi-horário diário** e **semanal:** as horas de cada região estão em `regions.js` (função `core()`), e as fontes em [07](07-ilhas.md). No Continente, o sábado do ciclo semanal tem horas de verão e de inverno, conforme a hora legal (DST). Nas ilhas, conforme o mês (junho a outubro é verão).
 - **Feriados:** contam como o dia da semana em que calham. Em aberto ([06](06-roadmap.md)): a regra de feriados para MT no ciclo semanal.
 
 ## Perdas
@@ -69,7 +69,7 @@ Como se usam:
 ```
 // cada parcela arredonda para cima ao cêntimo (como na fatura),
 // e o total também, depois do IVA:
-base  = ROUNDUP(activação,2) + ROUNDUP(apoio,2) + ROUNDUP(kWh × preço_final,2) + ROUNDUP(kWh × IEC,2)
+base  = ROUNDUP(ativação,2) + ROUNDUP(apoio,2) + ROUNDUP(kWh × preço_final,2) + ROUNDUP(kWh × IEC,2)
 total = ROUNDUP(base × IVA_região, 2)          // IVA por região: REGIONS (regions.js)
 ```
 
@@ -84,16 +84,16 @@ Um carregamento leva minutos a horas, e pelo caminho pode mudar de período (com
 ```
 energia+TAR = ROUNDUP( Σ kWh_fatia × preço_final_do_período_da_fatia , 2)
 IEC         = ROUNDUP( kWh_total × IEC , 2)
-activação, apoio: uma vez; IVA no fim, como nos fixos
+ativação, apoio: uma vez; IVA no fim, como nos fixos
 ```
 
-Arredonda a soma uma vez, porque a fatura traz uma linha por carregamento, não uma por quarto de hora. O `quoteFixed` é só o `quoteSlices` com uma fatia, por isso dão exactamente o mesmo (e os golden não mudam).
+Arredonda a soma uma vez, porque a fatura traz uma linha por carregamento, não uma por quarto de hora. O `quoteFixed` é só o `quoteSlices` com uma fatia, por isso dão exatamente o mesmo (e os golden não mudam).
 
 Nos fixos, o `quoteOne` dá a cada fatia o preço da versão em vigor no dia dela na região (uma TAR nova muda à meia-noite o preço de quem a soma à energia, `TAR_ON_TOP` em `seed-data.js`; um preço publicado já com a TAR dentro fica igual até o CEME o mudar). Se o tarifário acabou entretanto, fica o preço do início. Nos indexados, calcula o preço de cada fatia com o OMIE do seu quarto (ou a média do período, se não houver), as perdas desse quarto e a TAR do dia da fatia na região. Os casos de fronteira (vazio ↔ fora, as duas mudanças da hora, o sábado semanal antes e depois da mudança, as ilhas, a meia-noite com TAR nova) estão em `test/profile.test.js`. A API recebe as fatias no `profile` do `/v1/simulate` ([04](04-api-auth.md)).
 
 ### Quem cobra pela média do OMIE da sessão (`engine/session.js`)
 
-Cobrar cada kWh ao OMIE do quarto em que entrou (a **curva de carga**) é a conta mais justa, mas não é a de todos os CEMEs. A LUZiGÁS factura assim: pega no preço OMIE de **cada hora em que o carro esteve ligado**, do início ao fim da sessão, faz a média simples dessas horas (todas pesam igual, carregue o carro muito ou nada nelas) e aplica esse OMIE, com um só valor de perdas, a todos os kWh:
+Cobrar cada kWh ao OMIE do quarto em que entrou (a **curva de carga**) é a conta mais justa, mas não é a de todos os CEME. A LUZiGÁS fatura assim: pega no preço OMIE de **cada hora em que o carro esteve ligado**, do início ao fim da sessão, faz a média simples dessas horas (todas pesam igual, carregue o carro muito ou nada nelas) e aplica esse OMIE, com um só valor de perdas, a todos os kWh:
 
 ```
 energia = (OMIE_médio + K + CGS) × (1 + perdas_médias) × kWh_total
@@ -102,21 +102,21 @@ TAR     = Σ kWh de cada período × TAR desse período   (à parte, como sempre
 
 O preço de uma hora é a média dos seus quatro quartos. Repara no efeito: se carregas ao meio-dia com o OMIE a zero e deixas o carro ligado até de manhã, pagas a média da noite toda. As horas paradas também contam.
 
-Que tarifários cobram assim diz o seed (`billing: 'MEDIA_SESSAO'` em `VERSIONS`). Com um `profile` e `useSpot`, a API calcula o OMIE médio das horas tocadas (`sessionOmie`) e as perdas médias dos mesmos quartos (`sessionLoss`, do perfil da E-REDES). O `quoteOne` desses tarifários dá então o total pela média, e a conta pela curva vai ao lado, em `curve`, para comparar. Se faltar o OMIE de algum quarto dessas horas, fica a curva. Sem profile, o simulador cota um quarto só e mostra um aviso. A sessão da facturação que serviu para confirmar a conta está em `test/session.test.js`.
+Que tarifários cobram assim diz o seed (`billing: 'MEDIA_SESSAO'` em `VERSIONS`). Com um `profile` e `useSpot`, a API calcula o OMIE médio das horas tocadas (`sessionOmie`) e as perdas médias dos mesmos quartos (`sessionLoss`, do perfil da E-REDES). O `quoteOne` desses tarifários dá então o total pela média, e a conta pela curva vai ao lado, em `curve`, para comparar. Se faltar o OMIE de algum quarto dessas horas, fica a curva. Sem profile, o simulador cota um quarto só e mostra um aviso. A sessão da faturação que serviu para confirmar a conta está em `test/session.test.js`.
 
 ### O preço final e a separação energia + TAR
 
 O que o CEME publica é, quase sempre, o preço **final** (com a TAR dentro). Quando o CEME publica a energia à parte, guardamos a separação (`SPLITS` no seed). Quando só há o final, **não o partimos**: a diferença seria uma conta nossa, e o CEME pode ter publicado com uma TAR que entretanto mudou.
 
-Nos indexados a separação é sempre exacta: a TAR é uma parcela da fórmula.
+Nos indexados a separação é sempre exata: a TAR é uma parcela da fórmula.
 
 Alguns CEME publicam só a energia e dizem explicitamente que a TAR, os impostos e as taxas vêm à parte (a Enable é um exemplo). Aí o seed calcula o final como `energia + TAR`, arredondado para cima a 4 casas (`regionFinal`). É a conta que o próprio CEME anuncia, e o `golden.test.js` congela o resultado.
 
-### Taxa de activação (EGME)
+### Taxa de ativação (EGME)
 
 Usamos **o valor que o CEME publica**, tal como está. Os valores legais estão em `EGME_LEGAL` (`tariffs.js`), uma entrada por ano, e o do dia do carregamento vai em cada resposta como `egme_legal`. Quando o CEME ainda publica o valor legal de um ano anterior, a API devolve `activation_stale: true` e o cartão mostra um aviso. Um valor próprio acima do legal (taxas do próprio CEME) é legítimo e não é marcado.
 
-Para actualizares estes valores, segue a verificação do seed (`.opencode/commands/ceme-check.md`). Os testes: `poc.test.js` («auditoria EGME») e, no `golden.test.js`, o «cenário regulatório» (quanto custaria se o CEME aplicasse o valor legal).
+Para atualizares estes valores, segue a verificação do seed (`.opencode/commands/ceme-check.md`). Os testes: `poc.test.js` («auditoria EGME») e, no `golden.test.js`, o «cenário regulatório» (quanto custaria se o CEME aplicasse o valor legal).
 
 ## Indexados
 
@@ -128,7 +128,7 @@ ynerluz:   preço = (1 + perdas) × (OMIE + K) + CGS + TAR
 ```
 
 - `OMIE`: em €/kWh (`omie_spot.price_pt_eur_mwh / 1000`).
-- `K`, `CGS`: da `tariff_version` (`k_index_eur_mwh`, `cgs_eur_mwh`), que vêm de `VERSIONS` no seed. **Atenção à unidade:** apesar do `_eur_mwh` no nome, os valores estão em **€/kWh** (somam-se directamente ao OMIE em €/kWh).
+- `K`, `CGS`: da `tariff_version` (`k_index_eur_mwh`, `cgs_eur_mwh`), que vêm de `VERSIONS` no seed. **Atenção à unidade:** apesar do `_eur_mwh` no nome, os valores estão em **€/kWh** (somam-se diretamente ao OMIE em €/kWh).
 - `perdas`: vê «Perdas», acima.
 - `TAR`: a da tabela `tar` **para a região do carregamento**, em vigor no dia do carregamento. Se não houver TAR para (região, tensão, período), o tarifário vai para a quarentena em vez de sair um preço sem rede.
 
@@ -136,7 +136,7 @@ ynerluz:   preço = (1 + perdas) × (OMIE + K) + CGS + TAR
 
 | valor | regra |
 |---|---|
-| `SPLIT_VAZIO_FORA` | o OMIE de cada período é a média desse período **no ciclo do próprio tarifário** (diário ≠ semanal: ao fim-de-semana as horas são outras) |
+| `SPLIT_VAZIO_FORA` | o OMIE de cada período é a média desse período **no ciclo do próprio tarifário** (diário ≠ semanal: ao fim de semana as horas são outras) |
 | `UNICA` | um só OMIE para os dois períodos |
 
 Todos os indexados do seed são bi-horários e usam `SPLIT_VAZIO_FORA`. Um indexado SIMPLES (preço único) vai para a quarentena: a TAR é bi-horária e ainda não há regra para o juntar num preço só ([06](06-roadmap.md)).
@@ -159,8 +159,8 @@ O mercado ibérico não chega às ilhas. Mesmo assim, o motor calcula os indexad
 
 Blocos do teste:
 
-- **âncoras dos fixos** — comparação exacta ao cêntimo;
-- **cenário regulatório** — quanto daria cada CEME com taxa de activação acima do legal se aplicasse o legal;
+- **âncoras dos fixos** — comparação exata ao cêntimo;
+- **cenário regulatório** — quanto daria cada CEME com taxa de ativação acima do legal se aplicasse o legal;
 - **o motor arredonda como a fatura** — um caso de ponta a ponta e a prova de que o arredondamento é por parcela;
 - **cobertura do seed** — as contagens de CEME e tarifários (apanha um tarifário que desapareça) e os preços com no máximo 4 casas decimais.
 

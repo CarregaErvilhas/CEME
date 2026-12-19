@@ -76,7 +76,7 @@ const STATIC = {
   '/og.png': { file: 'og.png', headers: ICON, missing: 404 },
   // Browsers, leitores de feeds e crawlers pedem /favicon.ico sem olhar para o
   // <link rel="icon"> das páginas. Sem esta rota caía na API e levava um 401.
-  // Um PNG servido neste caminho é aceite por todos os browsers actuais.
+  // Um PNG servido neste caminho é aceite por todos os browsers atuais.
   '/favicon.ico': { file: 'icon-32.png', headers: ICON, missing: 404 },
   // A fonte Nunito, carregada pelo @font-face das páginas, com a licença OFL ao
   // lado (quem serve a fonte serve a licença).
@@ -156,11 +156,11 @@ const llmsTxt = (origin, omieHost) => (omieHost ? `# OMIE statistics (Portugal)
 
 ## Related
 
-- [CEME v2 simulator](${PUBLIC_ORIGIN}/): cost of the energy part of an EV charge on the Mobi.E network
+- [CEME v2 simulator](${PUBLIC_ORIGIN}/): cost of the energy part of an EV charge on the MOBI.E network
 - [API guide](${PUBLIC_ORIGIN}/api): the same OMIE series as JSON (\`/v1/omie/*\`)
 ` : `# CEME v2
 
-> Simulator for the energy part of an EV charge on Portugal's Mobi.E network: the CEME (energy supplier) tariff including TAR, plus IEC, VAT and the activation fee (EGME). It does not include the charge point operator's (OPC) fee. Community project, not for profit. The site is in pt-PT and English.
+> Simulator for the energy part of an EV charge on Portugal's MOBI.E network: the CEME (energy supplier) tariff including TAR, plus IEC, VAT and the activation fee (EGME). It does not include the charge point operator's (OPC) fee. Community project, not for profit. The site is in pt-PT and English.
 
 ## Pages
 
@@ -324,7 +324,7 @@ const appLd = (url, lang) => JSON.stringify({
   publisher: { '@type': 'Organization', name: 'O Carro Elétrico', url: 'https://ocarroeletrico.com' },
 }).replace(/</g, '\\u003c');
 
-// As etiquetas que os motores de busca e as pré-visualizações lêem e que a
+// As etiquetas que os motores de busca e as pré-visualizações leem e que a
 // página ainda não tem: endereço canónico, og:url, og:image, JSON-LD.
 function seoHead(html, req, lang) {
   const p = new URL(req.url, 'http://x').pathname;

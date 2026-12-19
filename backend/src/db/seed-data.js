@@ -32,7 +32,7 @@ export const CEMES = [
   { id: 'ynerluz', name: 'Ynerluz', brand: '#888888', website: 'https://www.ynerluz.com/aderir-mobilidade-eletrica/' },
 ];
 
-// O IEC (imposto especial sobre a electricidade), em €/kWh. Todos os
+// O IEC (imposto especial sobre a eletricidade), em €/kWh. Todos os
 // tarifários usam este valor salvo se tiverem `iec` próprio.
 export const IEC = 0.001;
 
@@ -107,7 +107,7 @@ export const REGION_SPLITS = {
 // Preço final de energia + TAR, arredondado para cima a 4 casas.
 export const regionFinal = (energy, tar) => Math.ceil((energy + tar) * 10000 - 1e-9) / 10000;
 
-// Os tarifários, um objecto por tarifário:
+// Os tarifários, um objeto por tarifário:
 //   id        identificador único (ceme-tensão-nome)
 //   ceme      id do CEME (vê CEMES)
 //   name      o nome que o CEME publica
@@ -127,10 +127,10 @@ export const regionFinal = (energy, tar) => Math.ceil((energy + tar) * 10000 - 1
 //   regions   onde é vendido (CONT,MAD,AZO); só informação. Por omissão CONT
 //   prices    { VAZIO, FORA_VAZIO } ou { UNICO } em €/kWh FINAL, com a TAR e
 //             sem IVA; null nos indexados (calculados na hora)
-//   act       taxa de activação por carregamento, em €, tal como o CEME a
+//   act       taxa de ativação por carregamento, em €, tal como o CEME a
 //             publica (vê "activation_stale" em docs/04)
 //   support   apoio por carregamento, em €. Por omissão 0
-//   iec       imposto especial sobre a electricidade, €/kWh. Por omissão
+//   iec       imposto especial sobre a eletricidade, €/kWh. Por omissão
 //             IEC (o valor legal)
 //   est       true se o preço de vazio é estimado e não publicado pelo CEME:
 //             o nome ganha um " ~" no fim
@@ -290,7 +290,7 @@ export const PRICES_VERIFIED_ON = '2026-10-15';
 // { id do tarifário: [{ from, prices, split, regionSplits, act }] }. Cada uma dá uma versão nova,
 // sem fim e sem ser campanha; a versão de TARIFFS vale até à véspera (a
 // versão em vigor é a de `valid_from` mais recente). `split` faz o papel de
-// SPLITS nessa versão. `act` é a taxa de activação nova, se também mudar; sem
+// SPLITS nessa versão. `act` é a taxa de ativação nova, se também mudar; sem
 // ele vale a de TARIFFS. O apoio e o IEC são sempre os de TARIFFS.
 const priceChange = (from, energy, tarV, tarFV) => [{
   from,
@@ -356,7 +356,7 @@ function withTar(split, tar) {
 // Todas as versões de um tarifário, por ordem: a de TARIFFS, as de
 // PRICE_CHANGES e, nos CEME de TAR_ON_TOP, uma por cada TAR que começa
 // depois, com a energia que valia na véspera.
-// Cada uma: { from, to, prices, split, regionSplits }, `act` se a activação
+// Cada uma: { from, to, prices, split, regionSplits }, `act` se a ativação
 // mudar nessa versão, e `fromTar` nas que vêm só da TAR.
 export function versionsOf(t) {
   const out = [
@@ -544,7 +544,7 @@ export const RETIRED_TARIFFS = [
 ];
 export const RETIRED_CEMES = ['bluecharge', 'evpower', 'factorenergia', 'mobismart'];
 
-// Promoções de um CEME, quase sempre numa rede de postos, uma por objecto
+// Promoções de um CEME, quase sempre numa rede de postos, uma por objeto
 // (vê a tabela `promo` em db/schema.sql). Não mexem no preço do tarifário: o
 // /v1/simulate devolve-as ao lado de cada tarifário a que se aplicam, e quem
 // sabe em que posto carregas escolhe as da rede certa.
@@ -581,7 +581,7 @@ export const PROMOS = [
     // = 0,1399, os dois preços que a página anuncia, só para novas adesões e
     // só até ao `to`. Os tarifários continuam depois, para todos, sem o
     // desconto. Quem a aplica é o ohmigo, que sabe se o posto é da
-    // Powerdot. A página diz 7 dias depois da activação.
+    // Powerdot. A página diz 7 dias depois da ativação.
     id: 'luzigas-powerdot-2026-10', ceme: 'luzigas', name: 'LUZiGÁS × Powerdot: −0,12 €/kWh no tarifário promocional',
     tariffs: ['luzigas-promo-ceme-bt', 'luzigas-promo-ceme-mt', 'luzigas-promo-casa-bt', 'luzigas-promo-casa-mt'],
     network: 'Powerdot', target: 'ENERGIA', eurKwh: 0.12, from: '2026-10-29', to: '2026-11-28',
@@ -589,8 +589,8 @@ export const PROMOS = [
     url: 'https://www.luzigas.pt/app-mobilidade-eletrica/', checked: '2026-10-30',
   },
   {
-    // O regulamento só fala de 2 de Março a 31 de Maio; a página da
-    // promoção, mais recente, diz até 31 de Dezembro.
+    // O regulamento só fala de 2 de março a 31 de maio; a página da
+    // promoção, mais recente, diz até 31 de dezembro.
     id: 'moeve-cepsa-2026-03', ceme: 'moeve',
     name: 'Moeve Preço Único: até 0,50 €/kWh tudo incluído nos postos Moeve/Cepsa (a partir do 2.º kWh; o gow devolve 0,02 €/kWh em saldo)',
     network: 'Cepsa/Moeve', target: 'FINAL', eurKwh: 0.50, from: '2026-03-02', to: '2026-12-31',
@@ -619,7 +619,7 @@ export const PROMOS = [
     // Sem data de início nem de fim publicadas ("oferta de lançamento"): o
     // `to` é a data em que tens de a voltar a ver. Nenhuma fonte diz o que
     // os 7 kWh cobrem; assume-se só a componente CEME (energia + TAR).
-    id: 'goldenergy-7kwh', ceme: 'goldenergy', name: 'GoldEnergy: 7 kWh por mês oferecidos a clientes de electricidade',
+    id: 'goldenergy-7kwh', ceme: 'goldenergy', name: 'GoldEnergy: 7 kWh por mês oferecidos a clientes de eletricidade',
     tariffs: ['goldenergy-bt-clientesgold', 'goldenergy-mt-clientesgold'],
     target: 'KWH_GRATIS', freeKwh: 7, from: '2026-10-29', to: '2026-12-31',
     url: 'https://goldenergy.pt/mobilidade-eletrica/', checked: '2026-10-29',

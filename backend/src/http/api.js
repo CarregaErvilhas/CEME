@@ -144,7 +144,7 @@ async function tabela({ res, headers }) {
   json(res, 200, { at: ver?.d ?? null, data: out }, headers);
 }
 
-// As três rotas do OMIE só lêem do pipeline. Se o pipeline falhar (fonte em
+// As três rotas do OMIE só leem do pipeline. Se o pipeline falhar (fonte em
 // baixo e nada na BD), respondem 502.
 const omieRoute = (load, what) => async ({ res, url, headers }) => {
   try { json(res, 200, await load(url), headers); }
@@ -235,7 +235,7 @@ async function indexedQuarters({ res, url, headers }) {
     });
     // Quem ganha em cada quarto (engine/compare.js).
     const comp = compareWithFixed(withP, fix?.price ?? null);
-    // Os 8 quartos mais baratos, identificados pelo instante (em Outubro há
+    // Os 8 quartos mais baratos, identificados pelo instante (em outubro há
     // duas "01:00").
     const cheap = new Set([...comp].sort((x, y) => x.price - y.price).slice(0, 8).map(x => x.utc));
     json(res, 200, {
@@ -283,7 +283,7 @@ function parseSimulate(body) {
   let parsed;
   try { parsed = JSON.parse(body || '{}'); } catch { return { ok: false, code: 'bad_request', message: 'corpo JSON inválido' }; }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return { ok: false, code: 'bad_request', message: 'corpo deve ser um objecto JSON' };
+    return { ok: false, code: 'bad_request', message: 'corpo deve ser um objeto JSON' };
   }
   const { region = 'CONT', omie = 0.20, omieVazio, omieFora, omieCycles, useSpot, detail } = parsed;
   let { kwh = 40, at } = parsed;

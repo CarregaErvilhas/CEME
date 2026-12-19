@@ -120,7 +120,7 @@ describe('freeFirst: kWh grátis no início do carregamento', () => {
     const sl = [{ at: 'a', kwh: 5, price: P }];
     assert.equal(freeFirst(sl, 0), sl);
   });
-  it('num fixo, 7 kWh grátis = 7 × preço a menos na energia; IEC e activação ficam', () => {
+  it('num fixo, 7 kWh grátis = 7 × preço a menos na energia; IEC e ativação ficam', () => {
     const at = new Date('2026-11-10T12:00:00Z');
     const args = { schedule: 'SIMPLES', cycle: 'SIMPLES', activation: 0.1088, iec: 0.001 };
     const full = quoteSlices({ ...args, slices: [{ at, kwh: 30, price: P }] });

@@ -1,16 +1,16 @@
-# CEME v2 — simulador de custos de carregamento na rede Mobi.E
+# CEME v2 — simulador de custos de carregamento na rede MOBI.E
 
 Site: <https://ceme.ocarroeletrico.com> · Estatísticas OMIE: <https://omie.cocofree.dev> · Código: <https://github.com/CarregaErvilhas/CEME>
 
-Um projecto da comunidade, gratuito para quem conduz. Dizes quanta energia vais carregar, onde e quando, e o simulador mostra-te quanto custa em cada tarifário de cada comercializador (CEME), do mais barato para o mais caro.
+Um projeto da comunidade, gratuito para quem conduz. Dizes quanta energia vais carregar, onde e quando, e o simulador mostra-te quanto custa em cada tarifário de cada comercializador (CEME), do mais barato para o mais caro.
 
-**Novo na mobilidade eléctrica?** Lê primeiro o [glossário](docs/00-glossario.md): explica o que são CEME, OPC, TAR, OMIE, vazio, indexados e o resto do vocabulário que vais encontrar no código.
+**Novo na mobilidade elétrica?** Lê primeiro o [glossário](docs/00-glossario.md): explica o que são CEME, OPC, TAR, OMIE, vazio, indexados e o resto do vocabulário que vais encontrar no código.
 
 ## O que o simulador calcula (e o que não calcula)
 
-Calcula **só a parcela de energia** de um carregamento na rede Mobi.E: o tarifário do CEME (com a TAR incluída) + IEC + IVA + taxa de activação (EGME).
+Calcula **só a parcela de energia** de um carregamento na rede MOBI.E: o tarifário do CEME (com a TAR incluída) + IEC + IVA + taxa de ativação (EGME).
 
-**Não inclui a tarifa de utilização do posto (OPC).** Cada operador define a sua (€/kWh, €/min ou €/sessão) e publica-a no próprio posto. O valor que mostramos é o mínimo; a conta final vai ser maior. Vê [mobie.pt/custo-do-carregamento](https://www.mobie.pt/custo-do-carregamento) e a [FAQ da Mobi.E](https://www.mobie.pt/pt/carregarveiculo/faq).
+**Não inclui a tarifa de utilização do posto (OPC).** Cada operador define a sua (€/kWh, €/min ou €/sessão) e publica-a no próprio posto. O valor que mostramos é o mínimo; a conta final vai ser maior. Vê [mobie.pt/custo-do-carregamento](https://www.mobie.pt/custo-do-carregamento) e a [FAQ da MOBI.E](https://www.mobie.pt/pt/carregarveiculo/faq).
 
 ## O que tens no site
 
@@ -29,7 +29,7 @@ Algumas coisas que o simulador faz por ti:
 - **Indexados ao preço real**: cotados ao preço do OMIE do quarto de hora em que carregas, com as perdas desse quarto.
 - **Hora do carregamento** escrita no relógio da região (escreves 22:00 nos Açores e é 22:00 dos Açores, estejas onde estiveres).
 - **Energia em kWh ou pela bateria** (capacidade + percentagem inicial e final).
-- **A conta linha a linha** em cada tarifário: energia e TAR, IEC, taxa de activação, IVA e total.
+- **A conta linha a linha** em cada tarifário: energia e TAR, IEC, taxa de ativação, IVA e total.
 - **Favoritos** guardados no browser, sem conta.
 - **Pesquisa** que ignora acentos e funciona nas duas línguas.
 
@@ -48,7 +48,7 @@ browser ──► server.js ──► http/ (páginas, API) ──► tariffs.js
 - **Backend:** Node.js 24, sem framework (`node:http`). A única dependência é `pg`, o driver do PostgreSQL.
 - **Frontend:** HTML, CSS e JavaScript simples. O servidor serve os ficheiros tal como estão em `frontend/`. O único passo antes disso é o `scripts/brand.mjs`, que copia para lá as mascotes, a fonte e os textos da página `/grupo`, do [kit da marca do grupo](https://github.com/CarregaErvilhas/Brand) (submódulo `brand/`).
 - **Base de dados:** SQLite local em dev e testes; PostgreSQL em produção. O código escreve o mesmo SQL para as duas ([docs/08](docs/08-sqlite-postgres.md)).
-- **Preços OMIE:** vão-se buscar ao omie.es (oficial) e ao dados.tiagofelicia.pt, e ficam guardados na BD. Actualizam-se quando alguém pede dados e os que lá estão têm mais de uma hora ([docs/03](docs/03-omie-ingestao.md)).
+- **Preços OMIE:** vão-se buscar ao omie.es (oficial) e ao dados.tiagofelicia.pt, e ficam guardados na BD. Atualizam-se quando alguém pede dados e os que lá estão têm mais de uma hora ([docs/03](docs/03-omie-ingestao.md)).
 - **Autenticação:** toda a API pede um token. O browser pede um sozinho; apps de terceiros usam uma API key ([docs/04](docs/04-api-auth.md)).
 
 ## Correr localmente
@@ -89,7 +89,7 @@ Depois, os documentos em `docs/` aprofundam cada parte.
 
 O guia completo, em inglês, está em <https://ceme.ocarroeletrico.com/api> (ou `/api` localmente).
 
-Todas as rotas `/v1/*` pedem `Authorization: Bearer <jwt>` ou `X-API-Key: <chave>`. A excepção é `POST /v1/session`, que é quem te dá o token. Detalhe em [docs/04](docs/04-api-auth.md).
+Todas as rotas `/v1/*` pedem `Authorization: Bearer <jwt>` ou `X-API-Key: <chave>`. A exceção é `POST /v1/session`, que é quem te dá o token. Detalhe em [docs/04](docs/04-api-auth.md).
 
 | Método | Rota | O que devolve |
 |---|---|---|
@@ -160,7 +160,7 @@ Tudo o que é infra (Zerops, DNS, CI) está em [infra.md](infra.md).
     grupo/, fonts/, grupo.js  # gerados por scripts/brand.mjs a partir de brand/
     manifest.webmanifest, sw.js, pwa.js, install.js, install.css, icon-*.png, icon.svg, og.png   # PWA e pré-visualizações
   docs/                       # vê a lista abaixo
-  scripts/                    # extracção de dados (etl-*) e previews
+  scripts/                    # extração de dados (etl-*) e previews
   .github/                    # CI, dependabot, CODEOWNERS
 ```
 
@@ -194,6 +194,6 @@ Os dados de terceiros (lista de CEME da ERSE, preços OMIE/MIBEL) **não** estã
 
 A fonte Nunito, servida pelo site, tem a sua licença: [SIL OFL 1.1](https://ceme.ocarroeletrico.com/fonts/OFL-Nunito.txt), servida ao lado da fonte.
 
-A mascote (a calculadora cor-de-rosa, em `frontend/icon.svg`, nos ícones `frontend/icon-*.png`, no `frontend/og.png` e em `frontend/grupo/ceme.svg`) faz parte da marca O Carro Elétrico, como as mascotes dos outros sites do grupo, e fica fora das licenças: não a uses noutro projecto sem autorização. As mascotes dos outros sites, na página `/grupo` (`brand/grupo/`, copiadas para `frontend/grupo/`), pertencem a cada um desses sites e também ficam fora das licenças.
+A mascote (a calculadora cor-de-rosa, em `frontend/icon.svg`, nos ícones `frontend/icon-*.png`, no `frontend/og.png` e em `frontend/grupo/ceme.svg`) faz parte da marca O Carro Elétrico, como as mascotes dos outros sites do grupo, e fica fora das licenças: não a uses noutro projeto sem autorização. As mascotes dos outros sites, na página `/grupo` (`brand/grupo/`, copiadas para `frontend/grupo/`), pertencem a cada um desses sites e também ficam fora das licenças.
 
 Queres contribuir? Antes do primeiro pull request entrar, assinas o [CLA](CLA.md) com um comentário no pull request: vê [CONTRIBUTING.md](CONTRIBUTING.md).

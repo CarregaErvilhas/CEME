@@ -4,8 +4,8 @@
 //   - Um dia de calendário escreve-se 'AAAA-MM-DD' (texto). Para somar ou
 //     comparar dias, passa-o a número (dias desde 1970-01-01) com dayNumOf()
 //     e volta com isoOfDayNum(). Assim não há fusos pelo meio.
-//   - A hora muda na UE no último domingo de Março e no último domingo de
-//     Outubro, sempre às 01:00 UTC (euDstDays, euDstRange).
+//   - A hora muda na UE no último domingo de março e no último domingo de
+//     outubro, sempre às 01:00 UTC (euDstDays, euDstRange).
 //   - Para saberes que horas são num fuso, usa zonedParts(instante, fuso). Os
 //     formatadores do Intl são caros de criar, por isso guarda-se um por fuso.
 
@@ -47,7 +47,7 @@ export function euDstDays(year) {
   };
 }
 
-// O intervalo da hora de Verão de um ano, em ms UTC: [start, end).
+// O intervalo da hora de verão de um ano, em ms UTC: [start, end).
 export function euDstRange(year) {
   return {
     start: Date.UTC(year, 2, lastSunday(year, 3), 1),

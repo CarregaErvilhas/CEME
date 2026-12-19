@@ -30,7 +30,7 @@ async function loadText() {
 }
 
 describe('OMIE — fuso horário (guarda de regressão)', () => {
-  it('a média mensal bate com o TF publicado (Setembro 2026 = 143,91)', async (t) => {
+  it('a média mensal bate com o TF publicado (setembro 2026 = 143,91)', async (t) => {
     const text = await loadText();
     if (!text) { t.skip('dados do TF indisponíveis'); return; }
     const { days } = parseTfQuarters(text);

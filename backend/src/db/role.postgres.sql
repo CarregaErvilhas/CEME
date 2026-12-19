@@ -1,4 +1,4 @@
--- Cria (ou actualiza) a role do runtime da API. Corre UMA vez, à mão, como
+-- Cria (ou atualiza) a role do runtime da API. Corre UMA vez, à mão, como
 -- utilizador principal do serviço `db` (infra.md, «Privilégios da base de
 -- dados»); as tabelas ficam por conta de grants.postgres.sql.
 --

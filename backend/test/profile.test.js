@@ -16,7 +16,7 @@ const periods = (q) => q.slices.map(s => s.period);
 const cents = (x) => Math.round(x * 100);
 
 describe('quoteSlices', () => {
-  it('uma fatia é exactamente o quoteFixed', () => {
+  it('uma fatia é exatamente o quoteFixed', () => {
     for (const at of ['2026-10-21T12:00:00Z', '2026-10-21T23:00:00Z', '2026-03-29T01:30:00Z']) {
       for (const region of ['CONT', 'MAD', 'AZO']) {
         for (const kwh of [0.1, 7.3, 56.8]) {
@@ -30,7 +30,7 @@ describe('quoteSlices', () => {
   });
 
   it('fora de vazio → vazio: cada metade paga o seu preço', () => {
-    // Terça 10 Nov 2026, Inverno (Lisboa = UTC). O vazio diário começa às 22:00.
+    // Terça 10 Nov 2026, inverno (Lisboa = UTC). O vazio diário começa às 22:00.
     const q = quoteSlices({ ...BI, cycle: 'DIARIO', slices: slices(['2026-11-10T21:30:00Z', '2026-11-10T21:45:00Z', '2026-11-10T22:00:00Z', '2026-11-10T22:15:00Z']) });
     assert.deepEqual(periods(q), ['FORA_VAZIO', 'FORA_VAZIO', 'VAZIO', 'VAZIO']);
     assert.deepEqual(q.kwhByPeriod, { FORA_VAZIO: 20, VAZIO: 20 });
@@ -69,27 +69,27 @@ describe('quoteSlices', () => {
     assert.equal(q.parts.energy, null);
   });
 
-  it('fim da hora de Verão (25 Out 2026): a hora repetida e as 08:00 de Inverno', () => {
-    // A mudança é às 01:00 UTC. 00:45Z = 01:45 de Verão; 01:15Z = 01:15 de
-    // Inverno (a hora que se repete); 07:30Z = 07:30 de Inverno, ainda vazio
-    // (com a hora de Verão seria 08:30, fora de vazio); 08:00Z = 08:00.
+  it('fim da hora de verão (25 Out 2026): a hora repetida e as 08:00 de inverno', () => {
+    // A mudança é às 01:00 UTC. 00:45Z = 01:45 de verão; 01:15Z = 01:15 de
+    // inverno (a hora que se repete); 07:30Z = 07:30 de inverno, ainda vazio
+    // (com a hora de verão seria 08:30, fora de vazio); 08:00Z = 08:00.
     const q = quoteSlices({ ...BI, cycle: 'DIARIO', slices: slices(['2026-10-25T00:45:00Z', '2026-10-25T01:15:00Z', '2026-10-25T07:30:00Z', '2026-10-25T08:00:00Z']) });
     assert.deepEqual(periods(q), ['VAZIO', 'VAZIO', 'VAZIO', 'FORA_VAZIO']);
   });
 
-  it('início da hora de Verão (29 Mar 2026): a hora que salta', () => {
-    // 00:45Z = 00:45 de Inverno; 01:00Z = 02:00 de Verão (01:00-02:00 não
+  it('início da hora de verão (29 Mar 2026): a hora que salta', () => {
+    // 00:45Z = 00:45 de inverno; 01:00Z = 02:00 de verão (01:00-02:00 não
     // existe); 06:45Z = 07:45, vazio; 07:00Z = 08:00, fora de vazio.
     const q = quoteSlices({ ...BI, cycle: 'DIARIO', slices: slices(['2026-03-29T00:45:00Z', '2026-03-29T01:00:00Z', '2026-03-29T06:45:00Z', '2026-03-29T07:00:00Z']) });
     assert.deepEqual(periods(q), ['VAZIO', 'VAZIO', 'VAZIO', 'FORA_VAZIO']);
   });
 
   it('sábado no ciclo semanal, no dia antes da mudança da hora', () => {
-    // Sáb 28 Mar 2026 ainda é Inverno: fora de vazio 09:30-13:00 e
-    // 18:30-22:00. Sáb 4 Abr já é Verão: 09:00-14:00 e 20:00-22:00.
+    // Sáb 28 Mar 2026 ainda é inverno: fora de vazio 09:30-13:00 e
+    // 18:30-22:00. Sáb 4 Abr já é verão: 09:00-14:00 e 20:00-22:00.
     const inv = quoteSlices({ ...BI, cycle: 'SEMANAL', slices: slices(['2026-03-28T09:15:00Z', '2026-03-28T09:30:00Z', '2026-03-28T13:00:00Z']) });
     assert.deepEqual(periods(inv), ['VAZIO', 'FORA_VAZIO', 'VAZIO']);
-    // 08:00Z = 09:00 de Verão.
+    // 08:00Z = 09:00 de verão.
     const ver = quoteSlices({ ...BI, cycle: 'SEMANAL', slices: slices(['2026-04-04T07:45:00Z', '2026-04-04T08:00:00Z', '2026-04-04T12:45:00Z', '2026-04-04T13:00:00Z']) });
     assert.deepEqual(periods(ver), ['VAZIO', 'FORA_VAZIO', 'FORA_VAZIO', 'VAZIO']);
   });
@@ -98,7 +98,7 @@ describe('quoteSlices', () => {
     // Madeira (= Lisboa em hora): vazio diário das 23:00 às 09:00.
     const mad = quoteSlices({ ...BI, cycle: 'DIARIO', region: 'MAD', slices: slices(['2026-11-10T22:45:00Z', '2026-11-10T23:00:00Z']) });
     assert.deepEqual(periods(mad), ['FORA_VAZIO', 'VAZIO']);
-    // Açores (UTC-1 no Inverno): 22:45Z = 21:45, 23:00Z = 22:00.
+    // Açores (UTC-1 no inverno): 22:45Z = 21:45, 23:00Z = 22:00.
     const azo = quoteSlices({ ...BI, cycle: 'DIARIO', region: 'AZO', slices: slices(['2026-11-10T22:45:00Z', '2026-11-10T23:00:00Z']) });
     assert.deepEqual(periods(azo), ['FORA_VAZIO', 'VAZIO']);
     assert.ok(mad.vat < 1.23 && azo.vat < mad.vat, 'IVA da região, uma vez no fim');
@@ -185,7 +185,7 @@ describe('quoteOne com profile (fixo)', () => {
   const profile = ['2026-12-31T23:45:00Z', '2027-01-01T00:00:00Z'].map(at => ({ at: new Date(at), kwh: 10 }));
   const quote = (next, extra) => quoteOne(t, { at: profile[0].at, day: '2026-12-31', kwh: 20, region: 'CONT', profile, ...extra }, pricing(next));
 
-  it('depois da meia-noite, o preço da versão do dia novo; a activação é a do início', () => {
+  it('depois da meia-noite, o preço da versão do dia novo; a ativação é a do início', () => {
     const q = quote(2);
     assert.deepEqual(q.slices.map(s => s.final), [0.2, 0.1]);
     assert.equal(q.parts.activation, 0.11);

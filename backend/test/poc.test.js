@@ -18,7 +18,7 @@ describe('pickComponents: coerência por versão', () => {
     assert.throws(() => pickComponents([r('VAZIO', 0.11), r('FORA_VAZIO', 0.12)]), /divergentes/);
   });
 
-  // Uma linha com NULL não pode apagar a taxa de activação já vista.
+  // Uma linha com NULL não pode apagar a taxa de ativação já vista.
   it('NULL depois de um valor também é divergência (não zera a EGME)', async () => {
     const out = pickComponents([r('VAZIO', 0.1088), { period: 'FORA_VAZIO', energy_eur_kwh: 0.1, activation_eur: null, support_eur: 0, iec_eur_kwh: 0.001 }]);
     assert.equal(out.act, 0.1088);   // nunca se apaga com NULL
@@ -58,9 +58,9 @@ describe('seed: distingue variantes', () => {
   });
 });
 
-describe('auditoria EGME (tarifa de activação)', () => {
+describe('auditoria EGME (tarifa de ativação)', () => {
   const fresh = seededDb;
-  // CEMEs que não cobram EGME. Todos os restantes devem ter uma activação > 0.
+  // CEMEs que não cobram EGME. Todos os restantes devem ter uma ativação > 0.
   const SEM_EGME = new Set(['miio']);
 
   it('o valor legal é o do dia do carregamento; só os de anos anteriores contam como atrasados', () => {
@@ -139,7 +139,7 @@ describe('quarters CSV defensivo', () => {
     assert.equal(rows[0].day, '2026-10-15');
     assert.equal(rows[0].min, 0);
     assert.equal(rows[95].min, 23 * 60 + 45, 'o último é 23:45');
-    // Os instantes são 15 minutos a apartar e em UTC (Lisboa em Outubro = +1).
+    // Os instantes estão separados por 15 minutos e em UTC (Lisboa em outubro = +1).
     assert.equal(rows[0].utc, '2026-10-14T23:00:00.000Z');
     assert.equal(rows[95].utc, '2026-10-15T22:45:00.000Z');
   });

@@ -4,9 +4,9 @@ O simulador trabalha com três regiões: Portugal Continental (`CONT`), Madeira 
 
 ## IVA
 
-A mobilidade eléctrica paga a **taxa normal** de IVA da região onde carregas. As taxas estão em `REGIONS`. Fontes: art. 18.º do Código do IVA e o Ofício-Circulado 25045/2024.
+A mobilidade elétrica paga a **taxa normal** de IVA da região onde carregas. As taxas estão em `REGIONS`. Fontes: art. 18.º do Código do IVA e o Ofício-Circulado 25045/2024.
 
-A taxa reduzida dos primeiros 200 kWh (Lei 38/2024) é só para o fornecimento de electricidade em casa, não para a Mobi.E. (`quoteFixed` aceita um `vatRate` próprio, para o caso de um CEME das ilhas faturar com outra taxa, mas hoje não há nenhum.)
+A taxa reduzida dos primeiros 200 kWh (Lei 38/2024) é só para o fornecimento de eletricidade em casa, não para a MOBI.E. (`quoteFixed` aceita um `vatRate` próprio, para o caso de um CEME das ilhas faturar com outra taxa, mas hoje não há nenhum.)
 
 ## Fusos
 
@@ -26,13 +26,13 @@ Comum às ilhas: nos dias úteis, fora de vazio das 07:00 às 24:00 todo o ano; 
 |---|---|---|---|---|
 | Diário | fora 08–22 | fora 09–23 | fora 08–22 | alta / alta / **média** |
 | Semanal, dias úteis | fora 07–24 | fora 07–24 | fora 07–24 | alta |
-| Semanal, sábado (Verão) | fora 09–14 e 20–22 | fora 11–14:30 e 19:30–23 | fora 11–14:30 e 19:30–23 | alta |
-| Semanal, sábado (Inverno) | fora 09:30–13 e 18:30–22 | fora 11:30–14 e 18–22:30 | fora 11:30–13:30 e 18–23 | alta / **média** |
+| Semanal, sábado (verão) | fora 09–14 e 20–22 | fora 11–14:30 e 19:30–23 | fora 11–14:30 e 19:30–23 | alta |
+| Semanal, sábado (inverno) | fora 09:30–13 e 18:30–22 | fora 11:30–14 e 18–22:30 | fora 11:30–13:30 e 18–23 | alta / **média** |
 | Semanal, domingo | vazio | vazio | vazio | alta |
 
-**Verão e Inverno:** no Continente seguem a hora legal (Verão do último domingo de Março ao último domingo de Outubro). Nas ilhas seguem o mês (Junho a Outubro é Verão), que é o critério da ERSE para elas.
+**Verão e inverno:** no Continente seguem a hora legal (verão do último domingo de março ao último domingo de outubro). Nas ilhas seguem o mês (junho a outubro é verão), que é o critério da ERSE para elas.
 
-**Confiança média:** o ciclo diário dos Açores e o fim da noite de sábado de Inverno (23:00) vêm do PDF da ERSE. A estrutura bate com o tarifário da EDA (`11:30/13:30 18:00/23:00`), mas ainda falta confirmar com uma fatura ([06](06-roadmap.md)).
+**Confiança média:** o ciclo diário dos Açores e o fim da noite de sábado de inverno (23:00) vêm do PDF da ERSE. A estrutura bate com o tarifário da EDA (`11:30/13:30 18:00/23:00`), mas ainda falta confirmar com uma fatura ([06](06-roadmap.md)).
 
 **Feriados:** contam como o dia da semana em que calham (vê [06](06-roadmap.md) para a questão em aberto em MT).
 
@@ -54,7 +54,7 @@ Quando um CEME cobra diferente nas ilhas, as linhas dessa região ficam em `pric
 
 ## TAR nas ilhas
 
-A ERSE publica **uma** tabela de TAR da mobilidade eléctrica para o Continente, os Açores e a Madeira («Tarifas de Acesso às Redes da Mobilidade Elétrica em Portugal continental, RAA e RAM», Diretiva n.º 1/2026, art. 23.º). Os valores são os mesmos nas três regiões.
+A ERSE publica **uma** tabela de TAR da mobilidade elétrica para o Continente, os Açores e a Madeira («Tarifas de Acesso às Redes da Mobilidade Elétrica em Portugal continental, RAA e RAM», Diretiva n.º 1/2026, art. 23.º). Os valores são os mesmos nas três regiões.
 
 Mesmo assim, cada região tem as suas linhas na tabela `tar` (`TAR` em `backend/src/db/tar.js`), porque a TAR procura-se sempre pela região do carregamento: uma região sem TAR é um erro (quarentena), nunca um zero.
 

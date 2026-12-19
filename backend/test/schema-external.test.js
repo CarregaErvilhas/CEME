@@ -26,7 +26,7 @@ describe('schema externo', () => {
     assert.deepEqual(await schemaProblems(), []);
   });
 
-  it('detecta uma coluna nova em falta', async () => {
+  it('deteta uma coluna nova em falta', async () => {
     await run('ALTER TABLE price_component DROP COLUMN tar_eur_kwh');
     assert.deepEqual(await schemaProblems(), ['coluna price_component.tar_eur_kwh']);
   });

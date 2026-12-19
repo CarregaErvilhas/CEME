@@ -9,7 +9,7 @@
 //   - não mexe em tabelas que ainda não existem (numa BD nova, o schema
 //     cria-as já com as colunas);
 //   - a lista de colunas continua a bater certo com o schema (as duas
-//     variantes), para ninguém se esquecer de actualizar uma das partes.
+//     variantes), para ninguém se esquecer de atualizar uma das partes.
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';

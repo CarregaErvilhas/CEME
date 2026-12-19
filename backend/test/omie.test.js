@@ -31,7 +31,7 @@ describe('parseOmieTxt defensivo', () => {
     assert.equal(quarantined.length, 0);
   });
 
-  it('assessDays detecta PARTIAL', () => {
+  it('assessDays deteta PARTIAL', () => {
     const { rows } = parseOmieTxt('Fecha;Periodo;ES;PT;\n15/10/2026;1;1;1;\n15/10/2026;3;1;1;\n');
     const days = assessDays(rows, () => 96);
     assert.equal(days[0].status, 'PARTIAL');

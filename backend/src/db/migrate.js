@@ -6,7 +6,7 @@
 // apareceria.
 //
 // migrateAddedColumns() corre DEPOIS do schema e ANTES do seed, nos dois
-// dialectos (SQLite e Postgres), e acrescenta as colunas de ADDED_COLUMNS
+// dialetos (SQLite e Postgres), e acrescenta as colunas de ADDED_COLUMNS
 // que faltem. Sem isto, o seed escrevia numa coluna que não existe e o
 // arranque falhava.
 import { readFile } from 'node:fs/promises';
@@ -16,7 +16,7 @@ import { RETIRED_TARIFFS, RETIRED_CEMES } from './seed-data.js';
 // Os nomes das colunas de uma tabela (lista vazia se a tabela não existir).
 //
 // No Postgres usa-se `to_regclass`, que encontra a tabela pelo mesmo
-// caminho (search_path) que as queries normais usam. Assim vês exactamente a
+// caminho (search_path) que as queries normais usam. Assim vês exatamente a
 // tabela onde o seed vai escrever.
 async function columns(table) {
   if (USE_PG) {
@@ -77,7 +77,7 @@ export async function migrateAddedColumns() {
   return notes;
 }
 
-// O ficheiro de schema do dialecto em uso.
+// O ficheiro de schema do dialeto em uso.
 const schemaUrl = () => new URL(USE_PG ? './schema.postgres.sql' : './schema.sql', import.meta.url);
 
 // O schema inteiro: `CREATE TABLE IF NOT EXISTS` e depois as colunas novas.

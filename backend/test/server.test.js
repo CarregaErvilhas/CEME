@@ -1,7 +1,7 @@
 // Testes de rede do servidor: arranca uma instância a sério, como
 // subprocesso, e fala com ela por HTTP. Cobrem o hardening da API: rate limit (com teto no mapa de buckets), validação do /v1/simulate,
 // 413, 405, nosniff, quarentena de tarifário mau e a secret de dev sem
-// emitir tokens em produção. A BD fica num directório temporário.
+// emitir tokens em produção. A BD fica num diretório temporário.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -111,7 +111,7 @@ describe('servidor: hardening HTTP', () => {
       headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify(body),
     })).json();
-    // Quarta 21 Out 2026, hora de Verão: 21:00Z = 22:00 de Lisboa, início do
+    // Quarta 21 Out 2026, hora de verão: 21:00Z = 22:00 de Lisboa, início do
     // vazio diário. Quatro quartos de 10 kWh, dois de cada lado.
     const ats = ['2026-10-21T20:30:00.000Z', '2026-10-21T20:45:00.000Z', '2026-10-21T21:00:00.000Z', '2026-10-21T21:15:00.000Z'];
     const omieCycles = { DIARIO: { vazio: 0.05, fora: 0.10 }, SEMANAL: { vazio: 0.07, fora: 0.12 } };
@@ -779,7 +779,7 @@ it('HTML também leva nosniff', async () => {
       assert.ok(semScripts(en).includes('Why this exists'));
     });
 
-    it('etiquetas para os motores de busca: canónico, og:image, JSON-LD, links para os outros projectos', async () => {
+    it('etiquetas para os motores de busca: canónico, og:image, JSON-LD, links para os outros projetos', async () => {
       const { html } = await abrir('/about');
       assert.match(html, /<link rel="canonical" href="https:\/\/ceme\.ocarroeletrico\.com\/sobre">/);
       assert.match(html, /property="og:image" content="https:\/\/ceme\.ocarroeletrico\.com\/og\.png\?v=[0-9a-f]{10}"/);
@@ -925,7 +925,7 @@ it('HTML também leva nosniff', async () => {
     it('JSON inválido → 400', async () => {
       assert.equal((await post('não sou json')).status, 400);
     });
-    it('JSON não-objecto (array/null) → 400', async () => {
+    it('JSON não-objeto (array/null) → 400', async () => {
       assert.equal((await post([1, 2])).status, 400);
     });
     it('kwh negativo/não-numérico → 400', async () => {
@@ -1069,7 +1069,7 @@ describe('servidor: CEME_API_KEY — tirar a env revoga a chave', () => {
 
     p = spawnServer({ ...base, CEME_API_KEY: KEY }, P);
     await waitUp(`${URL_}/`);
-    assert.equal(await health(), 200, 'voltar a pôr a env reactiva-a');
+    assert.equal(await health(), 200, 'voltar a pôr a env reativa-a');
     await stop(p);
   });
 });
@@ -1101,7 +1101,7 @@ describe('servidor: CEME_API_KEY_RATE_LIMIT', () => {
 });
 
 // No comparador, indexado DIÁRIO (ynerluz) vs fixo SEMANAL (miio)
-// não partilham fronteiras. Sábado 24/10/2026 (ainda hora de Verão): o
+// não partilham fronteiras. Sábado 24/10/2026 (ainda hora de verão): o
 // indexado passa a fora-de-vazio às 08:00, o fixo semanal só às 09:00.
 // O teste de compare.test.js só cobre o motor; este apanha a rota (período
 // de cada tarifário calculado no seu ciclo, e exposto nos dois campos).
@@ -1135,7 +1135,7 @@ describe('servidor: /v1/indexed/quarters com fixo de outro ciclo', () => {
     assert.equal(at('08:00').fixed, 0.2666);
     assert.equal(at('09:00').fixPeriod, 'FORA_VAZIO');
     assert.equal(at('09:00').fixed, 0.3592);
-    assert.equal(at('14:00').fixPeriod, 'VAZIO', 'o semanal volta a vazio às 14:00 (sábado, Verão)');
+    assert.equal(at('14:00').fixPeriod, 'VAZIO', 'o semanal volta a vazio às 14:00 (sábado, verão)');
     assert.equal(at('14:00').period, 'FORA_VAZIO', 'o diário só volta às 22:00');
   });
 
@@ -1144,7 +1144,7 @@ describe('servidor: /v1/indexed/quarters com fixo de outro ciclo', () => {
       { headers: { Authorization: `Bearer ${token2}` } });
     const j = await r.json();
     const at = (hhmm) => j.quarters.find(x => x.start === hhmm);
-    assert.equal(at('15:00').period, 'VAZIO', 'luzigas (semanal, sábado de Verão) em vazio 14:00-20:00');
+    assert.equal(at('15:00').period, 'VAZIO', 'luzigas (semanal, sábado de verão) em vazio 14:00-20:00');
     assert.equal(at('15:00').fixPeriod, 'FORA_VAZIO', 'miio diário em fora até às 22:00');
     assert.equal(at('20:00').period, 'FORA_VAZIO');
     assert.equal(at('20:00').fixPeriod, 'FORA_VAZIO');
@@ -1203,7 +1203,7 @@ describe('servidor: limite de X-API-Key falhadas por IP', () => {
     assert.equal((await get('/v1/health', ip, { 'X-API-Key': KEY })).status, 200);
   });
 
-  it('outro IP não é afectado', async () => {
+  it('outro IP não é afetado', async () => {
     assert.equal((await get('/v1/health', '203.0.113.99', { 'X-API-Key': 'errada' })).status, 401);
   });
 });

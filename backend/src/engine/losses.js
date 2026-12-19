@@ -8,8 +8,8 @@
 //
 // O ficheiro `losses-<ano>.json` é gerado por scripts/etl-perdas.py e já traz
 // as perdas em cascata (BT inclui as perdas de MT, AT e da rede de
-// transporte). Tem um valor por quarto, contado a partir de 1 de Janeiro em
-// UTC: um instante vira um índice no array, sem contas de hora de Verão.
+// transporte). Tem um valor por quarto, contado a partir de 1 de janeiro em
+// UTC: um instante vira um índice no array, sem contas de hora de verão.
 //
 // Para anos sem ficheiro, as funções devolvem null e quem chama usa o
 // LOSS_PLACEHOLDER de indexed.js. Ano novo: corre o ETL e junta o ano a YEARS.
@@ -24,7 +24,7 @@ for (const y of YEARS) {
   profiles.set(y, { start: Date.parse(p.start), BT: p.BT, MT: p.MT });
 }
 
-// Perdas (fracção: 0.1485 = 14,85 %) do quarto de hora que contém `at`.
+// Perdas (fração: 0.1485 = 14,85 %) do quarto de hora que contém `at`.
 // null se não houver perfil para esse ano.
 export function lossAt(voltage, at) {
   const t = at instanceof Date ? at.getTime() : Date.parse(at);

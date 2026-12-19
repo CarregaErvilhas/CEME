@@ -58,7 +58,7 @@ describe('frontend/api.js', () => {
     assert.equal(guardado['ceme:jwt'], 'novo');
   });
 
-  it('um erro HTTP vira uma excepção com a mensagem do servidor', async () => {
+  it('um erro HTTP vira uma exceção com a mensagem do servidor', async () => {
     const { ctx } = carregar(async url => (url === '/v1/session' ? [200, { token: 't' }] : [429, { error: { code: 'rate_limited', message: 'limite excedido' } }]));
     await assert.rejects(ctx.api('/v1/x'), /limite excedido/);
   });

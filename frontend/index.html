@@ -324,7 +324,7 @@
  *   boot     route() decide o que desenhar a partir do hash do URL (#/…),
  *            init() arranca tudo.
  * Os testes backend/test/frontend-smoke.test.js correm este script sem
- * browser: se renomeares uma função usada lá, actualiza o teste. */
+ * browser: se renomeares uma função usada lá, atualiza o teste. */
 
 /* ================= i18n ================= */
 /* PT por omissão. A língua vem do cabeçalho Accept-Language (injectada pelo
@@ -374,9 +374,9 @@ const NAME_RULES = [
   ['Clientes', 'customers'],
   ['Colaboradores', 'employees'],
   ['Associados UVE', 'UVE members'],
-  ['(Bi-Horário Semanal)', '(bi-hourly weekly)'],
-  ['(Bi-Horário Diário)', '(bi-hourly daily)'],
-  ['(Bi-Horário)', '(bi-hourly)'],
+  ['(Bi-Horário Semanal)', '(two-rate, weekly cycle)'],
+  ['(Bi-Horário Diário)', '(two-rate, daily cycle)'],
+  ['(Bi-Horário)', '(two-rate)'],
   ['(Simples)', '(simple rate)'],
   ['Tarifário CEME', 'CEME tariff'],
   ['Cartão', 'card'],
@@ -401,7 +401,7 @@ function tariffName(name, lang) {
 // também. Por isso compara sempre contra as duas formas.
 // Também ignora acentos, senão "luzigas" não encontra "LUZiGÁS".
 const deaccent = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const searchText = (tf) => deaccent(`${tf.ceme} ${tf.name} ${tariffName(tf.name)} ${tariffName(tf.name, 'en')}`);
+const searchText = (tf) => deaccent(`${tf.ceme} ${tf.name} ${tariffName(tf.name)} ${tariffName(tf.name, 'en')}${tf.name.includes('Bi-Horário') ? ' bi-hourly' : ''}`);
 
 let L = 'pt';
 function i18n(k, vars) {
@@ -412,7 +412,7 @@ function i18n(k, vars) {
 const REG = () => Object.fromEntries(Object.entries(REG_DATA).map(([k, v]) => [k, v[L]]));
 const R = () => REG_DATA[S.region][L];
 // As horas mostradas são as do relógio da região do carregamento (é nele que
-// se lêem os períodos), no formato ISO aaaa/mm/dd hh:mm (24h).
+// se leem os períodos), no formato ISO aaaa/mm/dd hh:mm (24h).
 const regionTz = () => CEME_TZ.TZ[S.region] || CEME_TZ.TZ.CONT;
 const locDate = iso => CEME_TZ.toWall(new Date(iso), regionTz());
 const fmtNum = n => L === 'en' ? String(n) : String(n).replace('.', ',');
@@ -633,11 +633,11 @@ function badges(q) {
   if (q.popular) b += `<span class="badge">${i18n('tagPopular')}</span>`;
   if (q.bundle) b += tipBadge(q.id + '-bnd', 'bnd', i18n('needsHome'), i18n('bundleTip'));
   if (q.notes) b += tipBadge(q.id + '-ac', 'ac', i18n('acOnly'), noteText(q.notes));
-  // activation_stale: o CEME ainda publica a taxa de activação legal de um
+  // activation_stale: o CEME ainda publica a taxa de ativação legal de um
   // ano anterior. Mostra-se um aviso, mas a conta usa o valor publicado.
   if (q.activation_stale) b += tipBadge(q.id + '-egme', 'wr', i18n('egmeStale'), i18n('egmeStaleTip', { act: fmtNum(q.activation), legal: fmtNum(q.egme_legal) }));
   if (q.warning) b += `<span class="badge wr">${esc(i18n(q.warning === 'OMIE_CONT_REF' ? 'warnOmieCont' : q.warning))}</span>`;
-  // O CEME factura pela média do OMIE da sessão; aqui só se cota um quarto.
+  // O CEME fatura pela média do OMIE da sessão; aqui só se cota um quarto.
   if (q.billing === 'MEDIA_SESSAO') b += tipBadge(q.id + '-ses', 'wr', i18n('tagSession'), i18n('sessionTip'));
   if (!((',' + (q.avail || 'CONT') + ',').includes(',' + S.region + ','))) b += `<span class="badge">${i18n('soldIn', { r: esc(q.avail) })}</span>`;
   if (q.estimated) b += tipBadge(q.id + '-est', 'est', '~', i18n('estTip'));
@@ -734,7 +734,7 @@ function card(q, i, max, lo, hi, bestTotal) {
 function supportsRamal(q) { return q.voltage === S.ramal || q.voltage === 'BT/MT' || String(q.voltage).includes(S.ramal); }
 // Cada tarifário existe no seed em duas variantes, BT e MT (só a TAR muda).
 // Aqui fica uma entrada por (CEME, nome), escolhendo a variante da tensão
-// seleccionada (S.ramal). O ranking, os favoritos e o comparador usam todos
+// selecionada (S.ramal). O ranking, os favoritos e o comparador usam todos
 // esta função, para mostrarem a mesma lista.
 const tariffKey = (tf) => tf.ceme + '|' + tf.name;
 function dedupByRamal(rows) {
@@ -743,7 +743,7 @@ function dedupByRamal(rows) {
     if (!supportsRamal(tf)) continue;
     const k = tariffKey(tf);
     const cur = byKey.get(k);
-    // preferência: tensão exacta ao ramal seleccionado
+    // preferência: tensão exata ao ramal selecionado
     if (!cur || (tf.voltage === S.ramal && cur.voltage !== S.ramal)) byKey.set(k, tf);
   }
   return [...byKey.values()];
@@ -995,7 +995,7 @@ function vCmp() {
   const todos = dedupByRamal(LAST);
   const idx = todos.filter(q => q.kind === 'INDEXED'), fix = todos.filter(q => q.kind === 'FIXED');
   if (!idx.length) return `<div class=card>${i18n('loading')}</div>`;
-  // A selecção guarda o nome (ceme|nome) e não o id: ao trocar BT<->MT o id
+  // A seleção guarda o nome (ceme|nome) e não o id: ao trocar BT<->MT o id
   // muda mas o tarifário é o mesmo, e a escolha não deve saltar.
   const pick = (list, wanted, fallback) => list.find(q => tariffKey(q) === wanted) || list.find(q => q.id === fallback) || list[0];
   const a0 = pick(idx, S.idxKey, S.idx), b0 = pick(fix, S.fixKey, S.fix);
@@ -1034,8 +1034,8 @@ function svgChart(days, a, b) {
 }
 // Colapsa quartos em faixas contíguas: 10:30, 10:45, 11:00 -> "10:30–11:15".
 // A contiguidade e a ordem vêm do INSTANTE (`utc`), não da hora de relógio:
-// no dia da mudança de hora de Outubro há dois quartos "01:00" (ordenar os
-// rótulos misturava-os), e na de Março o relógio salta das 00:45 para as
+// no dia da mudança de hora de outubro há dois quartos "01:00" (ordenar os
+// rótulos misturava-os), e na de março o relógio salta das 00:45 para as
 // 02:00 sem que haja buraco nenhum.
 function ranges(quarters) {
   const qs = quarters.toSorted((a, b) => (a.utc < b.utc ? -1 : 1));
@@ -1055,7 +1055,7 @@ async function loadQuarters(a, date) {
   if (!a) return;
   try {
     // As horas mostram-se no relógio da região do carregamento, que é onde se
-    // lêem os períodos (vazio/fora).
+    // leem os períodos (vazio/fora).
     const q = await api(`/v1/indexed/quarters?tariff=${a.id}&region=${S.region}&tz=${encodeURIComponent(regionTz())}${S.fix ? '&fixed=' + S.fix : ''}${date ? '&date=' + date : ''}`);
     const byPrice = q.quarters.toSorted((x, y) => x.price - y.price);
     const wins = ranges(byPrice.slice(0, 8));

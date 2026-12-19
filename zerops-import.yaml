@@ -39,7 +39,7 @@ services:
     # 1 container em repouso: a app é stateless e não precisa de réplicas.
     # O autoscaling vertical continua a tratar CPU/RAM.
     #
-    # maxContainers: 2 dá a sala de sobreposição que o deploy precisa: no
+    # maxContainers: 2 dá a margem de sobreposição de que o deploy precisa: no
     # rolling deploy o pod novo nasce ao lado do velho (que só sai depois
     # de o novo passar o readinessCheck).
     minContainers: 1

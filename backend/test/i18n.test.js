@@ -33,14 +33,14 @@ const pt = (name) => name;
 describe('tradução dos nomes dos tarifários', () => {
   it('traduz o vocabulário genérico', async () => {
     const casos = [
-      ['Cartão EDP Charge (Bi-Horário)', 'EDP Charge card (bi-hourly)'],
+      ['Cartão EDP Charge (Bi-Horário)', 'EDP Charge card (two-rate)'],
       ['Cartão EDP Charge (Simples)', 'EDP Charge card (simple rate)'],
       ['Tarifário Indexado Cliente CEME', 'indexed tariff, CEME customer'],
       ['Tarifário Indexado Cliente Casa e CEME', 'indexed tariff, home & CEME customer'],
       ['Cartão CEME', 'CEME card'],
       ['Cartão Mobilidade Elétrica', 'electric mobility card'],
-      ['miio (Bi-Horário Diário) sem subscrição', 'miio (bi-hourly daily) no subscription'],
-      ['miio one (Bi-Horário Semanal) subscrição', 'miio one (bi-hourly weekly) subscription'],
+      ['miio (Bi-Horário Diário) sem subscrição', 'miio (two-rate, daily cycle) no subscription'],
+      ['miio one (Bi-Horário Semanal) subscrição', 'miio one (two-rate, weekly cycle) subscription'],
       ['Galp Electric Energia Verde', 'Galp Electric Renewable energy'],
       ['Pessoas Singulares', 'Individuals'],
       ['Cliente Eletricidade Iberdrola', 'Iberdrola electricity customer'],
@@ -73,7 +73,7 @@ describe('tradução dos nomes dos tarifários', () => {
     // Words that mean the translation did not reach that name.
     const sobra = /\b(sócio|scrição|Clientes|Cartão|Bi-Horário|Tarifário|Energia Verde|Mobilidade Elétrica|desconto|pré-pago|pós-pago)\b/;
     const maus = nomes.map(n => [n, en(n)]).filter(([, t]) => sobra.test(t));
-    // "Energia" é catching "AB Energia" e "MEO Energia", que são marcas.
+    // "Energia" apanha "AB Energia" e "MEO Energia", que são marcas.
     maus.pop();
     assert.deepEqual(maus, [], `nomes por traduzir: ${maus.map(m => m[0]).join(', ')}`);
   });

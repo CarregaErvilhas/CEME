@@ -22,7 +22,7 @@ const AT = new Date('2026-10-15T22:09:00+01:00'); // 22:09 de uma quinta, fora-d
 const KWH = 40;
 
 const seeded = seededDb;
-// Uma BD só para os blocos que só lêem.
+// Uma BD só para os blocos que só leem.
 const shared = await seededDb();
 
 // [tariff_id, total €, €/kWh s/ IVA] com os preços publicados pelos CEME.
@@ -79,7 +79,7 @@ describe('golden: cenário regulatório (EGME 2026 legal em vigor)', () => {
   // 0,1088 (Regul. ERSE 7/2026). O seed fica com o PUBLISHED e a API marca
   // `activation_stale`; aqui congela-se o total QUE O CENÁRIO legal daria
   // (8,31 − 8,25 = 0,06 ≈ (0,1572 − 0,1088) × 1,23) — em qualquer dos
-  // sentidos da actualização. Um CEME que passe a publicar o valor legal sai
+  // sentidos da atualização. Um CEME que passe a publicar o valor legal sai
   // desta lista.
   const EGME_2026 = 0.1088;
   for (const [id, scenarioTotal, scenarioKwh] of [
@@ -229,7 +229,7 @@ describe('cobertura do seed', () => {
     assert.equal(fv('miio-bt-miioonebi', '2026-11-30'), 0.2892);
     assert.equal(fv('miio-bt-miioonebi-2', '2026-12-01'), 0.3192);
     assert.equal(fv('miio-mt-miioonebi', '2026-12-01'), 0.2812);
-    // A activação e o IEC não mudam.
+    // A ativação e o IEC não mudam.
     const nov = quoteFromDb(db, 'miio-bt-miiobihor', { at: at('2026-11-30') });
     const dez = quoteFromDb(db, 'miio-bt-miiobihor', { at: at('2026-12-01') });
     assert.deepEqual([dez.act, dez.iec], [nov.act, nov.iec]);
@@ -239,12 +239,12 @@ describe('cobertura do seed', () => {
     assert.equal(n, versionsOf(TARIFFS.find(t => t.id === 'miio-bt-miiobihor')).length);
   });
 
-  it('TAR nova a 1 de Janeiro: muda quem a cobra por cima, com a energia da véspera; os outros não', async () => {
+  it('TAR nova a 1 de janeiro: muda quem a cobra por cima, com a energia da véspera; os outros não', async () => {
     const db = await seeded();
     const price = (id, day, region) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`), region }).price;
     assert.deepEqual(price('evio-bt-evio', '2026-12-31'), { VAZIO: 0.1956, FORA_VAZIO: 0.2882 });
     assert.deepEqual(price('evio-bt-evio', '2027-01-01'), { VAZIO: 0.1942, FORA_VAZIO: 0.2587 });
-    // miio: parte da energia de 01/12 (0,27), não da de Outubro.
+    // miio: parte da energia de 01/12 (0,27), não da de outubro.
     assert.deepEqual(price('miio-mt-miiobihor', '2027-01-01'), { VAZIO: 0.2849, FORA_VAZIO: 0.3276 });
     // Enable: as ilhas têm energia própria e a mesma TAR.
     assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-01', 'MAD'), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
@@ -296,7 +296,7 @@ describe('cobertura do seed', () => {
     const dropJan = (db) => db.exec(`DELETE FROM price_component WHERE tariff_version_id IN (SELECT id FROM tariff_version WHERE tariff_id = '${id}' AND valid_from = '${JAN}');
       DELETE FROM tariff_version WHERE tariff_id = '${id}' AND valid_from = '${JAN}'`);
     for (const end of ['2026-12-20', '2027-02-01']) {
-      // A versão de Janeiro já estava na BD quando o fecharam.
+      // A versão de janeiro já estava na BD quando o fecharam.
       const db = await seeded();
       close(db, end); await reseed(db);
       assert.equal(jan(db).valid_to, end);
@@ -311,7 +311,7 @@ describe('cobertura do seed', () => {
       close(db, end); await reseed(db);
       assert.equal(jan(db).valid_to, end);
     }
-    // Um fim posto à mão na própria versão de Janeiro não segue ninguém.
+    // Um fim posto à mão na própria versão de janeiro não segue ninguém.
     db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run('2027-05-01', id, JAN);
     close(db, '2027-02-01'); await reseed(db);
     assert.equal(jan(db).valid_to, '2027-05-01');
@@ -421,7 +421,7 @@ describe('cobertura do seed', () => {
   });
 
   it('a EGME só falta no miio', async () => {
-    // Os indexados também têm de levar a taxa de activação do seed.
+    // Os indexados também têm de levar a taxa de ativação do seed.
     const db = await seeded();
     const sem = db.prepare(`SELECT DISTINCT t.ceme_id FROM tariff t
       JOIN tariff_version v ON v.tariff_id=t.id JOIN price_component pc ON pc.tariff_version_id=v.id
