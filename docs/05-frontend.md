@@ -230,10 +230,10 @@ São os nomes que cada CEME publica, por isso **não se traduzem por inteiro**: 
 
 | original | em inglês |
 |---|---|
-| Cartão EDP Charge (Bi-Horário) | EDP Charge card (bi-hourly) |
+| Cartão EDP Charge (Bi-Horário) | EDP Charge card (two-rate) |
 | Cartão CEME | CEME card |
 | Tarifário Indexado Cliente CEME | indexed tariff, CEME customer |
-| miio (Bi-Horário Diário) sem subscrição | miio (bi-hourly daily) no subscription |
+| miio (Bi-Horário Diário) sem subscrição | miio (two-rate, daily cycle) no subscription |
 | ACP Electric by EVIO - não sócio ACP | ACP Electric by EVIO — not an ACP member |
 
 Repara que "Cartão" é prefixo em PT e sufixo em EN, por isso há regras por marca. A pesquisa procura nas duas formas: quem escreve "indexed tariff" com a interface em português encontra o tarifário.

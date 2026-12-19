@@ -401,7 +401,7 @@ function tariffName(name, lang) {
 // também. Por isso compara sempre contra as duas formas.
 // Também ignora acentos, senão "luzigas" não encontra "LUZiGÁS".
 const deaccent = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const searchText = (tf) => deaccent(`${tf.ceme} ${tf.name} ${tariffName(tf.name)} ${tariffName(tf.name, 'en')}`);
+const searchText = (tf) => deaccent(`${tf.ceme} ${tf.name} ${tariffName(tf.name)} ${tariffName(tf.name, 'en')}${tf.name.includes('Bi-Horário') ? ' bi-hourly' : ''}`);
 
 let L = 'pt';
 function i18n(k, vars) {
