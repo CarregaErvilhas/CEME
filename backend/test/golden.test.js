@@ -156,10 +156,10 @@ describe('golden: preços por região (price_component_region)', () => {
 });
 
 describe('cobertura do seed', () => {
-  it('todas as 20 CEME e 114 tarifários', async () => {
+  it('todas as 20 CEME e 118 tarifários', async () => {
     const db = await seeded();
     assert.equal(db.prepare('SELECT COUNT(*) c FROM ceme').get().c, 20);
-    assert.equal(db.prepare('SELECT COUNT(*) c FROM tariff').get().c, 114);
+    assert.equal(db.prepare('SELECT COUNT(*) c FROM tariff').get().c, 118);
   });
 
   it('todos os tarifários da folha original têm o número dela (legacy_id)', async () => {
@@ -167,7 +167,8 @@ describe('cobertura do seed', () => {
     // Os que vieram depois da folha não ganham número.
     assert.deepEqual(db.prepare('SELECT id FROM tariff WHERE legacy_id IS NULL ORDER BY id').all().map(r => r.id),
       ['luzigas-promo-casa-bt', 'luzigas-promo-casa-mt', 'luzigas-promo-ceme-bt', 'luzigas-promo-ceme-mt',
-        'meo-bt-colaboradores', 'meo-mt-colaboradores']);
+        'meo-bt-colaboradores', 'meo-bt-mobilidadeel-3', 'meo-bt-mobilidadeel-4',
+        'meo-mt-colaboradores', 'meo-mt-mobilidadeel-3', 'meo-mt-mobilidadeel-4']);
     // Uma linha "BT/MT" da folha dá dois tarifários, um por tensão.
     assert.deepEqual(db.prepare('SELECT id FROM tariff WHERE legacy_id = 121 ORDER BY id').all().map(r => r.id),
       ['enable-bt-tarifasimple', 'enable-mt-tarifasimple']);
@@ -286,6 +287,20 @@ describe('cobertura do seed', () => {
     // Sem preço de 2027 publicado: o bi-horário e a frota não mudam.
     for (const id of ['edp-bt-cartoedp-8', 'edp-bt-cartoedp-6', 'edp-bt-cartoedp-13']) {
       assert.deepEqual(on(id, '2027-01-01'), on(id, '2026-12-31'), id);
+    }
+  });
+
+  it('MEO Energia (tarifa fixa): os três preços mantêm-se em 2027, com a EGME nova', async () => {
+    const db = await seeded();
+    const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
+    for (const v of ['bt', 'mt']) {
+      for (const [n, price] of [[2, 0.225], [3, 0.25], [4, 0.5]]) {
+        const id = `meo-${v}-mobilidadeel-${n}`;
+        assert.deepEqual(on(id, '2026-12-31'), [{ UNICO: price }, 0.1088], id);
+        assert.deepEqual(on(id, '2027-01-01'), [{ UNICO: price }, 0.052], id);
+      }
+      // Fora da tabela da MEO: não muda.
+      assert.deepEqual(on(`meo-${v}-colaboradores`, '2027-01-01'), on(`meo-${v}-colaboradores`, '2026-12-31'));
     }
   });
 
