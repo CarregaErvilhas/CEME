@@ -237,6 +237,13 @@ export const TARIFFS = [
   { id: 'iberdrola-mt-clienteeletr', ceme: 'iberdrola', name: 'Cliente Eletricidade Iberdrola', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, prices: { UNICO: 0.1989 }, act: 0.1088 },
   { id: 'meo-bt-mobilidadeel-2', ceme: 'meo', name: 'Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M5e/M4e', kind: 'FIXED', voltage: 'BT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, prices: { UNICO: 0.225 }, act: 0.1088 },
   { id: 'meo-mt-mobilidadeel-2', ceme: 'meo', name: 'Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M5e/M4e', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, prices: { UNICO: 0.225 }, act: 0.1088 },
+  // «Outros Clientes»: quem não tem um destes pacotes MEO, ou deixou de ter MEO
+  // Energia (as notas da página dão 0,50 aos dois casos). A adesão é só para
+  // clientes MEO Energia, por isso também é `bundle`.
+  { id: 'meo-bt-mobilidadeel-3', ceme: 'meo', name: 'Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M3/M2', kind: 'FIXED', voltage: 'BT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, prices: { UNICO: 0.25 }, act: 0.1088 },
+  { id: 'meo-mt-mobilidadeel-3', ceme: 'meo', name: 'Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M3/M2', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, prices: { UNICO: 0.25 }, act: 0.1088 },
+  { id: 'meo-bt-mobilidadeel-4', ceme: 'meo', name: 'Mobilidade Elétrica com Tarifa Fixa Outros Clientes', kind: 'FIXED', voltage: 'BT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, prices: { UNICO: 0.5 }, act: 0.1088 },
+  { id: 'meo-mt-mobilidadeel-4', ceme: 'meo', name: 'Mobilidade Elétrica com Tarifa Fixa Outros Clientes', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, prices: { UNICO: 0.5 }, act: 0.1088 },
   { id: 'meo-bt-colaboradores', ceme: 'meo', name: 'Mobilidade Elétrica Colaboradores', kind: 'FIXED', voltage: 'BT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, audience: 'meo-staff', prices: { UNICO: 0.195 }, act: 0.1088 },
   { id: 'meo-mt-colaboradores', ceme: 'meo', name: 'Mobilidade Elétrica Colaboradores', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', green: true, bundle: true, audience: 'meo-staff', prices: { UNICO: 0.195 }, act: 0.1088 },
   { id: 'miio-bt-miiobihor', ceme: 'miio', name: 'miio (Bi-Horário Semanal) sem subscrição', kind: 'FIXED', voltage: 'BT', schedule: 'BI_HORARIA', cycle: 'SEMANAL', access: 'AMBOS', green: true, popular: true, prices: { VAZIO: 0.2666, FORA_VAZIO: 0.3592 }, act: 0.0 },
@@ -305,6 +312,8 @@ const enableChange = (from, energy, islands, tarV, tarFV) => {
 };
 // EDP: um preço final, já com a TAR de 2027, e a EGME de 2027.
 const edpChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
+// MEO Energia: o mesmo preço final, já com a TAR, e a EGME de 2027.
+const meoChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 export const PRICE_CHANGES = {
   // miio: a energia passa de 0,24 a 0,27 €/kWh a 01/12 («A partir de 01/12 o
   // preço fixo passa a 0,27 €/kWh», miio.com/pt/prices/charging). O miio one
@@ -339,6 +348,16 @@ export const PRICE_CHANGES = {
   'edp-mt-cartoedp-4': edpChange(0.2049),
   'edp-bt-cartoedp-5': edpChange(0.2196), // −25 %
   'edp-mt-cartoedp-5': edpChange(0.2196),
+  // MEO Energia (tarifa fixa): os preços mantêm-se em 2027 e só a EGME passa a
+  // 0,0520 € (comunicação da MEO Energia aos clientes, «Mobilidade Condições
+  // 2027»). O dinâmico e o dos colaboradores não estão na tabela: ficam como
+  // em 2026.
+  'meo-bt-mobilidadeel-2': meoChange(0.225),
+  'meo-mt-mobilidadeel-2': meoChange(0.225),
+  'meo-bt-mobilidadeel-3': meoChange(0.25),
+  'meo-mt-mobilidadeel-3': meoChange(0.25),
+  'meo-bt-mobilidadeel-4': meoChange(0.5),
+  'meo-mt-mobilidadeel-4': meoChange(0.5),
 };
 
 // Os CEME que publicam só a energia e dizem, na página deles, que a TAR em
