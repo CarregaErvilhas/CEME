@@ -269,7 +269,7 @@ describe('cobertura do seed', () => {
     }
   });
 
-  it('EDP Charge (Simples): preço e EGME novos a 01/01/2027, com os descontos sobre a referência nova', async () => {
+  it('EDP Charge: preços e EGME novos a 01/01/2027, com os descontos sobre a referência nova', async () => {
     const db = await seeded();
     const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
     const REF = 0.2927;
@@ -284,8 +284,19 @@ describe('cobertura do seed', () => {
         assert.deepEqual(on(id, '2027-01-01'), [{ UNICO: after }, 0.052], id);
       }
     }
-    // Sem preço de 2027 publicado: o bi-horário e a frota não mudam.
-    for (const id of ['edp-bt-cartoedp-8', 'edp-bt-cartoedp-6', 'edp-bt-cartoedp-13']) {
+    for (const [n, before, after] of [
+      ['-8', [0.1927, 0.2826], [0.2106, 0.3089]], ['-9', [0.1735, 0.2544], [0.1896, 0.2781]],
+      ['-10', [0.1542, 0.2261], [0.1685, 0.2472]], ['-11', [0.1349, 0.1979], [0.1475, 0.2163]],
+    ]) {
+      for (const v of ['bt', 'mt']) {
+        const id = `edp-${v}-cartoedp${n}`;
+        const prices = ([VAZIO, FORA_VAZIO]) => ({ VAZIO, FORA_VAZIO });
+        assert.deepEqual(on(id, '2026-12-31'), [prices(before), 0.1088], id);
+        assert.deepEqual(on(id, '2027-01-01'), [prices(after), 0.052], id);
+      }
+    }
+    // Sem preço de 2027 publicado: a frota não muda.
+    for (const id of ['edp-bt-cartoedp-6', 'edp-bt-cartoedp-13']) {
       assert.deepEqual(on(id, '2027-01-01'), on(id, '2026-12-31'), id);
     }
   });
