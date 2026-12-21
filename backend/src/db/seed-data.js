@@ -312,6 +312,7 @@ const enableChange = (from, energy, islands, tarV, tarFV) => {
 };
 // EDP: um preço final, já com a TAR de 2027, e a EGME de 2027.
 const edpChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
+const edpBiChange = (vazio, fora) => [{ from: '2027-01-01', prices: { VAZIO: vazio, FORA_VAZIO: fora }, act: 0.052 }];
 // MEO Energia: o mesmo preço final, já com a TAR, e a EGME de 2027.
 const meoChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 export const PRICE_CHANGES = {
@@ -333,11 +334,12 @@ export const PRICE_CHANGES = {
   // nova (versionsOf).
   'enable-bt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0252, 0.0897),
   'enable-mt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0149, 0.0576),
-  // EDP Charge (Simples): o preço de referência sobe 9,3 % a 01/01, para
-  // 0,2927 €/kWh com a TAR, e a EGME passa a 0,0520 € (comunicação da EDP
-  // Comercial aos clientes do cartão, 18/12/2026). Os descontos mantêm-se:
-  // cada um calcula-se sobre 0,2927. A comunicação não dá o bi-horário nem a
-  // frota, que ficam com o preço de 2026 até a EDP os publicar.
+  // EDP Charge: os preços de referência sobem 9,3 % a 01/01, já com a TAR, e
+  // a EGME passa a 0,0520 €. Simples 0,2927 €/kWh (comunicação da EDP
+  // Comercial aos clientes do cartão, 18/12/2026); bi-horário 0,2106 no vazio
+  // e 0,3089 fora dele (outra comunicação da EDP, vista a 21/12/2026). Os
+  // descontos mantêm-se, sobre a referência nova. Não há preço de 2027
+  // publicado para a frota, que fica com o de 2026.
   'edp-bt-cartoedp': edpChange(0.2927),
   'edp-mt-cartoedp': edpChange(0.2927),
   'edp-bt-cartoedp-2': edpChange(0.2635), // −10 %
@@ -348,6 +350,14 @@ export const PRICE_CHANGES = {
   'edp-mt-cartoedp-4': edpChange(0.2049),
   'edp-bt-cartoedp-5': edpChange(0.2196), // −25 %
   'edp-mt-cartoedp-5': edpChange(0.2196),
+  'edp-bt-cartoedp-8': edpBiChange(0.2106, 0.3089),
+  'edp-mt-cartoedp-8': edpBiChange(0.2106, 0.3089),
+  'edp-bt-cartoedp-9': edpBiChange(0.1896, 0.2781), // −10 %
+  'edp-mt-cartoedp-9': edpBiChange(0.1896, 0.2781),
+  'edp-bt-cartoedp-10': edpBiChange(0.1685, 0.2472), // −20 %
+  'edp-mt-cartoedp-10': edpBiChange(0.1685, 0.2472),
+  'edp-bt-cartoedp-11': edpBiChange(0.1475, 0.2163), // −30 %
+  'edp-mt-cartoedp-11': edpBiChange(0.1475, 0.2163),
   // MEO Energia (tarifa fixa): os preços mantêm-se em 2027 e só a EGME passa a
   // 0,0520 € (comunicação da MEO Energia aos clientes, «Mobilidade Condições
   // 2027»). O dinâmico e o dos colaboradores não estão na tabela: ficam como
