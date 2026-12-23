@@ -269,6 +269,21 @@ describe('cobertura do seed', () => {
     }
   });
 
+  it('Moeve: a tabela nova vale desde 21/12/2026, e em janeiro só muda a EGME', async () => {
+    const db = await seeded();
+    const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
+    for (const [id, before, after] of [
+      ['moeve-bt-gow', { VAZIO: 0.24, FORA_VAZIO: 0.32 }, { VAZIO: 0.27, FORA_VAZIO: 0.36 }],
+      ['moeve-mt-gow', { VAZIO: 0.22, FORA_VAZIO: 0.27 }, { VAZIO: 0.26, FORA_VAZIO: 0.32 }],
+    ]) {
+      assert.deepEqual(on(id, '2026-12-20'), [before, 0.1088], id);
+      assert.deepEqual(on(id, '2026-12-21'), [after, 0.1088], id);
+      assert.deepEqual(on(id, '2027-01-01'), [after, 0.052], id);
+      // Visto antes da TAR de 2027: a /tabela não o dá como confirmado.
+      assert.equal(priceDate(id, '2027-01-01'), '2026-12-21', id);
+    }
+  });
+
   it('Atlante: a energia nova começa a 01/01/2027, já com a TAR e a EGME de 2027', async () => {
     const db = await seeded();
     const price = (id, day) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }).price;

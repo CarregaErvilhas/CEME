@@ -342,6 +342,11 @@ export const PRICE_CHANGES = {
   // nova (versionsOf).
   'enable-bt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0252, 0.0897),
   'enable-mt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0149, 0.0576),
+  // Moeve: BT 0,24/0,32 → 0,27/0,36 e MT 0,22/0,27 → 0,26/0,32, com a TAR
+  // (vazio/fora). É a tabela «Condições Comerciais CEME», ligada da página
+  // deles. O PDF não diz quando começa: conta o dia em que o publicaram.
+  'moeve-bt-gow': [{ from: '2026-12-21', prices: { VAZIO: 0.27, FORA_VAZIO: 0.36 } }],
+  'moeve-mt-gow': [{ from: '2026-12-21', prices: { VAZIO: 0.26, FORA_VAZIO: 0.32 } }],
   // Atlante: a energia passa de 0,12 a 0,15 €/kWh a 01/01 («A partir de 1 de
   // janeiro de 2027», atlante.energy/pt-pt/tarifas-de-energia/), com a TAR de
   // 2027 por cima. No Business passa de 0,08 a 0,13 (a página do Business não

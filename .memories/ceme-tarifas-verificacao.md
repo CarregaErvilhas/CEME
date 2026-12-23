@@ -38,11 +38,11 @@ curl estático (valores no HTML): enable (página /condutores: publica só a ENE
 
 Imagens PNG de tarifário (download + read da imagem): charge2go (`/tarifarios/` → imagem desktop `TARIFARIOS-*.png`, energia sem TAR; ⚠️ há uma `mobile_image` desatualizada ao lado, ignora-a), evpower (`/particulares/` → imagem `tarifario_*.png`), acp (a página só mostra uma nota sobre a TAR; os valores vêm de um screenshot pedido ao utilizador).
 
-PDFs (pypdf, em subagent se conveniente): galp (`galp-electric-tabela-precos-descontos-MMYY.pdf`, ligado de cartao-galpelectric-info), prio (prio.pt/downloads/file422_pt.pdf), factorenergia (`Tabela-precos-vecard-jan-2026-novo-logo.pdf`, ligado em factorenergia.pt/servicos/cartao-mobilidade-eletrica/), mobismart (`mobismart.pt/precos/EVCE-Tabela-precos-CEME-energia_PT.pdf`).
+PDFs (pypdf, em subagent se conveniente): moeve («Condições Comerciais CEME», ligado da página do carregamento elétrico; preço com TAR; o nome do ficheiro pode ter a data antiga, por isso vê a data de criação do PDF), galp (`galp-electric-tabela-precos-descontos-MMYY.pdf`, ligado de cartao-galpelectric-info), prio (prio.pt/downloads/file422_pt.pdf), factorenergia (`Tabela-precos-vecard-jan-2026-novo-logo.pdf`, ligado em factorenergia.pt/servicos/cartao-mobilidade-eletrica/), mobismart (`mobismart.pt/precos/EVCE-Tabela-precos-CEME-energia_PT.pdf`).
 
 JS/React (browser `tools.browser.evaluate` + `document.body.innerText`): edp (`edp.pt/particulares/.../carregar-fora-de-casa/`), miio (`/pt/prices/charging`; o miio one tem desconto), atlante (`atlante.energy/pt-pt/tarifas-de-energia/`; Business separada em `/pt-pt/myatlante-business/`), evio (`ceme.go-evio.com/pt/site-ceme`).
 
-Sem valores a comparar (app-only/documentos): iberdrola (app), moeve (app GOW), hgp (site sem tarifário), ynerluz (só fórmulas indexadas; preços de referência são de eletricidade doméstica).
+Sem valores a comparar (app-only/documentos): iberdrola (app; a página dá 403), hgp (site sem tarifário), ynerluz (só fórmulas indexadas; preços de referência são de eletricidade doméstica).
 
 ## Gotchas de extração
 - JS/React: `browser.screenshot` precisa de tab visível (falha se janela escondida); `browser.find` pode vir vazio; **usar `browser.evaluate` com `document.body.innerText`** (com `try/catch`).
