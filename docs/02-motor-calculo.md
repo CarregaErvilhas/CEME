@@ -114,7 +114,7 @@ Alguns CEME publicam só a energia e dizem explicitamente que a TAR, os impostos
 
 ### Taxa de ativação (EGME)
 
-Usamos **o valor que o CEME publica**, tal como está. Os valores legais estão em `EGME_LEGAL` (`tariffs.js`), uma entrada por ano, e o do dia do carregamento vai em cada resposta como `egme_legal`. Quando o CEME ainda publica o valor legal de um ano anterior, a API devolve `activation_stale: true` e o cartão mostra um aviso. Um valor próprio acima do legal (taxas do próprio CEME) é legítimo e não é marcado.
+A taxa é a legal do ano, salvo se o CEME cobrar outra. Quem cobra a legal passa sozinho para a do ano seguinte no dia em que ela começa (`versionsOf`, em `db/seed-data.js`). Quem cobra outro valor, ou ainda o de um ano mais antigo, fica com ele até o vermos mudar na app ou numa fatura. Os valores legais estão em `EGME_LEGAL` (`db/egme.js`), uma entrada por ano, e o do dia do carregamento vai em cada resposta como `egme_legal`. Quando o CEME ainda cobra o valor legal de um ano anterior, a API devolve `activation_stale: true` e o cartão mostra um aviso. Um valor próprio acima do legal (taxas do próprio CEME) é legítimo e não é marcado.
 
 Para atualizares estes valores, segue a verificação do seed (`.opencode/commands/ceme-check.md`). Os testes: `poc.test.js` («auditoria EGME») e, no `golden.test.js`, o «cenário regulatório» (quanto custaria se o CEME aplicasse o valor legal).
 

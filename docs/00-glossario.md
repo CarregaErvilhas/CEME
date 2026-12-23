@@ -54,7 +54,7 @@ Ou seja: os tarifários CEME que comparamos só fazem sentido enquanto durar ess
 
 **IEC** — Imposto Especial de Consumo sobre a eletricidade. Um valor fixo por kWh.
 
-**EGME / taxa de ativação** — uma taxa fixa por cada sessão (não por kWh). Há um valor legal fixado pela ERSE, mas cada CEME publica o seu e é esse que usamos.
+**EGME / taxa de ativação** — uma taxa fixa por cada sessão (não por kWh). A ERSE fixa todos os anos um valor legal, igual para todos. Alguns CEME cobram outro, e nesses usamos o deles.
 
 **IVA** — o imposto sobre o total. Muda por região: Continente, Madeira e Açores têm taxas diferentes.
 

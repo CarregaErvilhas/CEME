@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { parseTfFutures, parseTfQuarters } from '../src/omie/tf.js';
 import { seededDb } from './seeded-db.js';
 import { pickComponents } from '../src/db/components.js';
-import { EGME_LEGAL, egmeFlags } from '../src/tariffs.js';
+import { egmeFlags } from '../src/tariffs.js';
+import { EGME_LEGAL } from '../src/db/egme.js';
 
 describe('pickComponents: coerência por versão', () => {
   const r = (period, act, iec = 0.001) => ({ period, energy_eur_kwh: 0.1, activation_eur: act, support_eur: 0, iec_eur_kwh: iec });

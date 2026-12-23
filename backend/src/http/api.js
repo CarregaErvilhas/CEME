@@ -18,6 +18,7 @@ import { getDaily, getFutures, getQuarters, getStats, SOURCE_LABEL } from '../om
 import { civilDay } from '../omie/convert.js';
 import { shiftDays, zonedParts } from '../time.js';
 import { tarStatus, inForce, allTariffs, comps, compRows, loadPricing, tarFor, quoteOne, today, vmeta } from '../tariffs.js';
+import { priceDate } from '../db/seed-data.js';
 import { finalTotal, promoOut } from '../promos.js';
 import { json, fail, clientIp } from './respond.js';
 import { rateBucket, rlHeaders, rateLimited, RATE_DEFAULT } from './ratelimit.js';
@@ -134,7 +135,7 @@ async function tabela({ res, headers }) {
       upcoming, validFrom: ver.campaign || upcoming ? ver.valid_from : null,
       validUntil: ver.valid_to ? shiftDays(ver.valid_to, -1) : null,
       prices: cp.price, activation: cp.act, iec: cp.iec, split: cp.split,
-      ...tarStatus(t, ver.valid_from, tarStarts, today()),
+      ...tarStatus(t, priceDate(t.id, ver.valid_from), tarStarts, today()),
       ...(Object.keys(regionPrices).length ? { regionPrices } : {}),
     });
   }

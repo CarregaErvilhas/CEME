@@ -13,12 +13,12 @@ Existe o comando `/ceme-check` (`.opencode/commands/ceme-check.md`) que carrega 
 
 ## Regras do seed
 - `energy_eur_kwh` = preço **final** (energia + TAR, s/ IVA). `energy_only`/`tar` só quando o CEME/sheet separava; "não se inventa" decomposição.
-- `act` = taxa por carregamento **publicada pelo CEME**. Pode estar acima do valor legal (`EGME_LEGAL` em `backend/src/tariffs.js`); não se "corrige" por razões regulatórias. Só muda se a página do CEME passar a publicar outro valor.
+- `act` = taxa por carregamento **publicada pelo CEME**. Pode estar acima do valor legal (`EGME_LEGAL` em `backend/src/db/egme.js`). Quem cobra a legal passa sozinho para a do ano novo (`versionsOf`); outro valor não se "corrige" por razões regulatórias. Esse só muda quando o novo aparecer na página, na app ou numa fatura do CEME.
 - Quando a página diverge do seed E o utilizador autoriza, atualiza-se o `seed-data.js` e a BD. A fonte e a data ficam na mensagem do commit.
 
 ## Valores de referência
 - TAR da mobilidade: `TAR` em `backend/src/db/tar.js`.
-- Taxa de ativação legal: `EGME_LEGAL` em `backend/src/tariffs.js`.
+- Taxa de ativação legal: `EGME_LEGAL` em `backend/src/db/egme.js`.
 - IVA por região: `REGIONS` em `backend/src/engine/regions.js`.
 
 ## Dump de expectativas da DB (primeiro passo)
