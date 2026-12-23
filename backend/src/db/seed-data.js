@@ -334,6 +334,16 @@ export const PRICE_CHANGES = {
   // nova (versionsOf).
   'enable-bt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0252, 0.0897),
   'enable-mt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0149, 0.0576),
+  // Atlante: a energia passa de 0,12 a 0,15 €/kWh a 01/01 («A partir de 1 de
+  // janeiro de 2027», atlante.energy/pt-pt/tarifas-de-energia/), com a TAR de
+  // 2027 por cima. No Business passa de 0,08 a 0,13 (a página do Business não
+  // diz o dia; é o do email da Atlante aos clientes). Com a subscrição
+  // AtlanteGo a energia é 0,14: não há tarifário para ela aqui. A Atlante não
+  // publica a ativação de 2027, que fica como está.
+  'atlante-bt-myatlanteac': priceChange('2027-01-01', 0.15, 0.0252, 0.0897),
+  'atlante-mt-myatlanteac': priceChange('2027-01-01', 0.15, 0.0149, 0.0576),
+  'atlante-bt-myatlantebus': priceChange('2027-01-01', 0.13, 0.0252, 0.0897),
+  'atlante-mt-myatlantebus': priceChange('2027-01-01', 0.13, 0.0149, 0.0576),
   // EDP Charge: os preços de referência sobem 9,3 % a 01/01, já com a TAR, e
   // a EGME passa a 0,0520 €. Simples 0,2927 €/kWh (comunicação da EDP
   // Comercial aos clientes do cartão, 18/12/2026); bi-horário 0,2106 no vazio
