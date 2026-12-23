@@ -269,7 +269,7 @@ describe('cobertura do seed', () => {
     }
   });
 
-  it('Atlante: a energia nova começa a 01/01/2027, já com a TAR de 2027', async () => {
+  it('Atlante: a energia nova começa a 01/01/2027, já com a TAR e a EGME de 2027', async () => {
     const db = await seeded();
     const price = (id, day) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }).price;
     assert.deepEqual(price('atlante-bt-myatlanteac', '2026-12-31'), { VAZIO: 0.1466, FORA_VAZIO: 0.2392 });
@@ -277,6 +277,11 @@ describe('cobertura do seed', () => {
     assert.deepEqual(price('atlante-mt-myatlanteac', '2027-01-01'), { VAZIO: 0.1649, FORA_VAZIO: 0.2076 });
     assert.deepEqual(price('atlante-bt-myatlantebus', '2027-01-01'), { VAZIO: 0.1552, FORA_VAZIO: 0.2197 });
     assert.deepEqual(price('atlante-mt-myatlantebus', '2027-01-01'), { VAZIO: 0.1449, FORA_VAZIO: 0.1876 });
+    const act = (id, day) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }).act;
+    for (const id of ['atlante-bt-myatlanteac', 'atlante-mt-myatlanteac', 'atlante-bt-myatlantebus', 'atlante-mt-myatlantebus']) {
+      assert.equal(act(id, '2026-12-31'), 0.11, id);
+      assert.equal(act(id, '2027-01-01'), 0.052, id);
+    }
   });
 
   it('EDP Charge: preços e EGME novos a 01/01/2027, com os descontos sobre a referência nova', async () => {

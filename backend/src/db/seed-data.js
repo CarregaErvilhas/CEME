@@ -313,6 +313,12 @@ const enableChange = (from, energy, islands, tarV, tarFV) => {
 // EDP: um preço final, já com a TAR de 2027, e a EGME de 2027.
 const edpChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 const edpBiChange = (vazio, fora) => [{ from: '2027-01-01', prices: { VAZIO: vazio, FORA_VAZIO: fora }, act: 0.052 }];
+// Atlante: a energia nova, com a TAR (lida de db/tar.js, para uma correção lá
+// chegar aqui) e a EGME de 2027.
+const atlanteChange = (energy, voltage) => {
+  const tar = TAR.find(t => t.valid_from === '2027-01-01').prices[voltage];
+  return priceChange('2027-01-01', energy, tar.VAZIO, tar.FORA_VAZIO).map(c => ({ ...c, act: 0.052 }));
+};
 // MEO Energia: o mesmo preço final, já com a TAR, e a EGME de 2027.
 const meoChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 export const PRICE_CHANGES = {
@@ -338,12 +344,12 @@ export const PRICE_CHANGES = {
   // janeiro de 2027», atlante.energy/pt-pt/tarifas-de-energia/), com a TAR de
   // 2027 por cima. No Business passa de 0,08 a 0,13 (a página do Business não
   // diz o dia; é o do email da Atlante aos clientes). Com a subscrição
-  // AtlanteGo a energia é 0,14: não há tarifário para ela aqui. A Atlante não
-  // publica a ativação de 2027, que fica como está.
-  'atlante-bt-myatlanteac': priceChange('2027-01-01', 0.15, 0.0252, 0.0897),
-  'atlante-mt-myatlanteac': priceChange('2027-01-01', 0.15, 0.0149, 0.0576),
-  'atlante-bt-myatlantebus': priceChange('2027-01-01', 0.13, 0.0252, 0.0897),
-  'atlante-mt-myatlantebus': priceChange('2027-01-01', 0.13, 0.0149, 0.0576),
+  // AtlanteGo a energia é 0,14: não há tarifário para ela aqui. A ativação é a
+  // EGME de 2027, que a ERSE fixa para todos: a Atlante não publica outra.
+  'atlante-bt-myatlanteac': atlanteChange(0.15, 'BT'),
+  'atlante-mt-myatlanteac': atlanteChange(0.15, 'MT'),
+  'atlante-bt-myatlantebus': atlanteChange(0.13, 'BT'),
+  'atlante-mt-myatlantebus': atlanteChange(0.13, 'MT'),
   // EDP Charge: os preços de referência sobem 9,3 % a 01/01, já com a TAR, e
   // a EGME passa a 0,0520 €. Simples 0,2927 €/kWh (comunicação da EDP
   // Comercial aos clientes do cartão, 18/12/2026); bi-horário 0,2106 no vazio
