@@ -8,7 +8,7 @@ Aqui tens as tabelas da base de dados e o que cada uma guarda. As colunas estão
 |---|---|---|
 | CEME, tarifários, preços | páginas públicas de cada CEME | escritos à mão em `backend/src/db/seed-data.js` |
 | TAR | ERSE | escrita à mão em `backend/src/db/tar.js` (`TAR`) |
-| taxa de ativação legal | ERSE | escrita à mão em `backend/src/tariffs.js` (`EGME_LEGAL`), uma entrada por ano |
+| taxa de ativação legal | ERSE | escrita à mão em `backend/src/db/egme.js` (`EGME_LEGAL`), uma entrada por ano |
 | IVA por região | Código do IVA | `REGIONS` em `engine/regions.js` |
 | perdas na rede | E-REDES | `engine/losses-<ano>.json`, gerado por `scripts/etl-perdas.py` |
 | preços OMIE | omie.es e dados.tiagofelicia.pt | ingestão automática ([03](03-omie-ingestao.md)) |
@@ -71,13 +71,15 @@ Quando um CEME anuncia um preço novo com data, não mexes em `TARIFFS`: juntas 
 
 Nos CEME que publicam só a energia e dizem que a TAR em vigor acresce (`TAR_ON_TOP`, no mesmo ficheiro), uma TAR nova em `db/tar.js` cria sozinha a versão desse dia, com a energia da véspera (`versionsOf`). Se fechaste o tarifário à mão, a TAR nova não o reabre: o fim que puseste passa para a versão dela no arranque seguinte. Quem publica o preço já com a TAR dentro só muda quando o CEME o mudar: verifica-os em janeiro.
 
+Uma EGME nova em `db/egme.js` faz o mesmo em quem cobrava a legal do ano anterior: a versão desse dia tem o mesmo preço e a taxa nova. Como ninguém voltou a ver o preço, a data dele continua a ser a da versão anterior (`priceDate`), e a `/tabela` continua a marcá-lo como anterior à TAR nova.
+
 ## Os preços (`price_component`)
 
 Cada versão tem uma linha por período: `VAZIO` e `FORA_VAZIO` nos bi-horários, `UNICO` nos simples.
 
 - **`energy_eur_kwh`** é o preço **final** que o CEME publica, já com a TAR dentro e sem IVA. É o que entra na conta dos fixos.
 - **`energy_only_eur_kwh`** e **`tar_eur_kwh`** são o mesmo preço partido em energia + TAR. Só existem quando o CEME publica a separação; senão ficam NULL. Não inventamos a separação, porque a diferença seria uma conta nossa e o CEME pode ter usado uma TAR diferente da atual.
-- **`activation_eur`** é a taxa de ativação por carregamento, tal como o CEME a publica.
+- **`activation_eur`** é a taxa de ativação por carregamento: a legal do ano, ou outra se o CEME a cobrar.
 - **`support_eur`** e **`iec_eur_kwh`**: o apoio por carregamento e o IEC.
 
 A taxa de ativação, o apoio e o IEC são do tarifário, não do período, mas repetem-se em todas as linhas. Se divergirem entre linhas, os dados estão errados e o tarifário vai para a quarentena (`db/components.js`).

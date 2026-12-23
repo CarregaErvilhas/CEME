@@ -16,7 +16,8 @@ import { REGIONS, periodForRegion } from './engine/regions.js';
 import { civilDay } from './omie/convert.js';
 import { shiftDays } from './time.js';
 import { pickComponents } from './db/components.js';
-import { VERSIONS, TAR_ON_TOP } from './db/seed-data.js';
+import { VERSIONS, TAR_ON_TOP, priceDate } from './db/seed-data.js';
+import { EGME_LEGAL } from './db/egme.js';
 import { discounted, freeFirst, promosFor } from './promos.js';
 import { ExpectedError } from './http/expected.js';
 
@@ -87,18 +88,8 @@ export function compRows(rows, vid) {
   return out;
 }
 
-// A taxa de ativação legal (tarifa da EGME aplicável aos CEME), em
-// €/carregamento sem IVA. Fixa-a a ERSE, uma vez por ano. Um ano novo é uma
-// entrada nova, no fim; não apagues as antigas: servem os carregamentos
-// desses anos e o `activation_stale`.
-export const EGME_LEGAL = [
-  { valid_from: '2025-01-01', price: 0.1572 },
-  { valid_from: '2026-01-01', price: 0.1088 }, // Diretiva ERSE n.º 11/2025 (numeração da ERSE)
-  { valid_from: '2027-01-01', price: 0.0520 }, // Diretiva ERSE n.º 8/2026 (numeração da ERSE), art. 8.º
-];
-
-// Usamos sempre a taxa de ativação que o CEME publica. Cada tarifário vai
-// com dois campos extra:
+// A taxa de ativação é a do tarifário (vê db/egme.js). Cada um vai com dois
+// campos extra:
 //   egme_legal:       o valor legal em vigor no dia do carregamento, para
 //                     referência (antes da primeira entrada, o mais antigo);
 //   activation_stale: true se o CEME ainda publica o valor legal de um ano
@@ -238,7 +229,7 @@ export function quoteOne(t, { at, day, kwh, region, omie, omieVazio, omieFora, o
     id: t.id, legacy_id: t.legacy_id ?? null, ceme: t.ceme_name, name: t.name, kind: t.kind, voltage: t.voltage,
     schedule: t.schedule, cycle: t.cycle, green: !!t.green, access: t.access,
     bundle: !!t.bundle, popular: !!t.popular, estimated: /~$/.test(t.name),
-    source_url: t.source_url, valid_from: ver?.valid_from || null,
+    source_url: t.source_url, valid_from: ver ? priceDate(t.id, ver.valid_from) : null,
     // O último dia de uma campanha, inclusive (valid_to é exclusivo).
     valid_until: ver?.valid_to ? shiftDays(ver.valid_to, -1) : null,
     newCustomers: !!t.new_customers, audience: t.audience ?? null,

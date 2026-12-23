@@ -12,7 +12,7 @@
 // "cobertura" no fim (e não por estas âncoras).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRICES_VERIFIED_ON, PRICE_CHANGES, TARIFFS, versionsOf } from '../src/db/seed-data.js';
+import { PRICES_VERIFIED_ON, PRICE_CHANGES, TARIFFS, priceDate, versionsOf } from '../src/db/seed-data.js';
 import { civilDay } from '../src/omie/convert.js';
 import { seededDb, reseed } from './seeded-db.js';
 import { quoteFixed } from '../src/engine/quote.js';
@@ -269,6 +269,57 @@ describe('cobertura do seed', () => {
     }
   });
 
+  it('Moeve: a tabela nova vale desde 21/12/2026, e em janeiro só muda a EGME', async () => {
+    const db = await seeded();
+    const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
+    for (const [id, before, after] of [
+      ['moeve-bt-gow', { VAZIO: 0.24, FORA_VAZIO: 0.32 }, { VAZIO: 0.27, FORA_VAZIO: 0.36 }],
+      ['moeve-mt-gow', { VAZIO: 0.22, FORA_VAZIO: 0.27 }, { VAZIO: 0.26, FORA_VAZIO: 0.32 }],
+    ]) {
+      assert.deepEqual(on(id, '2026-12-20'), [before, 0.1088], id);
+      assert.deepEqual(on(id, '2026-12-21'), [after, 0.1088], id);
+      assert.deepEqual(on(id, '2027-01-01'), [after, 0.052], id);
+      // Visto antes da TAR de 2027: a /tabela não o dá como confirmado.
+      assert.equal(priceDate(id, '2027-01-01'), '2026-12-21', id);
+    }
+  });
+
+  it('Atlante: a energia nova começa a 01/01/2027, já com a TAR e a EGME de 2027', async () => {
+    const db = await seeded();
+    const price = (id, day) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }).price;
+    assert.deepEqual(price('atlante-bt-myatlanteac', '2026-12-31'), { VAZIO: 0.1466, FORA_VAZIO: 0.2392 });
+    assert.deepEqual(price('atlante-bt-myatlanteac', '2027-01-01'), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
+    assert.deepEqual(price('atlante-mt-myatlanteac', '2027-01-01'), { VAZIO: 0.1649, FORA_VAZIO: 0.2076 });
+    assert.deepEqual(price('atlante-bt-myatlantebus', '2027-01-01'), { VAZIO: 0.1552, FORA_VAZIO: 0.2197 });
+    assert.deepEqual(price('atlante-mt-myatlantebus', '2027-01-01'), { VAZIO: 0.1449, FORA_VAZIO: 0.1876 });
+    const act = (id, day) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }).act;
+    for (const id of ['atlante-bt-myatlanteac', 'atlante-mt-myatlanteac', 'atlante-bt-myatlantebus', 'atlante-mt-myatlantebus']) {
+      assert.equal(act(id, '2026-12-31'), 0.11, id);
+      assert.equal(act(id, '2027-01-01'), 0.052, id);
+    }
+  });
+
+  it('EGME nova a 1 de janeiro: passa para ela quem cobrava a do ano anterior; os outros ficam', async () => {
+    const db = await seeded();
+    // Lê da BD: assim serve também os indexados, que não têm preço guardado.
+    const act = (id, day) => db.prepare(`SELECT p.activation_eur a FROM price_component p JOIN tariff_version v ON v.id = p.tariff_version_id
+      WHERE v.tariff_id = ? AND v.valid_from <= ? ORDER BY v.valid_from DESC LIMIT 1`).get(id, day).a;
+    for (const t of TARIFFS.filter(t => t.act === 0.1088)) {
+      assert.equal(act(t.id, '2026-12-31'), 0.1088, t.id);
+      assert.equal(act(t.id, '2027-01-01'), 0.052, t.id);
+      // Também depois de uma mudança de preço que não diz a ativação (Enable, a 16/01).
+      assert.equal(act(t.id, '2027-02-01'), 0.052, t.id);
+    }
+    // 2025 (Via Verde, Ynerluz, EVIO), valor próprio (ACP, EVIO) e sem taxa (miio).
+    for (const t of TARIFFS.filter(t => t.act !== 0.1088 && t.ceme !== 'atlante')) {
+      assert.equal(act(t.id, '2027-01-01'), t.act, t.id);
+    }
+    // Só a EGME mudou: o preço continua a ser do dia em que foi visto.
+    assert.equal(priceDate('galp-bt-galpelectric', '2027-01-01'), PRICES_VERIFIED_ON);
+    assert.equal(priceDate('meo-bt-mobilidadeel-2', '2027-01-01'), '2027-01-01', 'a MEO confirmou o preço de 2027');
+    assert.equal(priceDate('evio-bt-evio', '2027-01-01'), '2027-01-01');
+  });
+
   it('EDP Charge: preços e EGME novos a 01/01/2027, com os descontos sobre a referência nova', async () => {
     const db = await seeded();
     const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
@@ -295,9 +346,9 @@ describe('cobertura do seed', () => {
         assert.deepEqual(on(id, '2027-01-01'), [prices(after), 0.052], id);
       }
     }
-    // Sem preço de 2027 publicado: a frota não muda.
+    // Sem preço de 2027 publicado: na frota só muda a EGME.
     for (const id of ['edp-bt-cartoedp-6', 'edp-bt-cartoedp-13']) {
-      assert.deepEqual(on(id, '2027-01-01'), on(id, '2026-12-31'), id);
+      assert.deepEqual(on(id, '2027-01-01'), [on(id, '2026-12-31')[0], 0.052], id);
     }
   });
 
@@ -310,8 +361,8 @@ describe('cobertura do seed', () => {
         assert.deepEqual(on(id, '2026-12-31'), [{ UNICO: price }, 0.1088], id);
         assert.deepEqual(on(id, '2027-01-01'), [{ UNICO: price }, 0.052], id);
       }
-      // Fora da tabela da MEO: não muda.
-      assert.deepEqual(on(`meo-${v}-colaboradores`, '2027-01-01'), on(`meo-${v}-colaboradores`, '2026-12-31'));
+      // Fora da tabela da MEO: só muda a EGME.
+      assert.deepEqual(on(`meo-${v}-colaboradores`, '2027-01-01'), [on(`meo-${v}-colaboradores`, '2026-12-31')[0], 0.052]);
     }
   });
 

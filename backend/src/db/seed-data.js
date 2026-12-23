@@ -6,6 +6,7 @@
 // CEME; o procedimento de verificação está em .opencode/commands/ceme-check.md.
 
 import { TAR } from './tar.js';
+import { EGME_LEGAL } from './egme.js';
 
 // Os CEME (as empresas que vendem a energia). `brand` é a cor da marca, que
 // a interface usa nos cartões.
@@ -127,7 +128,8 @@ export const regionFinal = (energy, tar) => Math.ceil((energy + tar) * 10000 - 1
 //   regions   onde é vendido (CONT,MAD,AZO); só informação. Por omissão CONT
 //   prices    { VAZIO, FORA_VAZIO } ou { UNICO } em €/kWh FINAL, com a TAR e
 //             sem IVA; null nos indexados (calculados na hora)
-//   act       taxa de ativação por carregamento, em €, tal como o CEME a
+//   act       taxa de ativação por carregamento, em €. A legal passa sozinha
+//             para a do ano novo (vê versionsOf); outro valor é o que o CEME
 //             publica (vê "activation_stale" em docs/04)
 //   support   apoio por carregamento, em €. Por omissão 0
 //   iec       imposto especial sobre a eletricidade, €/kWh. Por omissão
@@ -298,7 +300,7 @@ export const PRICES_VERIFIED_ON = '2026-10-15';
 // sem fim e sem ser campanha; a versão de TARIFFS vale até à véspera (a
 // versão em vigor é a de `valid_from` mais recente). `split` faz o papel de
 // SPLITS nessa versão. `act` é a taxa de ativação nova, se também mudar; sem
-// ele vale a de TARIFFS. O apoio e o IEC são sempre os de TARIFFS.
+// ele vale a da véspera, ou a EGME legal do dia (vê versionsOf). O apoio e o IEC são sempre os de TARIFFS.
 const priceChange = (from, energy, tarV, tarFV) => [{
   from,
   prices: { VAZIO: +(energy + tarV).toFixed(4), FORA_VAZIO: +(energy + tarFV).toFixed(4) },
@@ -313,6 +315,12 @@ const enableChange = (from, energy, islands, tarV, tarFV) => {
 // EDP: um preço final, já com a TAR de 2027, e a EGME de 2027.
 const edpChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 const edpBiChange = (vazio, fora) => [{ from: '2027-01-01', prices: { VAZIO: vazio, FORA_VAZIO: fora }, act: 0.052 }];
+// Atlante: a energia nova, com a TAR (lida de db/tar.js, para uma correção lá
+// chegar aqui) e a EGME de 2027.
+const atlanteChange = (energy, voltage) => {
+  const tar = TAR.find(t => t.valid_from === '2027-01-01').prices[voltage];
+  return priceChange('2027-01-01', energy, tar.VAZIO, tar.FORA_VAZIO).map(c => ({ ...c, act: 0.052 }));
+};
 // MEO Energia: o mesmo preço final, já com a TAR, e a EGME de 2027.
 const meoChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 export const PRICE_CHANGES = {
@@ -334,6 +342,21 @@ export const PRICE_CHANGES = {
   // nova (versionsOf).
   'enable-bt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0252, 0.0897),
   'enable-mt-tarifasimple': enableChange('2027-01-16', 0.135, 0.175, 0.0149, 0.0576),
+  // Moeve: BT 0,24/0,32 → 0,27/0,36 e MT 0,22/0,27 → 0,26/0,32, com a TAR
+  // (vazio/fora). É a tabela «Condições Comerciais CEME», ligada da página
+  // deles. O PDF não diz quando começa: conta o dia em que o publicaram.
+  'moeve-bt-gow': [{ from: '2026-12-21', prices: { VAZIO: 0.27, FORA_VAZIO: 0.36 } }],
+  'moeve-mt-gow': [{ from: '2026-12-21', prices: { VAZIO: 0.26, FORA_VAZIO: 0.32 } }],
+  // Atlante: a energia passa de 0,12 a 0,15 €/kWh a 01/01 («A partir de 1 de
+  // janeiro de 2027», atlante.energy/pt-pt/tarifas-de-energia/), com a TAR de
+  // 2027 por cima. No Business passa de 0,08 a 0,13 (a página do Business não
+  // diz o dia; é o do email da Atlante aos clientes). Com a subscrição
+  // AtlanteGo a energia é 0,14: não há tarifário para ela aqui. A ativação é a
+  // EGME de 2027, que a ERSE fixa para todos: a Atlante não publica outra.
+  'atlante-bt-myatlanteac': atlanteChange(0.15, 'BT'),
+  'atlante-mt-myatlanteac': atlanteChange(0.15, 'MT'),
+  'atlante-bt-myatlantebus': atlanteChange(0.13, 'BT'),
+  'atlante-mt-myatlantebus': atlanteChange(0.13, 'MT'),
   // EDP Charge: os preços de referência sobem 9,3 % a 01/01, já com a TAR, e
   // a EGME passa a 0,0520 €. Simples 0,2927 €/kWh (comunicação da EDP
   // Comercial aos clientes do cartão, 18/12/2026); bi-horário 0,2106 no vazio
@@ -383,16 +406,22 @@ function withTar(split, tar) {
 }
 
 // Todas as versões de um tarifário, por ordem: a de TARIFFS, as de
-// PRICE_CHANGES e, nos CEME de TAR_ON_TOP, uma por cada TAR que começa
-// depois, com a energia que valia na véspera.
-// Cada uma: { from, to, prices, split, regionSplits }, `act` se a ativação
-// mudar nessa versão, e `fromTar` nas que vêm só da TAR.
+// PRICE_CHANGES, uma por cada TAR que começa depois, nos CEME de TAR_ON_TOP,
+// e uma por cada EGME que começa depois, em quem cobrava a legal.
+// Cada uma: { from, to, prices, split, regionSplits, act }, e `auto` nas que
+// vêm só da TAR ou da EGME, que nenhum CEME anunciou. As que só mudam a EGME
+// têm `pricedFrom`: o dia da versão de onde vem o preço (vê priceDate).
 export function versionsOf(t) {
   const out = [
     { from: t.from ?? PRICES_VERIFIED_ON, to: t.to, prices: t.prices, split: SPLITS[t.id], regionSplits: REGION_SPLITS[t.id] },
     ...(PRICE_CHANGES[t.id] ?? []).map(c => ({ ...c, regionSplits: c.regionSplits ?? REGION_SPLITS[t.id] })),
   ].sort((a, b) => a.from < b.from ? -1 : 1);
-  if (!TAR_ON_TOP.has(t.ceme)) return out;
+  if (TAR_ON_TOP.has(t.ceme)) addTarVersions(t, out);
+  addEgmeVersions(t, out);
+  return out;
+}
+
+function addTarVersions(t, out) {
   for (const { valid_from: from, prices } of TAR) {
     const i = out.findLastIndex(v => v.from <= from);
     const base = out[i];
@@ -402,9 +431,35 @@ export function versionsOf(t) {
     const tar = prices[t.voltage];
     const regionSplits = base.regionSplits
       && Object.fromEntries(Object.entries(base.regionSplits).map(([region, s]) => [region, withTar(s, tar).split]));
-    out.splice(i + 1, 0, { from, to: base.to, act: base.act, ...withTar(base.split, tar), regionSplits, fromTar: true });
+    out.splice(i + 1, 0, { from, to: base.to, act: base.act, ...withTar(base.split, tar), regionSplits, auto: true });
   }
-  return out;
+}
+
+// Quem cobra a EGME legal de um ano passa para a do ano seguinte quando ela
+// começa, a não ser que PRICE_CHANGES diga outra. Quem cobra outro valor (ou
+// o de um ano mais antigo) fica com ele. Preenche o `act` de todas as versões.
+function addEgmeVersions(t, out) {
+  // A ativação de uma versão: a dela, ou a da última que a mudou.
+  const actAt = i => out.slice(0, i + 1).findLast(v => v.act != null)?.act ?? t.act;
+  for (const [y, { valid_from: from, price }] of EGME_LEGAL.entries()) {
+    const i = out.findLastIndex(v => v.from <= from);
+    const base = out[i];
+    if (y === 0 || !base || (base.to && base.to < from) || actAt(i) !== EGME_LEGAL[y - 1].price) continue;
+    if (base.from === from) base.act = price;
+    else out.splice(i + 1, 0, { ...base, from, act: price, auto: true, pricedFrom: base.pricedFrom ?? base.from });
+  }
+  out.forEach((v, i) => { v.act = actAt(i); });
+}
+
+// O dia de que é o preço de uma versão. É o `valid_from` dela, menos quando só
+// a EGME mudou: ninguém voltou a ver o preço nesse dia, por isso conta o da
+// versão de onde ele vem.
+const PRICED_FROM = new Map();
+export function priceDate(tariffId, validFrom) {
+  if (!PRICED_FROM.size) {
+    for (const t of TARIFFS) for (const v of versionsOf(t)) if (v.pricedFrom) PRICED_FROM.set(`${t.id}@${v.from}`, v.pricedFrom);
+  }
+  return PRICED_FROM.get(`${tariffId}@${validFrom}`) ?? validFrom;
 }
 
 // Parâmetros dos indexados, por tarifário (vê engine/indexed.js):
