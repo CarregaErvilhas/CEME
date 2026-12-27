@@ -139,8 +139,8 @@ const securityTxt = origin => [
 
 // robots.txt. A /tabela não aparece aqui: é escondida pelo cabeçalho
 // x-robots-tag (um Disallow aqui anunciava-a). O Sitemap tem de ser um URL
-// absoluto, por isso leva o domínio do pedido.
-const robots = origin => `User-agent: *\nDisallow: /v1/\nSitemap: ${origin}/sitemap.xml\n`;
+// absoluto; o domínio OMIE não tem um, porque a página de lá não se indexa.
+const robots = host => 'User-agent: *\nDisallow: /v1/\n' + (host === OMIE_HOST ? '' : `Sitemap: ${PUBLIC_ORIGIN}/sitemap.xml\n`);
 
 // /llms.txt (https://llmstxt.org): o que o site é e onde está cada coisa, em
 // Markdown curto, para quem lê o site por um assistente ou ferramenta de
@@ -202,8 +202,7 @@ const EN_LINKS = { ...PT_TO_EN, '/assistente': '/assistant' };
 const PT_OF = Object.fromEntries(Object.entries(EN_LINKS).map(([pt, en]) => [en, pt]));
 
 // Páginas no sitemap.xml. Só um caminho por página e língua (sem /index.html) e
-// só as que são para indexar: sem a /tabela e sem a /omie. No domínio OMIE só
-// existe a raiz.
+// só as que são para indexar: sem a /tabela e sem a página OMIE.
 const SITEMAP_PATHS = [...Object.keys(PT_TO_EN), ...Object.keys(EN_PAGES), '/api'];
 const sitemap = (origin, paths) => '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -295,11 +294,10 @@ const PUBLIC_ORIGIN = (process.env.PUBLIC_ORIGIN || 'https://ceme.ocarroeletrico
 // comparador.
 const publicOrigin = host => (host === OMIE_HOST ? `https://${OMIE_HOST}` : PUBLIC_ORIGIN);
 
-// Os URLs do sitemap de cada domínio público, para o aviso ao IndexNow
-// (indexnow.js) depois de um deploy.
+// Os URLs do sitemap, para o aviso ao IndexNow (indexnow.js) depois de um
+// deploy.
 export const indexNowSites = () => [
   { origin: PUBLIC_ORIGIN, urls: SITEMAP_PATHS.map(p => PUBLIC_ORIGIN + p) },
-  { origin: `https://${OMIE_HOST}`, urls: [`https://${OMIE_HOST}/`] },
 ];
 
 // O endereço da imagem das pré-visualizações leva um hash do ficheiro. O X (e
@@ -448,7 +446,7 @@ export async function servePage(req, res, url) {
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   if (p === '/robots.txt') {
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600', vary: 'Host', ...NOSNIFF });
-    res.end(robots(publicOrigin(host)));
+    res.end(robots(host));
     return true;
   }
   if (p === '/llms.txt') {
@@ -462,8 +460,9 @@ export async function servePage(req, res, url) {
     return true;
   }
   if (p === '/sitemap.xml') {
+    if (host === OMIE_HOST) { fail(res, 404, 'not_found', 'este domínio não tem sitemap'); return true; }
     res.writeHead(200, { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600', vary: 'Host', ...NOSNIFF });
-    res.end(sitemap(publicOrigin(host), host === OMIE_HOST ? ['/'] : SITEMAP_PATHS));
+    res.end(sitemap(PUBLIC_ORIGIN, SITEMAP_PATHS));
     return true;
   }
   if (p === '/.well-known/security.txt') {
@@ -472,8 +471,8 @@ export async function servePage(req, res, url) {
     return true;
   }
   if ((host === OMIE_HOST && p === '/') || Object.hasOwn(OMIE_ROUTES, p)) {
-    // A /omie não é para os motores de busca (só a raiz do domínio OMIE é).
-    await sendHtml(req, res, OMIE_ROUTES[p] || 'omie.html', { vary: 'Accept-Language, Host', ...(OMIE_ROUTES[p] ? { 'x-robots-tag': 'noindex' } : {}) });
+    // Não é para os motores de busca, em nenhum dos domínios.
+    await sendHtml(req, res, OMIE_ROUTES[p] || 'omie.html', { vary: 'Accept-Language, Host', 'x-robots-tag': 'noindex' });
     return true;
   }
   if (Object.hasOwn(INFO_ROUTES, p)) {

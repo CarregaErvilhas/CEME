@@ -26,7 +26,7 @@ E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (te
 | `GET /grupo`, `GET /group` | os outros sites do grupo d'O Carro Elétrico (`grupo.html` + `grupo.js`) |
 | `GET /condicoes`, `GET /terms` | condições de utilização |
 | `GET /tabela` | tabela em bruto dos tarifários (`noindex, nofollow`, sem links no site) |
-| `GET /omie`, `GET /omie.html` | estatísticas OMIE (`noindex`; a raiz de `omie.cocofree.dev` mostra a mesma página e é indexada) |
+| `GET /omie`, `GET /omie.html` | estatísticas OMIE (e a raiz de `omie.cocofree.dev`; `noindex` nos dois) |
 | `GET /api` | guia da API (EN) |
 | `GET /strings.js` | os textos PT/EN de todas as páginas |
 | `GET /tz.js` | conversão de horas de relógio por região |

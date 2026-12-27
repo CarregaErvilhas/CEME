@@ -641,7 +641,7 @@ it('HTML também leva nosniff', async () => {
       const req = http.request({ host: '127.0.0.1', port: PORT, path: caminho, method: 'GET', headers: { host } }, (res) => {
         let body = '';
         res.on('data', (c) => { body += c; });
-        res.on('end', () => resolve({ status: res.statusCode, html: body }));
+        res.on('end', () => resolve({ status: res.statusCode, html: body, headers: res.headers }));
       });
       req.on('error', reject);
       req.end();
@@ -654,9 +654,12 @@ it('HTML também leva nosniff', async () => {
       assert.ok(html.includes("CEME_STR('omie')"), 'não pede o namespace certo');
     });
 
-    it('no domínio próprio, a raiz é a página OMIE', async () => {
-      const { status, html } = await abrirComHost('/', 'omie.cocofree.dev');
+    it('no domínio próprio, a raiz é a página OMIE, fora dos motores de busca', async () => {
+      const { status, html, headers } = await abrirComHost('/', 'omie.cocofree.dev');
       assert.equal(status, 200);
+      assert.equal(headers['x-robots-tag'], 'noindex');
+      assert.equal((await abrirComHost('/sitemap.xml', 'omie.cocofree.dev')).status, 404);
+      assert.doesNotMatch((await abrirComHost('/robots.txt', 'omie.cocofree.dev')).html, /Sitemap|Disallow: \/$/m);
       assert.ok(html.includes("CEME_STR('omie')"), 'a raiz do domínio próprio não é a página OMIE');
       // O par inglês de `/` é o assistente, que não é a tradução desta página.
       assert.doesNotMatch(html, /hreflang/);
@@ -790,7 +793,7 @@ it('HTML também leva nosniff', async () => {
       const { indexNowSites } = await import('../src/http/pages.js');
       for (const p of ['/omie', '/omie.html']) assert.equal((await fetch(`${BASE}${p}`)).headers.get('x-robots-tag'), 'noindex', p);
       assert.equal((await fetch(`${BASE}/`)).headers.get('x-robots-tag'), null);
-      assert.doesNotMatch(JSON.stringify(indexNowSites()), /\/omie"/);
+      assert.doesNotMatch(JSON.stringify(indexNowSites()), /omie/);
       // Um Disallow impedia os motores de busca de ver o noindex.
       assert.doesNotMatch((await abrir('/robots.txt')).html, /omie/);
     });
@@ -804,7 +807,7 @@ it('HTML também leva nosniff', async () => {
       const pedidos = [];
       const fetchImpl = async (url, opts) => { pedidos.push(JSON.parse(opts.body)); return { status: 202 }; };
       await indexNowSubmit(indexNowSites(), { fetchImpl, log: { log() {}, warn() {} } });
-      assert.equal(pedidos.length, 2);
+      assert.equal(pedidos.length, 1);
       assert.ok(pedidos[0].urlList.some(u => u.endsWith('/grupo')));
       for (const p of pedidos) {
         assert.equal(p.keyLocation, `https://${p.host}/${INDEXNOW_KEY}.txt`);
