@@ -49,12 +49,7 @@
  * localStorage, um cookie, um serviço novo à frente), atualiza esta página
  * e a data em `updated`. */
 const STR = CEME_STR('privacy');
-// Mesma precedência do resto do site: bandeira escolhida > Accept-Language
-// injectado pelo servidor > português.
-let LANG = (function () {
-  try { const s = localStorage.getItem('ceme:lang'); if (s === 'pt' || s === 'en') return s; } catch (e) {}
-  return (typeof window.__LANG__ === 'string' && window.__LANG__ === 'en') ? 'en' : 'pt';
-})();
+let LANG = CEME_LANG();
 const t = (k) => STR[LANG][k] ?? STR.pt[k] ?? k;
 const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
@@ -111,8 +106,7 @@ function render() {
 
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
   LANG = b.dataset.lang === 'en' ? 'en' : 'pt';
-  try { localStorage.setItem('ceme:lang', LANG); } catch (e) {}
-  render();
+  if (!CEME_PICK_LANG(LANG)) render();
 });
 render();
 </script>

@@ -153,4 +153,6 @@ O servidor olha para o cabeçalho `Host` para decidir o que é a raiz:
 - qualquer outro domínio + `/` → o assistente ou o simulador;
 - `/omie` → a página OMIE em qualquer domínio.
 
+A página leva `X-Robots-Tag: noindex` nos dois endereços e está fora do sitemap e do IndexNow.
+
 O domínio está registado no balanceador do Zerops (com certificado Let's Encrypt), e o registo `AAAA` na Cloudflare aponta para o IPv6 do projeto, com proxy ativo. Vê `infra.md` §3.

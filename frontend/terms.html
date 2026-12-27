@@ -47,10 +47,7 @@
 /* Página "Condições de utilização": regras de uso do site e da API alojados
  * (separadas da licença do código no GitHub). */
 const STR = CEME_STR('terms');
-let LANG = (function () {
-  try { const s = localStorage.getItem('ceme:lang'); if (s === 'pt' || s === 'en') return s; } catch (e) {}
-  return (typeof window.__LANG__ === 'string' && window.__LANG__ === 'en') ? 'en' : 'pt';
-})();
+let LANG = CEME_LANG();
 const t = (k) => STR[LANG][k] ?? STR.pt[k] ?? k;
 const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
 
@@ -99,8 +96,7 @@ function render() {
 
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
   LANG = b.dataset.lang === 'en' ? 'en' : 'pt';
-  try { localStorage.setItem('ceme:lang', LANG); } catch (e) {}
-  render();
+  if (!CEME_PICK_LANG(LANG)) render();
 });
 render();
 </script>

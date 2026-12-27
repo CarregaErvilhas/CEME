@@ -499,7 +499,7 @@ it('HTML também leva nosniff', async () => {
       for (const [caminho, lingua, aqui] of [['/grupo', 'pt', 'Estás aqui'], ['/group', 'en', 'You are here']]) {
         const { status, html: pagina } = await abrir(caminho, { 'accept-language': lingua });
         assert.equal(status, 200, caminho);
-        assert.match(pagina, /<link rel="canonical" href="https:\/\/ceme\.ocarroeletrico\.com\/grupo">/);
+        assert.ok(pagina.includes(`<link rel="canonical" href="https://ceme.ocarroeletrico.com${caminho}">`), caminho);
         // O que vem já escrito no HTML (prerender), sem o script da página.
         const html = pagina.replace(/<script[\s\S]*?<\/script>/g, '');
         const imgs = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]).filter(u => u.startsWith('/grupo/'));
@@ -538,43 +538,43 @@ it('HTML também leva nosniff', async () => {
       }
     });
 
-    it('/sobre e /about servem a mesma página', async () => {
-      for (const caminho of ['/sobre', '/about']) {
+    it('/sobre e /about servem a mesma página, a segunda em inglês', async () => {
+      for (const [caminho, titulo] of [['/sobre', 'Sobre o Comparador CEME'], ['/about', 'About the EV Tariff Comparison']]) {
         const { status, html, cookie } = await abrir(caminho);
         assert.equal(status, 200, caminho);
         // O texto vem do dicionário em runtime; no HTML servido verifica-se o
         // <title> e o namespace pedido.
-        assert.ok(html.includes('<title>Sobre o Comparador CEME</title>'), `${caminho}: título em falta`);
+        assert.ok(html.includes(`<title>${titulo}</title>`), `${caminho}: título em falta`);
         assert.ok(html.includes("CEME_STR('about')"), `${caminho}: não pede o namespace certo`);
         assert.equal(cookie, '', `${caminho}: não deve gravar cookie`);
       }
     });
 
-    it('/contactos e /contact servem a mesma página', async () => {
-      for (const caminho of ['/contactos', '/contact']) {
+    it('/contactos e /contact servem a mesma página, a segunda em inglês', async () => {
+      for (const [caminho, titulo] of [['/contactos', 'Contactos — Comparador CEME'], ['/contact', 'Contact — EV Tariff Comparison']]) {
         const { status, html, cookie } = await abrir(caminho);
         assert.equal(status, 200, caminho);
-        assert.ok(html.includes('<title>Contactos — Comparador CEME</title>'), `${caminho}: título em falta`);
+        assert.ok(html.includes(`<title>${titulo}</title>`), `${caminho}: título em falta`);
         assert.ok(html.includes("CEME_STR('contact')"), `${caminho}: não pede o namespace certo`);
         assert.equal(cookie, '', `${caminho}: não deve gravar cookie`);
       }
     });
 
-    it('/privacidade e /privacy servem a mesma página', async () => {
-      for (const caminho of ['/privacidade', '/privacy']) {
+    it('/privacidade e /privacy servem a mesma página, a segunda em inglês', async () => {
+      for (const [caminho, titulo] of [['/privacidade', 'Privacidade — Comparador CEME'], ['/privacy', 'Privacy — EV Tariff Comparison']]) {
         const { status, html, cookie } = await abrir(caminho);
         assert.equal(status, 200, caminho);
-        assert.ok(html.includes('<title>Privacidade — Comparador CEME</title>'), `${caminho}: título em falta`);
+        assert.ok(html.includes(`<title>${titulo}</title>`), `${caminho}: título em falta`);
         assert.ok(html.includes("CEME_STR('privacy')"), `${caminho}: não pede o namespace certo`);
         assert.equal(cookie, '', `${caminho}: não deve gravar cookie`);
       }
     });
 
-    it('/condicoes e /terms servem a mesma página', async () => {
-      for (const caminho of ['/condicoes', '/terms']) {
+    it('/condicoes e /terms servem a mesma página, a segunda em inglês', async () => {
+      for (const [caminho, titulo] of [['/condicoes', 'Condições de utilização — Comparador CEME'], ['/terms', 'Terms of service — EV Tariff Comparison']]) {
         const { status, html, cookie } = await abrir(caminho);
         assert.equal(status, 200, caminho);
-        assert.ok(html.includes('<title>Condições de utilização — Comparador CEME</title>'), `${caminho}: título em falta`);
+        assert.ok(html.includes(`<title>${titulo}</title>`), `${caminho}: título em falta`);
         assert.ok(html.includes("CEME_STR('terms')"), `${caminho}: não pede o namespace certo`);
         assert.equal(cookie, '', `${caminho}: não deve gravar cookie`);
       }
@@ -641,7 +641,7 @@ it('HTML também leva nosniff', async () => {
       const req = http.request({ host: '127.0.0.1', port: PORT, path: caminho, method: 'GET', headers: { host } }, (res) => {
         let body = '';
         res.on('data', (c) => { body += c; });
-        res.on('end', () => resolve({ status: res.statusCode, html: body }));
+        res.on('end', () => resolve({ status: res.statusCode, html: body, headers: res.headers }));
       });
       req.on('error', reject);
       req.end();
@@ -654,10 +654,15 @@ it('HTML também leva nosniff', async () => {
       assert.ok(html.includes("CEME_STR('omie')"), 'não pede o namespace certo');
     });
 
-    it('no domínio próprio, a raiz é a página OMIE', async () => {
-      const { status, html } = await abrirComHost('/', 'omie.cocofree.dev');
+    it('no domínio próprio, a raiz é a página OMIE, fora dos motores de busca', async () => {
+      const { status, html, headers } = await abrirComHost('/', 'omie.cocofree.dev');
       assert.equal(status, 200);
+      assert.equal(headers['x-robots-tag'], 'noindex');
+      assert.equal((await abrirComHost('/sitemap.xml', 'omie.cocofree.dev')).status, 404);
+      assert.doesNotMatch((await abrirComHost('/robots.txt', 'omie.cocofree.dev')).html, /Sitemap|Disallow: \/$/m);
       assert.ok(html.includes("CEME_STR('omie')"), 'a raiz do domínio próprio não é a página OMIE');
+      // O par inglês de `/` é o assistente, que não é a tradução desta página.
+      assert.doesNotMatch(html, /hreflang/);
     });
 
     it('no domínio próprio, o resto do site continua a funcionar', async () => {
@@ -713,7 +718,84 @@ it('HTML também leva nosniff', async () => {
       assert.match(xml, /<loc>https?:\/\/[^<]+\/privacidade<\/loc>/);
       assert.match(xml, /<loc>https?:\/\/[^<]+\/condicoes<\/loc>/);
       assert.match(xml, /<loc>https?:\/\/[^<]+\/grupo<\/loc>/);
-      assert.doesNotMatch(xml, /tabela/);
+      assert.doesNotMatch(xml, /tabela|omie|assist/);
+    });
+
+    it('as páginas em inglês têm endereço próprio, seja qual for a língua do browser', async () => {
+      const xml = await (await fetch(`${BASE}/sitemap.xml`)).text();
+      const site = 'https://ceme.ocarroeletrico.com';
+      const alternates = h => [...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => m.slice(1).join(' '));
+      for (const [pt, en] of [['/', '/en'], ['/simulador', '/simulator'], ['/sobre', '/about'], ['/contactos', '/contact'], ['/privacidade', '/privacy'], ['/condicoes', '/terms'], ['/grupo', '/group']]) {
+        const ptHtml = (await abrir(pt)).html;
+        const { html } = await abrir(en, { 'accept-language': 'pt-PT' });
+        assert.match(html, /<html lang="en">/, en);
+        assert.ok(html.includes(`window.__LANG__="en";window.__PT__="${pt}"`), en);
+        assert.ok(html.includes(`<link rel="canonical" href="${site}${en}">`), `${en}: canónico`);
+        assert.ok(ptHtml.includes(`<link rel="canonical" href="${site}${pt}">`), `${pt}: canónico`);
+        // O par tem de se apontar nos dois sentidos, ou é ignorado.
+        const par = [`pt-PT ${site}${pt}`, `en ${site}${en}`, `x-default ${site}${pt}`];
+        assert.deepEqual(alternates(html), par, en);
+        assert.deepEqual(alternates(ptHtml), par, pt);
+        for (const p of [pt, en]) assert.match(xml, new RegExp(`<loc>https?://[^/<]+${p}</loc>`), p);
+        const meta = (h, k) => h.match(new RegExp(`<meta name="${k}" content="([^"]*)"`))[1];
+        assert.notEqual(meta(html, 'description'), meta(ptHtml, 'description'), `${en}: descrição por traduzir`);
+        // Os links internos ficam em inglês, também nos templates do script.
+        assert.doesNotMatch(html, /<a\b[^>]*\shref="\/(assistente|simulador|sobre|contactos|privacidade|condicoes|grupo)?["?#]/, `${en}: link para a página portuguesa`);
+      }
+    });
+
+    it('os textos em inglês de strings.js apontam para os endereços em inglês', () => {
+      const w = {};
+      new Function('window', readFileSync(new URL('../../frontend/strings.js', import.meta.url), 'utf8'))(w);
+      const { regions, common, ...paginas } = w.CEME_I18N;
+      const links = o => [...JSON.stringify(o).matchAll(/href=\\"(\/[a-z]*)/g)].map(m => m[1]);
+      const pt = new Set([common, ...Object.values(paginas)].flatMap(p => links(p.pt)));
+      const en = [common, ...Object.values(paginas)].flatMap(p => links(p.en));
+      assert.ok(en.length > 0);
+      assert.deepEqual(en.filter(l => pt.has(l) && l !== '/api'), []);
+    });
+
+    it('a língua no browser: o endereço, a bandeira guardada e o que o servidor negociou', () => {
+      const js = readFileSync(new URL('../../frontend/strings.js', import.meta.url), 'utf8');
+      const abre = ({ guardada = null, bloqueado = false, search = '', ...globais }) => {
+        const w = { location: { search, hash: '#x', href: '' }, ...globais };
+        const falha = () => { throw new Error('bloqueado'); };
+        w.localStorage = bloqueado ? { getItem: falha, setItem: falha } : { getItem: () => guardada, setItem: (k, v) => { guardada = v; } };
+        new Function('window', js)(w);
+        return w;
+      };
+      assert.equal(abre({ __LANG__: 'en', __PT__: '/sobre', guardada: 'pt' }).CEME_LANG(), 'en');
+      assert.equal(abre({ __LANG__: 'en', guardada: 'pt' }).CEME_LANG(), 'pt');
+      assert.equal(abre({ __LANG__: 'en' }).CEME_LANG(), 'en');
+      const w = abre({ __LANG__: 'en', __PT__: '/sobre', search: '?cap=60' });
+      assert.equal(w.CEME_PICK_LANG('pt'), true);
+      assert.equal(w.location.href, '/sobre?cap=60#x');
+      const b = abre({ __LANG__: 'en', __PT__: '/sobre', bloqueado: true });
+      // Sem onde guardar, fica-se na página e redesenha-se: nada se perde.
+      assert.equal(b.CEME_PICK_LANG('pt'), false);
+      assert.equal(b.location.href, '');
+      // Numa página de língua negociada não há para onde ir: redesenha-se.
+      assert.equal(abre({ __LANG__: 'pt' }).CEME_PICK_LANG('en'), false);
+    });
+
+    it('/assistant grava a escolha como /assistente e tem /en como canónico', async () => {
+      const cookie = async p => (await fetch(`${BASE}${p}`)).headers.get('set-cookie') || '';
+      const { html } = await abrir('/assistant');
+      assert.match(html, /<html lang="en">/);
+      assert.ok(html.includes('<link rel="canonical" href="https://ceme.ocarroeletrico.com/en">'));
+      assert.ok(html.includes('window.__PT__="/assistente"'));
+      assert.match(await cookie('/assistant'), /ceme_ui=assistente/);
+      assert.match(await cookie('/simulator'), /ceme_ui=completo/);
+      assert.equal(await cookie('/en'), '');
+    });
+
+    it('/omie leva X-Robots-Tag noindex e fica fora do IndexNow', async () => {
+      const { indexNowSites } = await import('../src/http/pages.js');
+      for (const p of ['/omie', '/omie.html']) assert.equal((await fetch(`${BASE}${p}`)).headers.get('x-robots-tag'), 'noindex', p);
+      assert.equal((await fetch(`${BASE}/`)).headers.get('x-robots-tag'), null);
+      assert.doesNotMatch(JSON.stringify(indexNowSites()), /omie/);
+      // Um Disallow impedia os motores de busca de ver o noindex.
+      assert.doesNotMatch((await abrir('/robots.txt')).html, /omie/);
     });
 
     it('/<chave>.txt do IndexNow devolve a chave, e o aviso leva os URLs do sitemap', async () => {
@@ -725,7 +807,7 @@ it('HTML também leva nosniff', async () => {
       const pedidos = [];
       const fetchImpl = async (url, opts) => { pedidos.push(JSON.parse(opts.body)); return { status: 202 }; };
       await indexNowSubmit(indexNowSites(), { fetchImpl, log: { log() {}, warn() {} } });
-      assert.equal(pedidos.length, 2);
+      assert.equal(pedidos.length, 1);
       assert.ok(pedidos[0].urlList.some(u => u.endsWith('/grupo')));
       for (const p of pedidos) {
         assert.equal(p.keyLocation, `https://${p.host}/${INDEXNOW_KEY}.txt`);
@@ -780,7 +862,7 @@ it('HTML também leva nosniff', async () => {
     });
 
     it('etiquetas para os motores de busca: canónico, og:image, JSON-LD, links para os outros projetos', async () => {
-      const { html } = await abrir('/about');
+      const { html } = await abrir('/sobre');
       assert.match(html, /<link rel="canonical" href="https:\/\/ceme\.ocarroeletrico\.com\/sobre">/);
       assert.match(html, /property="og:image" content="https:\/\/ceme\.ocarroeletrico\.com\/og\.png\?v=[0-9a-f]{10}"/);
       assert.match(html, /name="twitter:image" content="https:\/\/ceme\.ocarroeletrico\.com\/og\.png\?v=[0-9a-f]{10}"/);

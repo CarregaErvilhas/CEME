@@ -291,6 +291,24 @@ describe('smoke do frontend', () => {
     assert.equal(out.escolhido, false, 'quem desligou à mão tem de o encontrar desligado');
   });
 
+  it('escolher PT num endereço em inglês não perde o que se preencheu', () => {
+    const { href } = ctx.location, storage = ctx.localStorage;
+    ctx.__PT__ = '/simulador';
+    vm.runInContext("S.kwh = 33; setLang('pt')", ctx);
+    assert.equal(ctx.location.href, '/simulador' + ctx.location.hash);
+    assert.equal(JSON.parse(store.v['ceme:S']).kwh, 33);
+    // Sem onde guardar, não se muda de página: fica tudo como está, em português.
+    ctx.location.href = href;
+    const falha = () => { throw new Error('bloqueado'); };
+    ctx.localStorage = { getItem: falha, setItem: falha, removeItem: falha };
+    vm.runInContext("setLang('en', false); setLang('pt')", ctx);
+    assert.equal(ctx.location.href, href);
+    assert.equal(vm.runInContext('L + S.kwh', ctx), 'pt33');
+    ctx.localStorage = storage; delete ctx.__PT__;
+    delete store.v['ceme:S']; delete store.v['ceme:lang'];
+    vm.runInContext('S.kwh = 40', ctx);
+  });
+
   it('o link do assistente abre o simulador com as mesmas respostas', () => {
     const out = run(`(() => {
       const antes = JSON.stringify(S);

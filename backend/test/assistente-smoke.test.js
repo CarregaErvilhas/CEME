@@ -40,7 +40,7 @@ ctx.document = {
   body: makeEl('body'),
   getElementById: (id) => (ctx.__els[id] ||= makeEl()),
   querySelector: () => null, querySelectorAll: () => [],
-  addEventListener: noop, createElement: () => makeEl(),
+  addEventListener: (tipo, fn) => { if (tipo === 'click') ctx.__click = fn; }, createElement: () => makeEl(),
 };
 ctx.__els = {};
 ctx.localStorage = { getItem: (k) => (k in store.v ? store.v[k] : null), setItem: (k, v) => { store.v[k] = v; }, removeItem: (k) => { delete store.v[k]; } };
@@ -102,6 +102,22 @@ describe('smoke do assistente', () => {
     assert.ok(pt.includes('Continente') && pt.includes('IVA 23%'), 'PT sem região/IVA');
     const en = run('vWhere()', "LANG = 'en';");
     assert.ok(en.includes('Mainland') && en.includes('VAT 23%'), 'EN sem região/IVA');
+  });
+
+  it('escolher PT num endereço em inglês guarda as respostas antes de mudar de página', () => {
+    const antes = { href: ctx.location.href, storage: ctx.sessionStorage };
+    let guardado = null;
+    ctx.sessionStorage = { getItem: () => null, setItem: (k, v) => { guardado = JSON.parse(v); }, removeItem: noop };
+    Object.assign(ctx.location, { search: '' });
+    ctx.__PT__ = '/assistente';
+    const clica = dataset => ctx.__click({ target: { closest: () => ({ dataset }) } });
+    clica({ region: 'AZO' });
+    clica({ lang: 'pt' });
+    assert.equal(ctx.location.href, '/assistente');
+    assert.equal(guardado.region, 'AZO');
+    delete ctx.__PT__; delete ctx.location.search; delete store.v['ceme:lang'];
+    ctx.sessionStorage = antes.storage; ctx.location.href = antes.href;
+    vm.runInContext('Object.assign(P, DEF)', ctx);
   });
 
   it('as respostas guardadas só entram com a forma certa', () => {

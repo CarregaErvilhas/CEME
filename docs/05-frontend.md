@@ -16,15 +16,17 @@ E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (te
 | Rota | O que serve |
 |---|---|
 | `GET /` | a interface guardada no cookie `ceme_ui`; **sem cookie**, o assistente |
-| `GET /assistente` | o assistente, e grava `ceme_ui=assistente` |
-| `GET /simulador` | o simulador completo, e grava `ceme_ui=completo` |
+| `GET /en` | o mesmo que `/`, sempre em inglês |
+| `GET /assistente`, `GET /assistant` | o assistente, e grava `ceme_ui=assistente` |
+| `GET /simulador`, `GET /simulator` | o simulador completo, e grava `ceme_ui=completo` |
 | `GET /index.html` | o mesmo que `/` |
 | `GET /sobre`, `GET /about` | página Sobre |
 | `GET /contactos`, `GET /contact` | página Contactos |
 | `GET /privacidade`, `GET /privacy` | página Privacidade (atualiza-a se o site passar a guardar alguma coisa nova no browser) |
 | `GET /grupo`, `GET /group` | os outros sites do grupo d'O Carro Elétrico (`grupo.html` + `grupo.js`) |
+| `GET /condicoes`, `GET /terms` | condições de utilização |
 | `GET /tabela` | tabela em bruto dos tarifários (`noindex, nofollow`, sem links no site) |
-| `GET /omie`, `GET /omie.html` | estatísticas OMIE (e a raiz de `omie.cocofree.dev`) |
+| `GET /omie`, `GET /omie.html` | estatísticas OMIE (e a raiz de `omie.cocofree.dev`; `noindex` nos dois) |
 | `GET /api` | guia da API (EN) |
 | `GET /strings.js` | os textos PT/EN de todas as páginas |
 | `GET /tz.js` | conversão de horas de relógio por região |
@@ -36,6 +38,8 @@ E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (te
 | `GET /favicon.ico` | o ícone de 32 px (PNG), para quem o pede sem ler o `<link rel="icon">` |
 | `GET /icon.svg` | o ícone dos separadores em SVG: traz as suas próprias regras `prefers-color-scheme`, por isso escurece com o tema escuro do browser (o Safari ignora-as e mostra o claro). Os PNG continuam a ser o desenho original |
 | `GET /.well-known/security.txt` | o contacto para problemas de segurança (RFC 9116), com o `Expires` sempre 180 dias à frente |
+
+Os endereços em inglês (`/en`, `/assistant`, `/simulator`, `/about`, `/contact`, `/privacy`, `/terms` e `/group`) mostram a mesma página que o par português, sempre em inglês. Os outros sinónimos (`/index.html`, `/omie.html`) seguem a língua negociada ([04](04-api-auth.md#língua-das-páginas)).
 
 JS, CSS e HTML vão com `cache-control: no-cache`: o browser guarda-os mas pergunta sempre ao servidor, por isso nunca fica com uma versão antiga depois de um deploy. Os JS e CSS levam também um `ETag` (o hash do ficheiro), e o que não mudou volta como `304` sem corpo. Os ícones vão com `immutable`.
 

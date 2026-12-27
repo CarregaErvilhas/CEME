@@ -107,7 +107,7 @@
       footNote: 'A community tool.',
       footLicense: 'Free for drivers and the community. Commercial or heavy use requires a <a href="https://ocarroeletrico.com/en/licensing/" target="_blank" rel="noopener">licence</a>.',
       b2bNotice: 'Commercial use (fleets, dealerships, CEMEs, OPCs, consultancies or product integrations) or heavy use requires a <a href="https://ocarroeletrico.com/en/licensing/" target="_blank" rel="noopener">licence</a>.',
-      footSister: 'Also from O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/en" target="_blank" rel="noopener">ohmigo</a>, the cost of charging at each charger, in ChatGPT and Claude · <a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener">map of Portugal\'s chargers</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/grupo">all the group\'s sites</a>',
+      footSister: 'Also from O Carro Elétrico: <a href="https://ohmigo.ocarroeletrico.com/en" target="_blank" rel="noopener">ohmigo</a>, the cost of charging at each charger, in ChatGPT and Claude · <a href="https://postos.ocarroeletrico.com/" target="_blank" rel="noopener">map of Portugal\'s chargers</a> · <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">ocarroeletrico.com</a> · <a href="/group">all the group\'s sites</a>',
       installOpen: 'Install app',
       installBarTitle: 'CEME comparison as an app',
       installBarText: 'On your home screen, no app store, no download.',
@@ -147,7 +147,7 @@
     // Textos do simulador completo (frontend/index.html).
     simulador: {
       pt: {
-        docTitle: 'Simulador de tarifários CEME (MOBI.E) — Comparador CEME @ O Carro Elétrico',
+        docTitle: 'Simulador de tarifários CEME (MOBI.E) — Comparador CEME',
         navHome: 'Simular', navCmp: 'Indexado vs fixo',
         // hero
         h1a: 'Quanto custa ', h1b: 'carregar agora?',
@@ -257,7 +257,7 @@
         cache: ' (cache)',
       },
       en: {
-        docTitle: 'CEME tariff simulator (MOBI.E, Portugal) — EV Tariff Comparison @ O Carro Elétrico',
+        docTitle: 'CEME tariff simulator (MOBI.E, Portugal) — EV Tariff Comparison',
         navHome: 'Simulation', navCmp: 'Indexed to OMIE vs fixed',
         // hero
         h1a: 'How much does it cost ', h1b: 'to charge right now?',
@@ -280,7 +280,7 @@
         yesTar: 'built into the €/kWh', yesEgme: 'built into the tariff',
         scopeWarn: '<b>What you see here is the cheapest the energy component can be.</b> Your final bill will be higher, because it also includes the <b>CPO tariff for the charging point</b> — each operator sets its own, charged as €/kWh, €/minute or €/session. Every operator publishes that tariff at the charging point, and it differs from one point to the next, even within the same network.',
         linkCost: 'Official cost breakdown ↗', linkFaq: 'MOBI.E FAQ ↗',
-        assistantHint: 'First time here? <a href="/assistente">Try the Assistant</a>, it is three questions.',
+        assistantHint: 'First time here? <a href="/assistant">Try the Assistant</a>, it is three questions.',
         // energia
         modeKwh: 'kWh', modeBat: 'battery %',
         ramalTip: 'Supply voltage of your installation (changes the network access tariff). BT = low voltage, MT = medium voltage.',
@@ -369,7 +369,7 @@
     // Textos do assistente passo-a-passo (frontend/assistente.html).
     assistente: {
       pt: {
-        docTitle: 'Comparador CEME — o tarifário mais barato para carregar o carro elétrico na MOBI.E',
+        docTitle: 'Comparador de tarifários CEME: o mais barato na MOBI.E',
         h1: 'Qual tarifário fica mais barato no teu carregamento?',
         lede: 'Três perguntas para comparar mais de 50 tarifários MOBI.E em Portugal.',
         start: 'Começar',
@@ -395,7 +395,7 @@
         err: 'Não foi possível calcular. Verifica a ligação à internet.',
       },
       en: {
-        docTitle: 'CEME comparison — the cheapest EV charging tariff on MOBI.E, Portugal',
+        docTitle: 'EV Tariff Comparison: the cheapest CEME on MOBI.E, Portugal',
         h1: 'Which tariff is cheapest for your charge?',
         lede: 'Three questions to compare over 50 MOBI.E tariffs in Portugal.',
         start: 'Start',
@@ -508,7 +508,7 @@
         s6li2: 'It does not calculate the charging point operator tariff (CPO) — each operator publishes their own, at the point itself. For the total at a given charger, CPO fee included, there\'s <a href="https://ohmigo.ocarroeletrico.com/en" target="_blank" rel="noopener">ohmigo</a>.',
         s6li3: 'It does not replace your CEME or the ERSE. If in doubt, the number that counts is the one from your retailer.',
         s7h: 'Spotted a mistake?',
-        s7p1: 'Tell us. The <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">issues on GitHub</a> are the shortest way to a fix, and the <a href="/contactos">contact page</a> is good for everything else. And if you would rather show us how it should look, the original spreadsheet is here: <a href="https://docs.google.com/spreadsheets/d/1WMaiaShTwp1-QzWXi-SlcB3uTigp5nfYO-v3veCcn84/edit" target="_blank" rel="noopener">the sheet</a>.',
+        s7p1: 'Tell us. The <a href="https://github.com/CarregaErvilhas/CEME/issues" target="_blank" rel="noopener">issues on GitHub</a> are the shortest way to a fix, and the <a href="/contact">contact page</a> is good for everything else. And if you would rather show us how it should look, the original spreadsheet is here: <a href="https://docs.google.com/spreadsheets/d/1WMaiaShTwp1-QzWXi-SlcB3uTigp5nfYO-v3veCcn84/edit" target="_blank" rel="noopener">the sheet</a>.',
       },
     },
     // Página "Contactos" (frontend/contact.html): onde escrever, como
@@ -588,7 +588,7 @@
         p1h: 'Who is responsible',
         p1p1: 'The EV Tariff Comparison is kept by the <a href="https://ocarroeletrico.com/" target="_blank" rel="noopener">O Carro Elétrico</a> community. For any request about your data, write to <a href="mailto:info@ocarroeletrico.com">info@ocarroeletrico.com</a>.',
         p2h: 'What stays in your browser',
-        p2li1: 'Cookie <code>ceme_ui</code>: the interface you picked (assistant or simulator). It is set only when you open <a href="/assistente">/assistente</a> or <a href="/simulador">/simulador</a>, and lasts 1 year.',
+        p2li1: 'Cookie <code>ceme_ui</code>: the interface you picked (assistant or simulator). It is set only when you open <a href="/assistant">/assistant</a> or <a href="/simulator">/simulator</a>, and lasts 1 year.',
         p2li2: '<code>sessionStorage</code>: an anonymous ticket to talk to the API (no personal data, expires in 24 h) and the assistant\'s answers. Cleared when you close the tab.',
         p2li3: '<code>localStorage</code>: language, theme (<code>ceme.theme</code>), simulator inputs, saved tariffs, the accessibility options you switch on (colour-blind colours, high contrast, larger text), when you closed the “CEME comparison as an app” banner (30 days) and, when you see or dismiss the commercial licensing bar (<code>oce.license.ack</code>), that acknowledgement for 90 days. For the suggestion of another O Carro Elétrico group site: <code>oce.vizinho.queue</code>, <code>oce.vizinho.last</code> and <code>oce.vizinho.snooze</code> (plus <code>oce.vizinho.visit</code> in <code>sessionStorage</code>), with the site suggested on this visit, the non-repeating rotation queue and, if you dismiss the suggestion, the 7-day snooze. What is in <code>localStorage</code> is kept until you clear it.',
         p2li4: 'App cache (service worker): copies of the site\'s files, so the app opens offline.',
@@ -832,5 +832,25 @@
     const out = {};
     for (const l of ['pt', 'en']) out[l] = Object.assign({}, M.common[l], page[l]);
     return out;
+  };
+
+  // A língua da página, por esta ordem: o endereço (/about, /en... são sempre
+  // em inglês e trazem em __PT__ o endereço da página portuguesa), a bandeira
+  // escolhida (localStorage) e o que o servidor negociou (__LANG__).
+  g.CEME_LANG = function () {
+    if (g.__PT__) return 'en';
+    try { const s = g.localStorage.getItem('ceme:lang'); if (s === 'pt' || s === 'en') return s; } catch (e) {}
+    return g.__LANG__ === 'en' ? 'en' : 'pt';
+  };
+
+  // Guarda a língua escolhida na bandeira. Num endereço em inglês, escolher PT
+  // abre a página portuguesa e devolve true (a página atual já não se redesenha).
+  // Se o browser não deixa guardar, devolve false: a página portuguesa não
+  // saberia a escolha nem o que já se preencheu, por isso redesenha-se esta.
+  g.CEME_PICK_LANG = function (l) {
+    try { g.localStorage.setItem('ceme:lang', l); } catch (e) { return false; }
+    if (l !== 'pt' || !g.__PT__) return false;
+    g.location.href = g.__PT__ + g.location.search + g.location.hash;
+    return true;
   };
 }(window));
