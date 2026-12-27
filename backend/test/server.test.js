@@ -658,6 +658,8 @@ it('HTML também leva nosniff', async () => {
       const { status, html } = await abrirComHost('/', 'omie.cocofree.dev');
       assert.equal(status, 200);
       assert.ok(html.includes("CEME_STR('omie')"), 'a raiz do domínio próprio não é a página OMIE');
+      // O par inglês de `/` é o assistente, que não é a tradução desta página.
+      assert.doesNotMatch(html, /hreflang/);
     });
 
     it('no domínio próprio, o resto do site continua a funcionar', async () => {
@@ -748,6 +750,29 @@ it('HTML também leva nosniff', async () => {
       const en = [common, ...Object.values(paginas)].flatMap(p => links(p.en));
       assert.ok(en.length > 0);
       assert.deepEqual(en.filter(l => pt.has(l) && l !== '/api'), []);
+    });
+
+    it('a língua no browser: o endereço, a bandeira guardada e, sem localStorage, ?lang=pt', () => {
+      const js = readFileSync(new URL('../../frontend/strings.js', import.meta.url), 'utf8');
+      const abre = ({ guardada = null, bloqueado = false, search = '', ...globais }) => {
+        const w = { location: { search, hash: '#x', href: '' }, ...globais };
+        const falha = () => { throw new Error('bloqueado'); };
+        w.localStorage = bloqueado ? { getItem: falha, setItem: falha } : { getItem: () => guardada, setItem: (k, v) => { guardada = v; } };
+        new Function('window', js)(w);
+        return w;
+      };
+      assert.equal(abre({ __LANG__: 'en', __PT__: '/sobre', guardada: 'pt' }).CEME_LANG(), 'en');
+      assert.equal(abre({ __LANG__: 'en', guardada: 'pt' }).CEME_LANG(), 'pt');
+      assert.equal(abre({ __LANG__: 'en' }).CEME_LANG(), 'en');
+      assert.equal(abre({ __LANG__: 'en', bloqueado: true, search: '?lang=pt' }).CEME_LANG(), 'pt');
+      const w = abre({ __LANG__: 'en', __PT__: '/sobre', search: '?cap=60' });
+      assert.equal(w.CEME_PICK_LANG('pt'), true);
+      assert.equal(w.location.href, '/sobre?cap=60#x');
+      const b = abre({ __LANG__: 'en', __PT__: '/sobre', bloqueado: true });
+      assert.equal(b.CEME_PICK_LANG('pt'), true);
+      assert.equal(b.location.href, '/sobre?lang=pt#x');
+      // Numa página de língua negociada não há para onde ir: redesenha-se.
+      assert.equal(abre({ __LANG__: 'pt' }).CEME_PICK_LANG('en'), false);
     });
 
     it('/assistant grava a escolha como /assistente e tem /en como canónico', async () => {

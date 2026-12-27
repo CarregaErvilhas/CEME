@@ -351,9 +351,9 @@ function seoHead(html, req, lang) {
   const url = origin + path;
   const tags = [];
   // As duas línguas da página. Cada versão aponta para as duas: um hreflang só
-  // num sentido é ignorado.
+  // num sentido é ignorado. No domínio OMIE não: a raiz de lá é a página OMIE.
   const pt = EN_PAGES[path]?.pt || path;
-  if (PT_TO_EN[pt]) for (const [code, p2] of [['pt-PT', pt], ['en', PT_TO_EN[pt]], ['x-default', pt]]) tags.push(`<link rel="alternate" hreflang="${code}" href="${origin}${p2}">`);
+  if (PT_TO_EN[pt] && host !== OMIE_HOST) for (const [code, p2] of [['pt-PT', pt], ['en', PT_TO_EN[pt]], ['x-default', pt]]) tags.push(`<link rel="alternate" hreflang="${code}" href="${origin}${p2}">`);
   if (EN_PAGES[path]) {
     const title = (html.match(/<title\b[^>]*>([^<]*)<\/title>/) || [])[1];
     const put = (attr, text) => { html = html.replace(new RegExp(`(<meta ${attr} content=")[^"]*"`), (m, open) => `${open}${text.replace(/"/g, '&quot;')}"`); };
