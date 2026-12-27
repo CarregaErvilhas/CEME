@@ -422,7 +422,7 @@ const fmtNum = n => L === 'en' ? String(n) : String(n).replace('.', ',');
 function setLang(l, persist = true) {
   L = l === 'en' ? 'en' : 'pt';
   document.documentElement.lang = L === 'en' ? 'en' : 'pt-PT';
-  if (persist && CEME_PICK_LANG(L)) return;
+  if (persist) { saveS(); if (CEME_PICK_LANG(L)) return; }
   document.querySelectorAll('[data-lang]').forEach(b => {
     const on = b.dataset.lang === L;
     b.classList.toggle('on', on);

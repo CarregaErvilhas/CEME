@@ -187,7 +187,8 @@ const llmsTxt = (origin, omieHost) => (omieHost ? `# OMIE statistics (Portugal)
 // só vê o português; aqui é sempre inglês. `pt` é o endereço da mesma página em
 // português e `desc` a descrição (o título vem de strings.js, pelo prerender).
 const EN_PAGES = {
-  '/en': { pt: '/', desc: 'Find the cheapest CEME tariff to charge your electric car on the MOBI.E network in Portugal, in three steps: where, how much and when.' },
+  // O /en mostra o assistente ou o simulador (cookie): a descrição serve aos dois.
+  '/en': { pt: '/', desc: 'Find the cheapest CEME tariff to charge your electric car on the MOBI.E network in Portugal, for your region, your battery and the time you charge.' },
   '/simulator': { pt: '/simulador', desc: 'Compare CEME tariffs on the MOBI.E network in Portugal: simulate the energy part of a charge (CEME, grid access, taxes and VAT; operator fee not included).' },
   '/about': { pt: '/sobre', desc: 'Why the EV Tariff Comparison exists, what it does, and how it also helps those who own a charging point in Portugal.' },
   '/contact': { pt: '/contactos', desc: 'How to reach the EV Tariff Comparison: email, Messenger and GitHub issues for problems and suggestions.' },

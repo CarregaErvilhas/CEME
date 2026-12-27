@@ -39,7 +39,7 @@ E ainda: as páginas **Sobre**, **Contactos**, **Privacidade** e **O grupo** (te
 | `GET /icon.svg` | o ícone dos separadores em SVG: traz as suas próprias regras `prefers-color-scheme`, por isso escurece com o tema escuro do browser (o Safari ignora-as e mostra o claro). Os PNG continuam a ser o desenho original |
 | `GET /.well-known/security.txt` | o contacto para problemas de segurança (RFC 9116), com o `Expires` sempre 180 dias à frente |
 
-Onde há dois endereços, o segundo é a mesma página sempre em inglês ([04](04-api-auth.md#língua-das-páginas)).
+Os endereços em inglês (`/en`, `/assistant`, `/simulator`, `/about`, `/contact`, `/privacy`, `/terms` e `/group`) mostram a mesma página que o par português, sempre em inglês. Os outros sinónimos (`/index.html`, `/omie.html`) seguem a língua negociada ([04](04-api-auth.md#língua-das-páginas)).
 
 JS, CSS e HTML vão com `cache-control: no-cache`: o browser guarda-os mas pergunta sempre ao servidor, por isso nunca fica com uma versão antiga depois de um deploy. Os JS e CSS levam também um `ETag` (o hash do ficheiro), e o que não mudou volta como `304` sem corpo. Os ícones vão com `immutable`.
 

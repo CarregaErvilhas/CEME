@@ -755,7 +755,7 @@ it('HTML também leva nosniff', async () => {
       assert.deepEqual(en.filter(l => pt.has(l) && l !== '/api'), []);
     });
 
-    it('a língua no browser: o endereço, a bandeira guardada e, sem localStorage, ?lang=pt', () => {
+    it('a língua no browser: o endereço, a bandeira guardada e o que o servidor negociou', () => {
       const js = readFileSync(new URL('../../frontend/strings.js', import.meta.url), 'utf8');
       const abre = ({ guardada = null, bloqueado = false, search = '', ...globais }) => {
         const w = { location: { search, hash: '#x', href: '' }, ...globais };
@@ -767,13 +767,13 @@ it('HTML também leva nosniff', async () => {
       assert.equal(abre({ __LANG__: 'en', __PT__: '/sobre', guardada: 'pt' }).CEME_LANG(), 'en');
       assert.equal(abre({ __LANG__: 'en', guardada: 'pt' }).CEME_LANG(), 'pt');
       assert.equal(abre({ __LANG__: 'en' }).CEME_LANG(), 'en');
-      assert.equal(abre({ __LANG__: 'en', bloqueado: true, search: '?lang=pt' }).CEME_LANG(), 'pt');
       const w = abre({ __LANG__: 'en', __PT__: '/sobre', search: '?cap=60' });
       assert.equal(w.CEME_PICK_LANG('pt'), true);
       assert.equal(w.location.href, '/sobre?cap=60#x');
       const b = abre({ __LANG__: 'en', __PT__: '/sobre', bloqueado: true });
-      assert.equal(b.CEME_PICK_LANG('pt'), true);
-      assert.equal(b.location.href, '/sobre?lang=pt#x');
+      // Sem onde guardar, fica-se na página e redesenha-se: nada se perde.
+      assert.equal(b.CEME_PICK_LANG('pt'), false);
+      assert.equal(b.location.href, '');
       // Numa página de língua negociada não há para onde ir: redesenha-se.
       assert.equal(abre({ __LANG__: 'pt' }).CEME_PICK_LANG('en'), false);
     });

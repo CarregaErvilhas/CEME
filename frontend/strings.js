@@ -836,24 +836,21 @@
 
   // A língua da página, por esta ordem: o endereço (/about, /en... são sempre
   // em inglês e trazem em __PT__ o endereço da página portuguesa), a bandeira
-  // escolhida (localStorage, ou ?lang=pt quando não se pode guardar) e o que o
-  // servidor negociou (__LANG__).
+  // escolhida (localStorage) e o que o servidor negociou (__LANG__).
   g.CEME_LANG = function () {
     if (g.__PT__) return 'en';
     try { const s = g.localStorage.getItem('ceme:lang'); if (s === 'pt' || s === 'en') return s; } catch (e) {}
-    if (g.location && /[?&]lang=pt\b/.test(g.location.search)) return 'pt';
     return g.__LANG__ === 'en' ? 'en' : 'pt';
   };
 
   // Guarda a língua escolhida na bandeira. Num endereço em inglês, escolher PT
   // abre a página portuguesa e devolve true (a página atual já não se redesenha).
+  // Se o browser não deixa guardar, devolve false: a página portuguesa não
+  // saberia a escolha nem o que já se preencheu, por isso redesenha-se esta.
   g.CEME_PICK_LANG = function (l) {
-    let kept = true;
-    try { g.localStorage.setItem('ceme:lang', l); } catch (e) { kept = false; }
+    try { g.localStorage.setItem('ceme:lang', l); } catch (e) { return false; }
     if (l !== 'pt' || !g.__PT__) return false;
-    const q = new URLSearchParams(g.location.search);
-    if (!kept) q.set('lang', 'pt');
-    g.location.href = g.__PT__ + (q.size ? '?' + q : '') + g.location.hash;
+    g.location.href = g.__PT__ + g.location.search + g.location.hash;
     return true;
   };
 }(window));

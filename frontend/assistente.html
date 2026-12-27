@@ -650,7 +650,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button, [data-go]');
   if (!el) return;
   const d = el.dataset;
-  if (d.lang) { LANG = d.lang; return CEME_PICK_LANG(LANG) || render(); }
+  if (d.lang) { LANG = d.lang; saveP(); return CEME_PICK_LANG(LANG) || render(); }
   if (d.act === 'theme') {
     if (window.CEME_THEME) window.CEME_THEME.toggle();
     else {
