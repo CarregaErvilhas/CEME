@@ -183,9 +183,28 @@ const llmsTxt = (origin, omieHost) => (omieHost ? `# OMIE statistics (Portugal)
 - [O Carro Elétrico](https://ocarroeletrico.com): guides for EV drivers in Portugal
 `);
 
-// Páginas no sitemap.xml. Só um caminho por página (sem /about, /contact,
-// /index.html) e sem a /tabela. No domínio OMIE só existe a raiz.
-const SITEMAP_PATHS = ['/', '/simulador', '/sobre', '/contactos', '/privacidade', '/condicoes', '/grupo', '/api', '/omie'];
+// Os endereços em inglês. Nos outros a língua é negociada, e um motor de busca
+// só vê o português; aqui é sempre inglês. `pt` é o endereço da mesma página em
+// português e `desc` a descrição (o título vem de strings.js, pelo prerender).
+const EN_PAGES = {
+  '/en': { pt: '/', desc: 'Find the cheapest CEME tariff to charge your electric car on the MOBI.E network in Portugal, in three steps: where, how much and when.' },
+  '/simulator': { pt: '/simulador', desc: 'Compare CEME tariffs on the MOBI.E network in Portugal: simulate the energy part of a charge (CEME, grid access, taxes and VAT; operator fee not included).' },
+  '/about': { pt: '/sobre', desc: 'Why the EV Tariff Comparison exists, what it does, and how it also helps those who own a charging point in Portugal.' },
+  '/contact': { pt: '/contactos', desc: 'How to reach the EV Tariff Comparison: email, Messenger and GitHub issues for problems and suggestions.' },
+  '/privacy': { pt: '/privacidade', desc: 'What the EV Tariff Comparison keeps in your browser and what goes through its servers: no accounts, no analytics, no tracking cookies.' },
+  '/terms': { pt: '/condicoes', desc: 'Rules for using the EV Tariff Comparison and its API: free for personal, non-commercial academic and non-profit use; commercial or heavy use needs a prior licence.' },
+  '/group': { pt: '/grupo', desc: 'The sites of the O Carro Elétrico group: what each one does and where its code is.' },
+};
+const PT_TO_EN = Object.fromEntries(Object.entries(EN_PAGES).map(([en, { pt }]) => [pt, en]));
+// Para os links e para o botão PT: os de cima e o /assistant, que é a mesma
+// página que /en mas grava a escolha no cookie, como /assistente.
+const EN_LINKS = { ...PT_TO_EN, '/assistente': '/assistant' };
+const PT_OF = Object.fromEntries(Object.entries(EN_LINKS).map(([pt, en]) => [en, pt]));
+
+// Páginas no sitemap.xml. Só um caminho por página e língua (sem /index.html) e
+// só as que são para indexar: sem a /tabela e sem a /omie. No domínio OMIE só
+// existe a raiz.
+const SITEMAP_PATHS = [...Object.keys(PT_TO_EN), ...Object.keys(EN_PAGES), '/api'];
 const sitemap = (origin, paths) => '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + paths.map(p => `  <url><loc>${origin}${p}</loc></url>\n`).join('')
@@ -222,12 +241,12 @@ const UI = {
   completo: { file: 'index.html' },
 };
 // `null` = respeitar o cookie (a rota `/`); um valor = gravar essa escolha.
-const UI_ROUTES = { '/': null, '/index.html': null, '/assistente': 'assistente', '/simulador': 'completo' };
+const UI_ROUTES = { '/': null, '/en': null, '/index.html': null, '/assistente': 'assistente', '/assistant': 'assistente', '/simulador': 'completo', '/simulator': 'completo' };
 const UI_COOKIE = 'ceme_ui';
 const UI_COOKIE_MAX_AGE = 31536000; // 1 ano
 
-// Outras páginas HTML, sem cookie. `/sobre` e `/about` são a mesma página
-// (o mesmo para contactos e privacidade).
+// Outras páginas HTML, sem cookie. `/sobre` e `/about` são a mesma página, a
+// segunda sempre em inglês (vê EN_PAGES).
 const INFO_ROUTES = {
   '/sobre': 'about.html', '/about': 'about.html',
   '/contactos': 'contact.html', '/contact': 'contact.html',
@@ -298,15 +317,12 @@ const OG_IMAGE = (() => {
 // de dados da API e a /tabela não é indexada; a /api já é HTML estático.
 const PRERENDER = new Set(['assistente.html', 'index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'grupo.html']);
 
-// O endereço canónico de cada caminho: os sinónimos (/about, /index.html)
-// apontam para o caminho que está no sitemap. `/` e `/assistente` mostram o
-// assistente a quem não escolheu outra interface: são a mesma página.
+// O endereço canónico de cada caminho: os do sitemap são o deles, e os
+// sinónimos apontam para um desses. `/` e `/assistente` mostram o assistente a
+// quem não escolheu outra interface: são a mesma página.
 const CANONICAL = {
-  '/': '/', '/index.html': '/', '/assistente': '/', '/simulador': '/simulador',
-  '/sobre': '/sobre', '/about': '/sobre', '/contactos': '/contactos', '/contact': '/contactos',
-  '/privacidade': '/privacidade', '/privacy': '/privacidade',
-  '/condicoes': '/condicoes', '/terms': '/condicoes',
-  '/grupo': '/grupo', '/group': '/grupo', '/api': '/api', '/omie': '/omie', '/omie.html': '/omie',
+  ...Object.fromEntries(SITEMAP_PATHS.map(p => [p, p])),
+  '/index.html': '/', '/assistente': '/', '/assistant': '/en', '/omie': '/omie', '/omie.html': '/omie',
 };
 
 // Dados estruturados (schema.org) das duas interfaces do simulador.
@@ -334,6 +350,19 @@ function seoHead(html, req, lang) {
   if (!path) return html;
   const url = origin + path;
   const tags = [];
+  // As duas línguas da página. Cada versão aponta para as duas: um hreflang só
+  // num sentido é ignorado.
+  const pt = EN_PAGES[path]?.pt || path;
+  if (PT_TO_EN[pt]) for (const [code, p2] of [['pt-PT', pt], ['en', PT_TO_EN[pt]], ['x-default', pt]]) tags.push(`<link rel="alternate" hreflang="${code}" href="${origin}${p2}">`);
+  if (EN_PAGES[path]) {
+    const title = (html.match(/<title\b[^>]*>([^<]*)<\/title>/) || [])[1];
+    const put = (attr, text) => { html = html.replace(new RegExp(`(<meta ${attr} content=")[^"]*"`), (m, open) => `${open}${text.replace(/"/g, '&quot;')}"`); };
+    put('name="description"', EN_PAGES[path].desc);
+    put('property="og:description"', EN_PAGES[path].desc);
+    if (title) put('property="og:title"', title);
+    // Os links do menu e do rodapé seguem na mesma língua.
+    html = html.replace(/(<a\b[^>]*\shref=")(\/[a-z]*)(?=[?#"])/g, (m, open, p2) => open + (EN_LINKS[p2] || p2));
+  }
   if (!/rel="canonical"/.test(html)) tags.push(`<link rel="canonical" href="${url}">`);
   if (!/property="og:url"/.test(html)) tags.push(`<meta property="og:url" content="${url}">`);
   if (!/property="og:image"/.test(html)) tags.push(`<meta property="og:image" content="${OG_IMAGE}">`, '<meta property="og:image:type" content="image/png">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">');
@@ -346,7 +375,7 @@ function seoHead(html, req, lang) {
     if (og && !html.includes(`name="twitter:${k}"`)) tags.push(`<meta name="twitter:${k}" content="${og[1]}">`);
   }
   if (!/name="twitter:image"/.test(html)) tags.push(`<meta name="twitter:image" content="${(html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || OG_IMAGE}">`);
-  if (path === '/' || path === '/simulador') tags.push(`<script type="application/ld+json">${appLd(url, lang)}</script>`);
+  if (pt === '/' || pt === '/simulador') tags.push(`<script type="application/ld+json">${appLd(url, lang)}</script>`);
   if (!tags.length) return html;
   // Algumas páginas não escrevem <head> (é opcional em HTML): aí as etiquetas
   // vão logo a seguir ao viewport, que todas têm.
@@ -354,18 +383,19 @@ function seoHead(html, req, lang) {
   return html.replace(at, m => (m === '</head>' ? tags.join('\n') + '\n</head>' : m + '\n' + tags.join('\n')));
 }
 
-// Envia uma página HTML com a língua negociada: troca o `lang` do <html> e o
-// marcador window.__LANG__, põe o texto na página (prerender.js) e as
-// etiquetas para os motores de busca (seoHead).
+// Envia uma página HTML com a língua do endereço (PT_OF) ou a negociada: troca
+// o `lang` do <html> e o marcador window.__LANG__, põe o texto na página
+// (prerender.js) e as etiquetas para os motores de busca (seoHead).
 async function sendHtml(req, res, file, headers = {}) {
-  const lang = negotiateLang(req.headers['accept-language']);
+  const pt = PT_OF[new URL(req.url, 'http://x').pathname];
+  const lang = pt ? 'en' : negotiateLang(req.headers['accept-language']);
   let html;
   try { html = await readFile(new URL(file, FRONTEND), 'utf8'); }
   catch { return fail(res, 500, 'no_frontend', `frontend/${file} em falta`); }
   if (PRERENDER.has(file)) html = prerender(file, lang, html);
   html = seoHead(html, req, lang)
     .replace('<html lang="pt-PT">', `<html lang="${lang === 'en' ? 'en' : 'pt-PT'}">`)
-    .replace(LANG_MARK, `window.__LANG__=${JSON.stringify(lang)}`);
+    .replace(LANG_MARK, `window.__LANG__=${JSON.stringify(lang)}${pt ? `;window.__PT__=${JSON.stringify(pt)}` : ''}`);
   res.writeHead(200, {
     'content-type': 'text/html; charset=utf-8', ...HTML_CACHE, ...NOSNIFF, ...PAGE_SECURITY,
     'content-security-policy': csp(inlineScriptHashes(html)), vary: 'Accept-Language', ...headers,
@@ -442,7 +472,8 @@ export async function servePage(req, res, url) {
     return true;
   }
   if ((host === OMIE_HOST && p === '/') || Object.hasOwn(OMIE_ROUTES, p)) {
-    await sendHtml(req, res, OMIE_ROUTES[p] || 'omie.html', { vary: 'Accept-Language, Host' });
+    // A /omie não é para os motores de busca (só a raiz do domínio OMIE é).
+    await sendHtml(req, res, OMIE_ROUTES[p] || 'omie.html', { vary: 'Accept-Language, Host', ...(OMIE_ROUTES[p] ? { 'x-robots-tag': 'noindex' } : {}) });
     return true;
   }
   if (Object.hasOwn(INFO_ROUTES, p)) {

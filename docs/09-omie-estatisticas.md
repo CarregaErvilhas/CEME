@@ -151,6 +151,6 @@ O servidor olha para o cabeçalho `Host` para decidir o que é a raiz:
 - `omie.cocofree.dev` + `/` → a página OMIE (com a língua negociada, como as outras páginas);
 - `omie.cocofree.dev` + `/simulador`, `/sobre`, … → o resto do site (é a mesma app);
 - qualquer outro domínio + `/` → o assistente ou o simulador;
-- `/omie` → a página OMIE em qualquer domínio.
+- `/omie` → a página OMIE em qualquer domínio, com `X-Robots-Tag: noindex` e fora do sitemap.
 
 O domínio está registado no balanceador do Zerops (com certificado Let's Encrypt), e o registo `AAAA` na Cloudflare aponta para o IPv6 do projeto, com proxy ativo. Vê `infra.md` §3.

@@ -14,11 +14,11 @@
 <title>CEME — tarifário mais barato</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Comparador CEME">
-<meta property="og:title" content="CEME — tarifário mais barato">
-<meta property="og:description" content="Descobre o tarifário de carregamento mais barato da rede MOBI.E em três passos.">
+<meta property="og:title" content="Comparador de tarifários CEME: o mais barato na MOBI.E">
+<meta property="og:description" content="Descobre em três passos o tarifário CEME mais barato para carregar o carro elétrico na rede MOBI.E: diz onde, quanto e quando, e compara os cartões.">
 <meta property="og:locale" content="pt_PT">
 <meta name="twitter:card" content="summary">
-<meta name="description" content="Descobre o tarifário de carregamento mais barato da rede MOBI.E em três passos.">
+<meta name="description" content="Descobre em três passos o tarifário CEME mais barato para carregar o carro elétrico na rede MOBI.E: diz onde, quanto e quando, e compara os cartões.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#db2777">
 <script src="/theme.js"></script>
@@ -280,12 +280,7 @@ h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.01e
 const STR = CEME_STR('assistente');
 const REGIONS = CEME_I18N.regions;
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-// Precedência: bandeira escolhida (localStorage) > Accept-Language injectado
-// pelo servidor em __LANG__ > língua do browser. A mesma ordem do simulador.
-let LANG = store.get('ceme:lang')
-  || (typeof window.__LANG__ === 'string' ? window.__LANG__ : null)
-  || ((navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'pt');
-LANG = LANG === 'en' ? 'en' : 'pt';
+let LANG = CEME_LANG();
 // Tema: gerido por /theme.js (localStorage 'ceme.theme' + prefers-color-scheme).
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 const t = (k, v = {}) => (STR[LANG][k] ?? STR.pt[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
@@ -568,7 +563,7 @@ function fullHref() {
   const q = new URLSearchParams({ region: P.region, cap: P.cap, from: P.from, to: P.to });
   if (P.when !== 'now') q.set('at', chargeAt().toISOString());
   for (const k of ['popular', 'nobundle', 'green']) q.set(k, P[k] ? '1' : '0');
-  return `/simulador?${q}`;
+  return `${LANG === 'en' ? '/simulator' : '/simulador'}?${q}`;
 }
 
 /* ---------- router ---------- */
@@ -655,7 +650,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button, [data-go]');
   if (!el) return;
   const d = el.dataset;
-  if (d.lang) { LANG = d.lang; store.set('ceme:lang', LANG); return render(); }
+  if (d.lang) { LANG = d.lang; return CEME_PICK_LANG(LANG) || render(); }
   if (d.act === 'theme') {
     if (window.CEME_THEME) window.CEME_THEME.toggle();
     else {

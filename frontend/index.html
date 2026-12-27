@@ -422,7 +422,7 @@ const fmtNum = n => L === 'en' ? String(n) : String(n).replace('.', ',');
 function setLang(l, persist = true) {
   L = l === 'en' ? 'en' : 'pt';
   document.documentElement.lang = L === 'en' ? 'en' : 'pt-PT';
-  if (persist) { try { localStorage.setItem('ceme:lang', L); } catch (e) {} }
+  if (persist && CEME_PICK_LANG(L)) return;
   document.querySelectorAll('[data-lang]').forEach(b => {
     const on = b.dataset.lang === L;
     b.classList.toggle('on', on);
@@ -470,8 +470,7 @@ function toggleTheme() {
   paintThemeBtn();
 }
 function initialLang() {
-  try { const s = localStorage.getItem('ceme:lang'); if (s === 'pt' || s === 'en') return s; } catch (e) {}
-  return (typeof window.__LANG__ === 'string' && window.__LANG__ === 'en') ? 'en' : 'pt';
+  return CEME_LANG();
 }
 // Partes estáticas do chrome (fora dos views renderizados por JS)
 function applyChrome() {
