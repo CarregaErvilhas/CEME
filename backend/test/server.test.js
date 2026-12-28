@@ -659,7 +659,7 @@ it('HTML também leva nosniff', async () => {
       assert.equal(status, 200);
       assert.equal(headers['x-robots-tag'], 'noindex');
       assert.equal((await abrirComHost('/sitemap.xml', 'omie.cocofree.dev')).status, 404);
-      assert.doesNotMatch((await abrirComHost('/robots.txt', 'omie.cocofree.dev')).html, /Sitemap|Disallow: \/$/m);
+      assert.doesNotMatch((await abrirComHost('/robots.txt', 'omie.cocofree.dev')).html, /Sitemap|Disallow/);
       assert.ok(html.includes("CEME_STR('omie')"), 'a raiz do domínio próprio não é a página OMIE');
       // O par inglês de `/` é o assistente, que não é a tradução desta página.
       assert.doesNotMatch(html, /hreflang/);
@@ -706,6 +706,15 @@ it('HTML também leva nosniff', async () => {
       assert.equal(status, 200);
       assert.match(html, /User-agent: \*/);
       assert.doesNotMatch(html, /tabela/);
+    });
+
+    it('/robots.txt deixa os motores de busca chamar a API (o /simulador precisa dela), que diz noindex', async () => {
+      assert.doesNotMatch((await abrir('/robots.txt')).html, /Disallow/);
+      for (const [p, status] of [['/v1/cemes', 401], ['/v1/session', 405]]) {
+        const r = await fetch(`${BASE}${p}`);
+        assert.equal(r.status, status, p);
+        assert.equal(r.headers.get('x-robots-tag'), 'noindex', p);
+      }
     });
 
     it('/robots.txt aponta para o sitemap e /sitemap.xml lista as páginas', async () => {
@@ -826,13 +835,17 @@ it('HTML também leva nosniff', async () => {
       assert.doesNotMatch(txt, /tabela/);
     });
 
-    it('um browser que abre um endereço desconhecido vê uma página 404; a API continua a dar 401/JSON', async () => {
+    it('um browser que abre um endereço desconhecido vê uma página 404, os outros um 404 em JSON; em /v1/ continua a ser 401', async () => {
       const r = await fetch(`${BASE}/nao-existe`, { headers: { accept: 'text/html,application/xhtml+xml' } });
       assert.equal(r.status, 404);
       assert.match(r.headers.get('content-type'), /text\/html/);
       assert.match(r.headers.get('x-robots-tag'), /noindex/);
       assert.match(await r.text(), /não existe/);
-      assert.equal((await fetch(`${BASE}/nao-existe`)).status, 401);
+      for (const method of ['GET', 'POST']) {
+        const outro = await fetch(`${BASE}/nao-existe`, { method });
+        assert.equal(outro.status, 404, method);
+        assert.equal((await outro.json()).error.code, 'not_found', method);
+      }
       assert.equal((await fetch(`${BASE}/v1/nada`, { headers: { accept: 'text/html' } })).status, 401);
     });
 

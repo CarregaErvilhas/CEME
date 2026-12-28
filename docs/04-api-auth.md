@@ -6,7 +6,7 @@ O guia para quem usa a API de fora (em inglês) está em `/api` (`frontend/api.h
 
 Nenhuma rota `/v1/*` responde sem credencial, com uma exceção: `POST /v1/session`, que é quem te dá o token (não pode pedir um).
 
-Também não pedem credencial as páginas HTML, os ficheiros estáticos (JS, CSS, PWA, ícones) e as verificações `/healthz` e `/readyz`, porque não são API. Qualquer outro caminho desconhecido cai na autenticação: sem credencial recebes **401**, não 404.
+Também não pedem credencial as páginas HTML, os ficheiros estáticos (JS, CSS, PWA, ícones) e as verificações `/healthz` e `/readyz`, porque não são API. Fora de `/v1/`, um caminho que não existe dá 404. Dentro, cai na autenticação: sem credencial recebes **401**, não 404.
 
 O site e as apps de terceiros passam pelo mesmo controlo; só muda o tipo de credencial. Os favoritos do site não precisam de conta (ficam no browser), mas o browser manda sempre um token.
 
@@ -57,7 +57,7 @@ O servidor arranca sempre. Sem `JWT_SECRET`, usa um segredo de dev conhecido (`d
 ## Validação dos pedidos
 
 - `POST /v1/simulate` recusa corpos acima de **64 KB** (413, contados em bytes), JSON inválido ou que não seja um objeto (400), `kwh` fora de ]0, 1000], `at` que não seja uma data ISO entre 2020 e 2035, e valores `omie*` ou dentro de `omieCycles` que não sejam números positivos, `null` incluído (400, com um `error.code` próprio). `omieCycles: null` conta como se não viesse: usa os valores por omissão.
-- Cada rota aceita só o seu método HTTP (405, com o cabeçalho `Allow`). O 405 só vem depois da credencial (menos no `/v1/session`, que é público): sem ela, um método errado dá 401, como um caminho que não existe.
+- Cada rota aceita só o seu método HTTP (405, com o cabeçalho `Allow`). O 405 só vem depois da credencial (menos no `/v1/session`, que é público): sem ela, um método errado dá 401, como um caminho de `/v1/` que não existe.
 - Um tarifário com dados inconsistentes, ou sem TAR para a região, vai para a **quarentena**: sai da resposta (com um aviso no log com o `id`) e os outros seguem. Um seed com um erro nunca dá um 400.
 
 ## Rate limit
