@@ -4,7 +4,7 @@ name: CLA
 # Lite. Assinar é comentar no pull request a frase exata do CLA.md ("How to
 # sign"); a action guarda-a em signatures/v1/cla.json no branch
 # cla-signatures, que o ruleset do main não cobre. Os passos vivem no
-# OCarroEletrico, para o grupo ter uma só cópia (ver docs/shared-ci.md lá);
+# CarregaErvilhas/.github, para o grupo ter uma só cópia (ver o README.md lá);
 # aqui ficam os gatilhos, as permissões e os textos.
 #
 # pull_request_target corre com permissões de escrita mesmo para pull
@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   cla:
-    uses: CarregaErvilhas/OCarroEletrico/.github/workflows/cla.yml@8f4bca190091b5d62ce78cfacddc5231cccb39bc # main
+    uses: CarregaErvilhas/.github/.github/workflows/cla.yml@2f52f91a4be8f2e2abff27d71ab683c03ec5fef4 # v1.0.0
     with:
       document-url: https://github.com/CarregaErvilhas/CEME/blob/main/CLA.md
       sign-comment: I have read CLA.md and I agree to it, for my past and future contributions to CEME.
