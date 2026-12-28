@@ -487,6 +487,11 @@ const AUTH_MESSAGES = {
 };
 
 export async function serveApi(req, res, url) {
+  // A API é para programas, não para resultados de pesquisa. Um cabeçalho e não
+  // um Disallow no robots.txt (vê robots() em pages.js).
+  res.setHeader('x-robots-tag', 'noindex');
+  // Fora de /v1/ não há API nenhuma a esconder: um endereço que não existe é um 404.
+  if (!url.pathname.startsWith('/v1/')) return fail(res, 404, 'not_found', url.pathname);
   const route = Object.hasOwn(ROUTES, url.pathname) ? ROUTES[url.pathname] : null;
   // Método errado: 405, com o cabeçalho `allow` a dizer o certo. Só o
   // /v1/session (público) responde antes da credencial; nas outras rotas, um
@@ -495,8 +500,8 @@ export async function serveApi(req, res, url) {
   const methodNotAllowed = () => fail(res, 405, 'method_not_allowed', `${req.method} em ${url.pathname}; usar ${route.method}`, { allow: route.method });
   if (url.pathname === '/v1/session') return wrongMethod ? methodNotAllowed() : issueSession(req, res);
 
-  // Qualquer outro caminho (mesmo um que não existe) pede credencial: um
-  // desconhecido sem credencial dá 401, não 404.
+  // Qualquer outro caminho de /v1/ (mesmo um que não existe) pede credencial:
+  // um desconhecido sem credencial dá 401, não 404.
   const a = await auth(req);
   if (!a.ok && a.error === 'rate_limited') return rateLimited(res, a.rl, a.limit);
   if (!a.ok) return fail(res, 401, 'unauthorized', AUTH_MESSAGES[a.error] || AUTH_MESSAGES.invalid_token);

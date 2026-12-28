@@ -137,10 +137,12 @@ const securityTxt = origin => [
   '',
 ].join('\n');
 
-// robots.txt. A /tabela não aparece aqui: é escondida pelo cabeçalho
-// x-robots-tag (um Disallow aqui anunciava-a). O Sitemap tem de ser um URL
+// robots.txt: tudo aberto. A /tabela e a API ficam fora dos motores de busca
+// pelo cabeçalho x-robots-tag, não por um Disallow: na /tabela anunciava-a, e
+// no /v1/ impedia-os de carregar os preços que o /simulador pede à API (viam a
+// página com um erro no lugar do ranking). O Sitemap tem de ser um URL
 // absoluto; o domínio OMIE não tem um, porque a página de lá não se indexa.
-const robots = host => 'User-agent: *\nDisallow: /v1/\n' + (host === OMIE_HOST ? '' : `Sitemap: ${PUBLIC_ORIGIN}/sitemap.xml\n`);
+const robots = host => 'User-agent: *\nAllow: /\n' + (host === OMIE_HOST ? '' : `Sitemap: ${PUBLIC_ORIGIN}/sitemap.xml\n`);
 
 // /llms.txt (https://llmstxt.org): o que o site é e onde está cada coisa, em
 // Markdown curto, para quem lê o site por um assistente ou ferramenta de
@@ -403,8 +405,8 @@ async function sendHtml(req, res, file, headers = {}) {
 }
 
 // Quem abre um endereço que não existe num browser (Accept: text/html) vê uma
-// página com saída, não um JSON 401. Só GET/HEAD fora de /v1/: a API continua
-// a responder 401 a quem não traz credencial, para não revelar que rotas existem.
+// página com saída, não o JSON 404 da API. Só GET/HEAD fora de /v1/: aí a API
+// responde 401 a quem não traz credencial, para não revelar que rotas existem.
 const wantsHtml = req => /\btext\/html\b/.test(String(req.headers.accept || ''));
 async function notFoundPage(req, res) {
   const lang = negotiateLang(req.headers['accept-language']);
@@ -423,7 +425,7 @@ async function notFoundPage(req, res) {
 
 export async function servePage(req, res, url) {
   // Só GET e HEAD (o HEAD sem corpo, o node trata disso). O resto segue
-  // para a API, que responde 405 ou 401.
+  // para a API, que responde 405, 401 ou, fora de /v1/, 404.
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
   const p = url.pathname;
 
@@ -491,7 +493,7 @@ export async function servePage(req, res, url) {
     });
     return true;
   }
-  // Nenhuma rota: a API trata dos /v1/ (e de quem não é um browser).
+  // Nenhuma rota: a página 404 para um browser; o resto fica para a API.
   if (!p.startsWith('/v1/') && wantsHtml(req)) return notFoundPage(req, res);
   return false;
 }
