@@ -49,11 +49,24 @@ Deploy à mão, só em último recurso: `zcli push api --setup api` na raiz do r
 
 Todos em `SHARED`, `startCpuCoreCount: 1`. Os máximos estão fixados por API (`PUT /service-stack/{id}/autoscaling`) porque, sem isso, o `db` herda um teto de 8 vCPU / 48 GB / 250 GB (e a RAM do `db` fica fixa em 0,5 GB). Paga-se pelo uso, mas o disco nunca encolhe.
 
+Para `api`:
+
 ```json
 { "customAutoscaling": { "verticalAutoscaling": {
   "cpuMode": "SHARED",
   "maxResource": { "cpuCoreCount": 2, "memoryGBytes": 1, "diskGBytes": 5 },
   "minResource": { "cpuCoreCount": 1, "memoryGBytes": 0.25, "diskGBytes": 1 },
+  "minFreeResource": { "cpuCoreCount": 0.1, "cpuCorePercent": 0, "memoryGBytes": 0.125, "memoryPercent": 0 },
+  "startCpuCoreCount": 1, "swapEnabled": true } } }
+```
+
+Para `db`:
+
+```json
+{ "customAutoscaling": { "verticalAutoscaling": {
+  "cpuMode": "SHARED",
+  "maxResource": { "cpuCoreCount": 2, "memoryGBytes": 0.5, "diskGBytes": 5 },
+  "minResource": { "cpuCoreCount": 1, "memoryGBytes": 0.5, "diskGBytes": 1 },
   "minFreeResource": { "cpuCoreCount": 0.1, "cpuCorePercent": 0, "memoryGBytes": 0.125, "memoryPercent": 0 },
   "startCpuCoreCount": 1, "swapEnabled": true } } }
 ```
@@ -253,7 +266,7 @@ O backup automático do Zerops é a segunda rede, não a primeira: confirma na c
    zcli project service-import db-only.yaml -P <project-id>
    ```
 
-Depois confirma os limites de recursos (`GET /service-stack/{id}`, «Recursos» acima): se o `customAutoscaling` vier `null`, fixa-os com o `PUT` dessa secção.
+Depois confirma os limites de recursos (`GET /service-stack/{id}`, «Recursos» acima): se o `customAutoscaling` vier `null`, fixa-os com o payload de `db` no `PUT` dessa secção.
 
 6. **Repor os dados** no serviço novo (o `connectionString` é outro):
 

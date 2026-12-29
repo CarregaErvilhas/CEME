@@ -89,10 +89,10 @@ describe('frontend/api.js', () => {
     let fase = 'sessao-invalida';
     const { ctx } = carregar(async url => {
       if (url === '/v1/session') {
-        if (fase === 'sessao-invalida') return [200, new Error('bad json')];
+        if (fase === 'sessao-invalida') return [200, new SyntaxError('bad json')];
         return [200, { token: 't' }];
       }
-      if (fase === 'api-invalida') return [200, new Error('bad json')];
+      if (fase === 'api-invalida') return [200, new SyntaxError('bad json')];
       return [200, { ok: true }];
     });
     // Sobrepõe fetch para simular rejeição em r.json()
@@ -111,6 +111,40 @@ describe('frontend/api.js', () => {
     await assert.rejects(ctx.api('/v1/x'), /sessão sem token/);
     fase = 'api-invalida';
     await assert.rejects(ctx.api('/v1/x'), /resposta JSON inválida/);
+    fase = 'ok';
+    assert.deepEqual(await ctx.api('/v1/x'), { ok: true });
+  });
+
+  it('preserva AbortError e outros erros na leitura de r.json()', async () => {
+    const abortErr = new DOMException('Pedido cancelado', 'AbortError');
+    const netErr = new TypeError('Falha de rede');
+    let fase = 'sessao-abort';
+    const { ctx } = carregar(async url => {
+      if (url === '/v1/session') {
+        if (fase === 'sessao-abort') return [200, abortErr];
+        return [200, { token: 't' }];
+      }
+      if (fase === 'api-abort') return [200, abortErr];
+      if (fase === 'api-net') return [200, netErr];
+      return [200, { ok: true }];
+    });
+    const origFetch = ctx.fetch;
+    ctx.fetch = async (url, opts) => {
+      const r = await origFetch(url, opts);
+      return {
+        ...r,
+        json: async () => {
+          const v = await r.json();
+          if (v instanceof Error) throw v;
+          return v;
+        },
+      };
+    };
+    await assert.rejects(ctx.api('/v1/x'), e => e === abortErr);
+    fase = 'api-abort';
+    await assert.rejects(ctx.api('/v1/x'), e => e === abortErr);
+    fase = 'api-net';
+    await assert.rejects(ctx.api('/v1/x'), e => e === netErr);
     fase = 'ok';
     assert.deepEqual(await ctx.api('/v1/x'), { ok: true });
   });

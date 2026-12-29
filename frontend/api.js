@@ -41,13 +41,21 @@
     return ctrl.signal;
   }
 
+  const ehJsonInvalido = e => e instanceof SyntaxError || (e && e.name === 'SyntaxError');
+
   function sessao() {
     if (token) return Promise.resolve(token);
     if (!pedido) {
       pedido = (async () => {
         const r = await fetch('/v1/session', { method: 'POST', signal: comPrazo(null) });
         if (!r.ok) throw new Error('sessão indisponível (erro ' + r.status + ')');
-        const j = await r.json().catch(() => null);
+        let j;
+        try {
+          j = await r.json();
+        } catch (e) {
+          if (ehJsonInvalido(e)) throw new Error('sessão sem token');
+          throw e;
+        }
         const tk = j && j.token;
         if (!tk) throw new Error('sessão sem token');
         token = tk;
@@ -76,8 +84,9 @@
     }
     try {
       return await r.json();
-    } catch {
-      throw new Error('resposta JSON inválida');
+    } catch (e) {
+      if (ehJsonInvalido(e)) throw new Error('resposta JSON inválida');
+      throw e;
     }
   }
 

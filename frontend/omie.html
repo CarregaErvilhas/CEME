@@ -317,6 +317,8 @@ let paleta = 'folha';
 let RAMP = PALETAS.folha.rampa.slice();
 let DIV = PALETAS.folha.div.slice();
 let lastData = null;
+let loadError = null;
+let refreshStale = false;
 
 function aplicarPaleta(modo) {
   paleta = (modo === 'daltonismo') ? 'daltonismo' : 'folha';
@@ -486,12 +488,37 @@ function drawMonthly(d) {
     `<tbody>${body}<tr class="total"><th class="mk" scope="row" style="background:var(--head-soft);text-align:left;font-weight:700">${t('thTotal')}</th>${total}</tr></tbody>`;
 }
 
+function renderStatus(d = lastData) {
+  const st = document.getElementById('status');
+  if (!st) return;
+  if (!d) {
+    if (loadError != null) {
+      const msg = document.createElement('span');
+      msg.className = 'err';
+      msg.textContent = t('err', { m: loadError });
+      st.replaceChildren(msg);
+    }
+    return;
+  }
+  const base = t('footData', { d: dt(d.dataThroughUtc || d.dataThrough), src: d.source }) +
+    (d.stale ? ' ' + t('noteStale', { d: dt(d.dataThroughUtc || d.dataThrough) }) : '');
+  if (refreshStale) {
+    st.className = 'note';
+    const warn = document.createElement('span');
+    warn.className = 'partial';
+    warn.textContent = t('staleRefresh');
+    st.replaceChildren(document.createTextNode(base + ' '), warn);
+    return;
+  }
+  st.className = d.stale ? 'note' : '';
+  st.textContent = base;
+}
+
 function draw(d) {
   lastData = d;
   document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-PT';
   document.title = t('docTitle');
   document.getElementById('h1').textContent = t('docTitle');
-  const cardsEl = document.getElementById('cards'); if (cardsEl) cardsEl.setAttribute('aria-label', t('cardsAria'));
   document.getElementById('capAnnual').textContent = t('capAnnual');
   const cvdLbl = document.getElementById('cvdLabel'); if (cvdLbl) cvdLbl.textContent = t('cvdToggle');
   document.getElementById('capMonthly').textContent = t('capMonthly');
@@ -511,10 +538,7 @@ function draw(d) {
   if (d.months.some(m => m.cut === 'start') || d.months.some(m => m.cut === 'end')) notas.push(t('noteCutStart'));
   document.getElementById('notePartial').innerHTML = notas.length
     ? `<span class="partial">*</span> ${notas.join(' ')}` : '';
-  const st = document.getElementById('status');
-  st.className = d.stale ? 'note' : '';
-  st.textContent = t('footData', { d: dt(d.dataThroughUtc || d.dataThrough), src: d.source }) +
-    (d.stale ? ' ' + t('noteStale', { d: dt(d.dataThroughUtc || d.dataThrough) }) : '');
+  renderStatus(d);
 }
 
 /* --- dados ----------------------------------------------------------- */
@@ -549,6 +573,7 @@ const REFRESH_MS = 60_000;
 function paintChrome() {
   const ht = document.getElementById('hdrTitle'); if (ht) ht.textContent = t('docTitle');
   const ns = document.getElementById('nSim'); if (ns) ns.textContent = t('navSim');
+  const cardsEl = document.getElementById('cards'); if (cardsEl) cardsEl.setAttribute('aria-label', t('cardsAria'));
   const fb = document.getElementById('toggleFormulas');
   if (fb) {
     fb.textContent = t(showFormulas ? 'hideFormulas' : 'showFormulas');
@@ -570,6 +595,7 @@ function setLang(l, persist = true) {
   });
   paintChrome();
   if (lastData) draw(lastData);
+  else renderStatus();
 }
 const fBtn = document.getElementById('toggleFormulas');
 if (fBtn) fBtn.onclick = () => { showFormulas = !showFormulas; paintChrome(); if (lastData) drawCards(lastData); };
@@ -589,28 +615,26 @@ if (cvdCb) cvdCb.addEventListener('change', (e) => {
 });
 
 (async function () {
-  const status = document.getElementById('status');
   try {
-    draw(await api('/v1/omie/stats'));
+    const d = await api('/v1/omie/stats');
+    loadError = null;
+    refreshStale = false;
+    draw(d);
   } catch (e) {
-    // textContent: a mensagem vem do servidor ou do browser, nunca vira HTML.
-    const msg = document.createElement('span');
-    msg.className = 'err';
-    msg.textContent = t('err', { m: e.message });
-    status.replaceChildren(msg);
+    loadError = e.message;
+    renderStatus();
   }
   // De minuto a minuto, para o preço à hora atual acompanhar o quarter.
   setInterval(async () => {
     try {
       const d = await api('/v1/omie/stats');
-      status.replaceChildren();   // limpa um erro anterior
+      loadError = null;
+      refreshStale = false;
       draw(d);
     } catch (e) {
-      // Fica o que está no ecrã, mas avisa de forma discreta que os dados não foram atualizados.
-      const msg = document.createElement('span');
-      msg.className = 'partial';
-      msg.textContent = t('staleRefresh');
-      status.replaceChildren(msg);
+      if (!lastData) loadError = e.message;
+      else refreshStale = true;
+      renderStatus();
     }
   }, REFRESH_MS);
 })();
