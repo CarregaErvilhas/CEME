@@ -36,7 +36,7 @@ A configuração do runtime está em `zerops.yml`; a criação dos serviços em 
 
 Todos os serviços estão na mesma rede privada do projeto. O `api` chega ao `db` pelo nome interno (`db`), com duas ligações: `DATABASE_APP_URL` (a role `ceme_app`, só DML, a do processo da API) e `DATABASE_MIGRATE_URL` (a role dona, só nos `initCommands`). Vê «Privilégios da base de dados».
 
-Para criares os serviços de raiz: `zcli project service-import zerops-import.yaml -P <project-id>`. O `JWT_SECRET` do `api` é gerado nesse import (`<@generateRandomString(<32>)>`, precisa de `#yamlPreprocessor=on`).
+Para criares os serviços de raiz: `zcli project service-import zerops-import.yaml -P <project-id>`. O `JWT_SECRET` do `api` é gerado nesse import (`<@generateRandomString(<64>)>`, precisa de `#yamlPreprocessor=on`).
 
 Deploy à mão, só em último recurso: `zcli push api --setup api` na raiz do repo (vê a secção 4 para o deploy normal). O `zcli push` usa `git archive`, por isso faz commit antes de fazer push. O `git archive` não leva submódulos e o build falha sem o `brand/`: faz o push de um clone limpo com os submódulos (`git clone --recurse-submodules`), com `--no-git`.
 
@@ -45,9 +45,9 @@ Deploy à mão, só em último recurso: `zcli push api --setup api` na raiz do r
 | Serviço | mínimo | máximo | containers |
 |---|---|---|---|
 | `api` | 1 CPU / 0,25 GB / 1 GB disco | 2 CPU / 1 GB / 5 GB | 1 a 2 |
-| `db` | 1 CPU / 0,25 GB / 1 GB disco | 2 CPU / 1 GB / 5 GB | 1 (`single`) |
+| `db` | 1 CPU / 0,5 GB / 1 GB disco | 2 CPU / 0,5 GB / 5 GB | 1 (`single`) |
 
-Todos em `SHARED`, `startCpuCoreCount: 1`. Os máximos estão fixados por API (`PUT /service-stack/{id}/autoscaling`) porque, sem isso, o `db` herda um teto de 8 vCPU / 48 GB / 250 GB. Paga-se pelo uso, mas o disco nunca encolhe.
+Todos em `SHARED`, `startCpuCoreCount: 1`. Os máximos estão fixados por API (`PUT /service-stack/{id}/autoscaling`) porque, sem isso, o `db` herda um teto de 8 vCPU / 48 GB / 250 GB (e a RAM do `db` fica fixa em 0,5 GB). Paga-se pelo uso, mas o disco nunca encolhe.
 
 ```json
 { "customAutoscaling": { "verticalAutoscaling": {

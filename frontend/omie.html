@@ -190,11 +190,11 @@ table.tb tr.total td { font-weight: 700; }
   <span class="langs" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true" lang="pt">PT</button><button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button></span>
   <button id="themeBtn" class="themebtn" type="button"></button>
 </div></header>
-<h1 id="h1" class="sr"></h1>
 <main class="grid">
+  <h1 id="h1" class="sr"></h1>
   <div>
     <div class="cards-ctrl"><button type="button" id="toggleFormulas" class="f-toggle" aria-pressed="false"></button></div>
-    <aside class="cards" id="cards"></aside>
+    <aside class="cards" id="cards" aria-label="Resumo OMIE"></aside>
   </div>
   <section class="tables">
     <div class="caption" id="capAnnual"></div>
@@ -206,7 +206,7 @@ table.tb tr.total td { font-weight: 700; }
     <p class="note" id="notePartial"></p>
   </section>
 </main>
-<p id="status"></p>
+<p id="status" role="status" aria-live="polite"></p>
 <p id="paleta" class="note" style="max-width:1180px;margin:0 auto;padding:0 16px 14px;display:flex;align-items:center;gap:8px;">
   <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
     <input type="checkbox" id="cvd" style="cursor:pointer;">
@@ -456,7 +456,7 @@ function drawAnnual(d) {
       const col = ramp(RAMP, r[c], min, mid, max);
       return `<td style="background:${col}">${nf(r[c])}</td>`;
     }).join('');
-    return `<tr><th class="mk" scope="row" style="background:var(--row-label);text-align:left;font-weight:400">${r.label}${r.partial ? ' *' : ''}</th>${tds}</tr>`;
+    return `<tr><th class="mk" scope="row" style="background:var(--row-label);text-align:left;font-weight:400">${esc(r.label)}${r.partial ? ' *' : ''}</th>${tds}</tr>`;
   }).join('');
   const total = COLS.map(c => {
     const col = ramp(RAMP, d.total[c], min, mid, max);
@@ -476,7 +476,7 @@ function drawMonthly(d) {
     const line = [r.semVazio, r.semCheia, r.diaVazio, r.diaCheia];
     const lmin = Math.min(...line), lmax = Math.max(...line), lmid = median(line);
     const tds = line.map(v => `<td style="background:${ramp(DIV, v, lmin, lmid, lmax)}">${nf(v)}</td>`).join('');
-    return `<tr><th class="mk" scope="row" style="background:var(--row-label);text-align:left;font-weight:400">${r.label}${r.partial ? ' *' : ''}</th>` +
+    return `<tr><th class="mk" scope="row" style="background:var(--row-label);text-align:left;font-weight:400">${esc(r.label)}${r.partial ? ' *' : ''}</th>` +
       `<td style="background:${ramp(RAMP, r.media, cmin, 60, cmax)}">${nf(r.media)}</td>${tds}</tr>`;
   }).join('');
   const tv = COLS.map(c => d.total[c]);
@@ -491,6 +491,7 @@ function draw(d) {
   document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-PT';
   document.title = t('docTitle');
   document.getElementById('h1').textContent = t('docTitle');
+  const cardsEl = document.getElementById('cards'); if (cardsEl) cardsEl.setAttribute('aria-label', t('cardsAria'));
   document.getElementById('capAnnual').textContent = t('capAnnual');
   const cvdLbl = document.getElementById('cvdLabel'); if (cvdLbl) cvdLbl.textContent = t('cvdToggle');
   document.getElementById('capMonthly').textContent = t('capMonthly');
@@ -604,7 +605,13 @@ if (cvdCb) cvdCb.addEventListener('change', (e) => {
       const d = await api('/v1/omie/stats');
       status.replaceChildren();   // limpa um erro anterior
       draw(d);
-    } catch (e) { /* fica o que está no ecrã */ }
+    } catch (e) {
+      // Fica o que está no ecrã, mas avisa de forma discreta que os dados não foram atualizados.
+      const msg = document.createElement('span');
+      msg.className = 'partial';
+      msg.textContent = t('staleRefresh');
+      status.replaceChildren(msg);
+    }
   }, REFRESH_MS);
 })();
 </script>

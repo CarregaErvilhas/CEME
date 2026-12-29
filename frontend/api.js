@@ -24,13 +24,31 @@
   let token = guardado.ler();
   let pedido = null; // o POST /v1/session em curso, se houver
 
+  function comPrazo(signal, ms = 15000) {
+    if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') return signal;
+    const prazo = AbortSignal.timeout(ms);
+    if (!signal) return prazo;
+    if (typeof AbortSignal.any === 'function') return AbortSignal.any([signal, prazo]);
+    if (typeof AbortController === 'undefined') return signal;
+    const ctrl = new AbortController();
+    const abortar = s => { if (!ctrl.signal.aborted) ctrl.abort(s.reason); };
+    if (signal.aborted) abortar(signal);
+    else if (prazo.aborted) abortar(prazo);
+    else {
+      signal.addEventListener('abort', () => abortar(signal), { once: true });
+      prazo.addEventListener('abort', () => abortar(prazo), { once: true });
+    }
+    return ctrl.signal;
+  }
+
   function sessao() {
     if (token) return Promise.resolve(token);
     if (!pedido) {
       pedido = (async () => {
-        const r = await fetch('/v1/session', { method: 'POST' });
+        const r = await fetch('/v1/session', { method: 'POST', signal: comPrazo(null) });
         if (!r.ok) throw new Error('sessão indisponível (erro ' + r.status + ')');
-        const tk = (await r.json()).token;
+        const j = await r.json().catch(() => null);
+        const tk = j && j.token;
         if (!tk) throw new Error('sessão sem token');
         token = tk;
         guardado.gravar(tk);
@@ -41,7 +59,11 @@
   }
 
   async function api(path, opts = {}) {
-    const pedir = tk => fetch(path, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + tk } });
+    const pedir = tk => fetch(path, {
+      ...opts,
+      signal: comPrazo(opts.signal),
+      headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + tk },
+    });
     let r = await pedir(await sessao());
     if (r.status === 401) {
       token = null;
@@ -52,7 +74,11 @@
       const j = await r.json().catch(() => ({}));
       throw new Error((j && j.error && j.error.message) || ('erro ' + r.status));
     }
-    return r.json();
+    try {
+      return await r.json();
+    } catch {
+      throw new Error('resposta JSON inválida');
+    }
   }
 
   window.api = api;

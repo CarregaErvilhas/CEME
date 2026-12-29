@@ -259,22 +259,30 @@ async function indexedQuarters({ res, url, headers }) {
 }
 
 // Lê o corpo de um POST até MAX_BODY bytes. Devolve o texto, ou null se
-// passou do limite (o resto do corpo é lido e deitado fora). Conta bytes e
-// descodifica tudo de uma vez no fim, para um carácter de vários bytes
-// partido entre dois pedaços não se estragar.
+// passou do limite (para de consumir pedaços de imediato e pausa o stream).
+// Conta bytes e descodifica tudo de uma vez no fim, para um carácter de vários
+// bytes partido entre dois pedaços não se estragar.
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    let size = 0, tooBig = false;
-    req.on('data', c => {
-      if (tooBig) return;
+    let size = 0, done = false;
+    const finish = (fn, v) => { if (done) return; done = true; fn(v); };
+    const onData = c => {
+      if (done) return;
       const buf = typeof c === 'string' ? Buffer.from(c) : c;
       size += buf.length;
-      if (size > MAX_BODY) { tooBig = true; chunks.length = 0; return; }
+      if (size > MAX_BODY) {
+        chunks.length = 0;
+        req.off('data', onData);
+        req.pause();
+        finish(resolve, null);
+        return;
+      }
       chunks.push(buf);
-    });
-    req.on('end', () => resolve(tooBig ? null : Buffer.concat(chunks).toString('utf8')));
-    req.on('error', reject);
+    };
+    req.on('data', onData);
+    req.on('end', () => finish(resolve, Buffer.concat(chunks).toString('utf8')));
+    req.on('error', err => finish(reject, err));
   });
 }
 
@@ -404,7 +412,7 @@ function promoQuote(p, t, input, pricing, q, monthKwh) {
 // para o mais caro.
 async function simulate({ req, res, headers }) {
   const body = await readBody(req);
-  if (body == null) return fail(res, 413, 'payload_too_large', `corpo > ${MAX_BODY} bytes`, headers);
+  if (body == null) return fail(res, 413, 'payload_too_large', `corpo > ${MAX_BODY} bytes`, { ...headers, connection: 'close' });
   const p = parseSimulate(body);
   if (!p.ok) return fail(res, 400, p.code, p.message, headers);
   const { kwh, now, region, omie, omieVazio, omieFora, omieCycles, useSpot, detail, monthKwh } = p.value;

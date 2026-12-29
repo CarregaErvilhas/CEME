@@ -39,6 +39,6 @@ jobs:
         e assina-o comentando neste pull request exatamente a frase abaixo.
         Só assinas uma vez.
       allsigned-comment: Todos os autores assinaram o CLA. Obrigado!
-      allowlist: FernandoMiguel,*[bot]
+      allowlist: FernandoMiguel,dependabot[bot]
       signatures-path: signatures/v1/cla.json
       branch: cla-signatures

@@ -18,6 +18,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       # Actions fixadas por SHA (a tag pode ser movida; o SHA não). O
       # Dependabot atualiza as duas coisas.
@@ -38,7 +39,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: backend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # O mesmo passo do build no Zerops, e a confirmação de que o que o site
       # vai servir é igual ao do kit.
@@ -57,6 +58,7 @@ jobs:
   # simulação. Os testes acima correm em SQLite.
   postgres:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:18
@@ -84,7 +86,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: backend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Brand files
         run: node scripts/brand.mjs

@@ -19,7 +19,12 @@ import { readFileSync } from 'node:fs';
 const FRONTEND = new URL('../../../frontend/', import.meta.url);
 const cache = new Map(); // `${file}|${lang}` -> { fills, title }
 
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const esc = s => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
 const noop = () => {};
 
 // Um elemento falso: aceita tudo o que os scripts lhe fazem e guarda, por id,
