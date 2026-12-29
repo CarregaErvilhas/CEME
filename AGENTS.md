@@ -49,3 +49,4 @@ There's no linter or formatter config. Without `DATABASE_URL` the DB is SQLite (
 - Third-party data (ERSE sheet dumps, OMIE files) never goes into the repo; `backend/seed/` and `backend/data/` are gitignored.
 
 Deeper references: `docs/00` (glossary of EV/energy terms, start here if the domain is new), `docs/02` (engine), `docs/03` (OMIE ingestion), `docs/04` (API/auth), `docs/06` (roadmap — only open work), `docs/07` (islands), `docs/08` (SQLite/Postgres), `docs/09` (OMIE stats page).
+- **Tests are scanned by CodeQL like product code**, and its findings there block the merge. Check a URL by parsing it (`new URL(x).host === 'example.com'`), never with `includes`/`startsWith` on a hostname; don't strip or match HTML tags with a regex (`<script>`, comments): assert on the exact string or use a parser.
