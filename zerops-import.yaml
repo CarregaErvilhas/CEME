@@ -24,8 +24,8 @@ services:
       cpuMode: SHARED
       minCpu: 1
       maxCpu: 2
-      minRam: 0.25
-      maxRam: 1
+      minRam: 0.5
+      maxRam: 0.5
       minDisk: 1
       maxDisk: 5
 
@@ -56,7 +56,7 @@ services:
     # tokens com a secret de dev. Gerado aqui (uma vez, no import) e depois
     # editável na GUI; nunca no repositório.
     envSecrets:
-      JWT_SECRET: <@generateRandomString(<32>)>
+      JWT_SECRET: <@generateRandomString(<64>)>
     # `zeropsYaml` vazio de propósito: a configuração de build/run vive no
     # zerops.yml do repositório (fonte única), e o import só cria o serviço.
     # O setup usado é o `api` (nome = hostname, por isso não é preciso

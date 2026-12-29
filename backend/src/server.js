@@ -18,7 +18,7 @@
 //   IEC:  imposto especial sobre a eletricidade;
 //   OMIE: o mercado grossista ibérico, de onde vem o preço dos indexados.
 import http from 'node:http';
-import { query, USE_PG } from './db.js';
+import { query, USE_PG, close as closeDb } from './db.js';
 import { boot } from './boot.js';
 import { json, fail, isLoopback } from './http/respond.js';
 import { servePage, indexNowSites } from './http/pages.js';
@@ -109,7 +109,31 @@ server.on('error', (e) => {
   }
   console.error('[ceme-v2] erro no servidor:', e);
 });
+server.requestTimeout = 15_000;
+server.headersTimeout = 10_000;
+
 server.listen(PORT, () => console.log(`ceme-v2 http://localhost:${PORT}/ db=${USE_PG ? 'postgresql' : 'sqlite'}`));
+
+let shuttingDown = false;
+function shutdown(sig) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[ceme-v2] ${sig} recebido — a encerrar…`);
+  const force = setTimeout(() => {
+    console.warn('[ceme-v2] tempo limite de encerramento esgotado — a forçar saída.');
+    process.exit(0);
+  }, 10_000);
+  force.unref?.();
+  server.close(async () => {
+    try { await closeDb(); }
+    catch (e) { console.error('[ceme-v2] erro ao fechar a BD:', e); }
+    clearTimeout(force);
+    process.exit(0);
+  });
+  server.closeIdleConnections?.();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
 // Depois de um deploy, avisa o IndexNow (vê http/indexnow.js), no máximo uma
 // vez a cada 6 h entre instâncias. Espera um minuto para o pod novo já estar

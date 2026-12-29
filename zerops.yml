@@ -12,7 +12,7 @@
 zerops:
   - setup: api
     build:
-      base: nodejs@24
+      base: alpine/nodejs@24
       # Os buildCommands correm em /build/source (= raiz do repo). `cd` num
       # buildCommand funciona (é um shell), mas encadear num `-` mantém o
       # resto do build no mesmo shell.
@@ -22,7 +22,7 @@ zerops:
         # Antes do `cd`: os itens partilham a shell. Sem o submódulo o build
         # falha e a versão anterior continua a servir.
         - node scripts/brand.mjs
-        - cd backend && npm ci
+        - cd backend && npm ci --omit=dev --ignore-scripts
       # Sem `cache:`: o `npm ci` apaga sempre o node_modules, por isso guardá-lo
       # não serve de nada. A cache HTTP do npm (~/.npm) é preservada sozinha.
       deployFiles:
@@ -58,8 +58,8 @@ zerops:
       # O `cocofree` só lê o código (que é do `zerops`) e só escreve em /tmp.
       # Vê infra.md, «Privilégios do processo».
       prepareCommands:
-        - sudo addgroup -S cocofree
-        - sudo adduser -S -D -H -s /sbin/nologin -G cocofree cocofree
+        - getent group cocofree >/dev/null || sudo addgroup -S cocofree
+        - id cocofree >/dev/null 2>&1 || sudo adduser -S -D -H -s /sbin/nologin -G cocofree cocofree
       # Schema, migrações e privilégios da role do runtime, com a role dona
       # (DATABASE_MIGRATE_URL), antes de a API arrancar. Caminho absoluto: não
       # depende de haver shell nem de um diretório de trabalho. Se falhar, o

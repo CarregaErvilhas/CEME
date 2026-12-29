@@ -138,6 +138,7 @@
   .grow{flex:1}
   label.fl{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:5px;font-weight:600}
   input,select{padding:10px 12px;border-radius:11px;border:1px solid var(--line);font-size:14px;background:var(--field);color:var(--ink);transition:border .15s,box-shadow .15s}
+  @media (pointer: coarse), (max-width: 640px){input,select{font-size:max(1rem,16px)}}
   input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(219,39,119,.2)}
   input:user-invalid{border-color:var(--no);box-shadow:0 0 0 3px rgba(185,28,28,.16)}
   .stale-box:not(:empty){position:sticky;top:8px;z-index:20;max-width:792px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);color:var(--ink);border:1px solid var(--no);border-radius:12px;padding:8px 12px;font-size:13px}
@@ -247,8 +248,9 @@
   .sum-tbl td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   .mg{margin-bottom:12px}
   .mg h4{font-size:13px;font-weight:700;margin:8px 0 4px;display:flex;align-items:center;gap:6px}
-  .mg .mi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px}
+  .mg .mi{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;font-weight:inherit;cursor:pointer;font-size:13px}
   .mg .mi:hover{background:var(--soft)}
+  .mg .mi:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
   .mg .mi .nm{flex:1;min-width:0}
   .mg .mi .meta{font-size:11px;color:var(--mut)}
   .mg .mi.fav{background:#fef9c3}
@@ -911,9 +913,13 @@ function vHome() {
     <div id="list">${listHtml(items)}</div>`;
 }
 const FM = { q: '', volt: '', pop: false, bundle: false, green: false };
-function renderFavModal() {
+function renderFavModal(focusId) {
   const box = document.getElementById('favModalList');
   if (!box) return;
+  const active = document.activeElement;
+  const keepId = focusId !== undefined
+    ? focusId
+    : (active && active.dataset && box.contains?.(active) ? active.dataset.id : null);
   const fav = favs();
   const q = deaccent(FM.q).toLowerCase();
   // A mesma lista do ranking e do comparador (dedupByRamal).
@@ -927,25 +933,31 @@ function renderFavModal() {
     const qs = groups[ceme].toSorted((a, b) => a.name.localeCompare(b.name, 'pt'));
     const color = safeBrand(qs[0].brand);
     return `<div class="mg"><h4><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${color}"></span>${esc(ceme)} <small style="color:var(--mut)">(${qs.length})</small></h4>` +
-      qs.map(tf => `<div class="mi ${fav.includes(tf.id)?'fav':''}" data-action="fav" data-id="${esc(tf.id)}"><span class="nm">${esc(tariffName(tf.name))}<br><span class="meta">${tf.kind==='INDEXED'?i18n('kIndexed'):i18n('kFixed')}${tf.bundle?' · '+i18n('tagBundle'):''}${tf.popular?' · '+i18n('tagPopular'):''}${tf.green?' · '+i18n('tagGreen'):''}</span></span><span>${fav.includes(tf.id)?'★':'☆'}</span></div>`).join('') +
+      qs.map(tf => `<button type="button" class="mi ${fav.includes(tf.id)?'fav':''}" data-action="fav" data-id="${esc(tf.id)}" aria-pressed="${fav.includes(tf.id)?'true':'false'}"><span class="nm">${esc(tariffName(tf.name))}<br><span class="meta">${tf.kind==='INDEXED'?i18n('kIndexed'):i18n('kFixed')}${tf.bundle?' · '+i18n('tagBundle'):''}${tf.popular?' · '+i18n('tagPopular'):''}${tf.green?' · '+i18n('tagGreen'):''}</span></span><span>${fav.includes(tf.id)?'★':'☆'}</span></button>`).join('') +
       `</div>`;
   }).join('') || `<div class="empty">${i18n('fmNoRes')}</div>`;
+  if (keepId && box.querySelectorAll) {
+    const btn = [...box.querySelectorAll('.mi[data-id]')].find(b => b.dataset.id === keepId);
+    btn?.focus?.();
+  }
 }
-function toggleFav(id) {
+function toggleFav(id, inModal) {
+  const active = document.activeElement;
+  const keepFocus = inModal ?? !!active?.closest?.('#favModalList');
   const f = favs(), i = f.indexOf(id);
   i >= 0 ? f.splice(i, 1) : f.push(id);
   try { localStorage.setItem('ceme:favs', JSON.stringify(f)); } catch (e) {} // idem modo privado
   saveS();
   route();
   const dlg = document.getElementById('favModal');
-  if (dlg && (dlg.open || dlg.classList.contains('on'))) renderFavModal();
+  if (dlg && (dlg.open || dlg.classList.contains('on'))) renderFavModal(keepFocus ? id : null);
 }
 
 // Cliques nos elementos que os templates desenham (cartões, modal de
 // favoritos, aviso de âmbito): cada um leva data-action, e data-id quando
 // precisa, e este listener único faz o resto.
 const ACTIONS = {
-  fav: el => toggleFav(el.dataset.id),
+  fav: el => toggleFav(el.dataset.id, !!el.closest?.('#favModalList')),
   scopeHint: () => document.getElementById('scopeBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
   scopeToggle: () => {
     S.scopeClosed = !S.scopeClosed;
@@ -1080,8 +1092,8 @@ async function loadQuarters(a, date) {
       </div>
       <small style="display:block;margin-top:6px">${i18n('eightCheap')} <b>${wins.join(' · ') || '—'}</b></small>
       <small style="display:block;margin-top:4px;color:${temFixo ? 'var(--ink)' : 'var(--mut)'}">${resumo}</small>
-      <div class="qwrap" role="region" tabindex="0" aria-labelledby="qHead" style="margin-top:8px"><table class="q"><tr><th>${i18n('thTime')}</th><th${temFixo ? ` title="${i18n('thCycTip')}"` : ''}>${i18n(temFixo ? 'thCyc' : 'period')}</th><th>${i18n('thOmie')}</th><th>${i18n('thIdx')}</th>${temFixo ? `<th>${i18n('thFix')}</th><th>${i18n('thWin')}</th>` : ''}</tr>
-      ${show.map(x => `<tr class="${x.winner === 'IDX' ? 'win-idx' : x.winner === 'FIX' ? 'win-fix' : ''}${x.cheap ? ' cheap' : ''}"><td>${esc(x.start)}–${esc(x.end)}${x.cheap ? ' ★' : ''}</td><td>${temFixo ? `${perShort(x.period)}·${perShort(x.fixPeriod || x.period)}` : perName(x.period)}</td><td>${x.omieMwh.toFixed(1)}</td><td class="p-idx">${x.price.toFixed(4)}</td>${temFixo ? `<td class="p-fix">${x.fixed == null ? '—' : x.fixed.toFixed(4)}</td><td class="w">${x.winner === 'IDX' ? i18n('winIdx') : x.winner === 'FIX' ? i18n('winFix') : x.winner === 'EQ' ? i18n('winEq') : '—'}</td>` : ''}</tr>`).join('')}
+      <div class="qwrap" role="region" tabindex="0" aria-labelledby="qHead" style="margin-top:8px"><table class="q"><thead><tr><th scope="col">${i18n('thTime')}</th><th scope="col"${temFixo ? ` title="${i18n('thCycTip')}"` : ''}>${i18n(temFixo ? 'thCyc' : 'period')}</th><th scope="col">${i18n('thOmie')}</th><th scope="col">${i18n('thIdx')}</th>${temFixo ? `<th scope="col">${i18n('thFix')}</th><th scope="col">${i18n('thWin')}</th>` : ''}</tr></thead>
+      <tbody>${show.map(x => `<tr class="${x.winner === 'IDX' ? 'win-idx' : x.winner === 'FIX' ? 'win-fix' : ''}${x.cheap ? ' cheap' : ''}"><td>${esc(x.start)}–${esc(x.end)}${x.cheap ? ' ★' : ''}</td><td>${temFixo ? `${perShort(x.period)}·${perShort(x.fixPeriod || x.period)}` : perName(x.period)}</td><td>${x.omieMwh.toFixed(1)}</td><td class="p-idx">${x.price.toFixed(4)}</td>${temFixo ? `<td class="p-fix">${x.fixed == null ? '—' : x.fixed.toFixed(4)}</td><td class="w">${x.winner === 'IDX' ? i18n('winIdx') : x.winner === 'FIX' ? i18n('winFix') : x.winner === 'EQ' ? i18n('winEq') : '—'}</td>` : ''}</tr>`).join('')}</tbody>
       </table></div>
       ${temFixo ? `<small style="display:block;margin-top:6px">${i18n('qCompareNote')}</small>` : ''}</div>`;
     document.getElementById('qTime').onclick = () => { window._qOrder = 'time'; loadQuarters(a, q.date); };
@@ -1342,7 +1354,7 @@ async function init() {
     // outra vez (em vez de uma página em branco).
     setLang(initialLang(), false);
     const app = document.getElementById('app');
-    if (app) app.innerHTML = `<div class="card"><b>${i18n('bootFail')}</b><p>${i18n('bootFailWhy')}</p><button data-action="reload">${i18n('retry')}</button></div>`;
+    if (app) app.innerHTML = `<div class="card" role="alert"><b>${i18n('bootFail')}</b><p>${i18n('bootFailWhy')}</p><button type="button" data-action="reload">${i18n('retry')}</button></div>`;
     return;
   }
   route();           // pinta já

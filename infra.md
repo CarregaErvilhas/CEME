@@ -36,7 +36,7 @@ A configuração do runtime está em `zerops.yml`; a criação dos serviços em 
 
 Todos os serviços estão na mesma rede privada do projeto. O `api` chega ao `db` pelo nome interno (`db`), com duas ligações: `DATABASE_APP_URL` (a role `ceme_app`, só DML, a do processo da API) e `DATABASE_MIGRATE_URL` (a role dona, só nos `initCommands`). Vê «Privilégios da base de dados».
 
-Para criares os serviços de raiz: `zcli project service-import zerops-import.yaml -P <project-id>`. O `JWT_SECRET` do `api` é gerado nesse import (`<@generateRandomString(<32>)>`, precisa de `#yamlPreprocessor=on`).
+Para criares os serviços de raiz: `zcli project service-import zerops-import.yaml -P <project-id>`. O `JWT_SECRET` do `api` é gerado nesse import (`<@generateRandomString(<64>)>`, precisa de `#yamlPreprocessor=on`).
 
 Deploy à mão, só em último recurso: `zcli push api --setup api` na raiz do repo (vê a secção 4 para o deploy normal). O `zcli push` usa `git archive`, por isso faz commit antes de fazer push. O `git archive` não leva submódulos e o build falha sem o `brand/`: faz o push de um clone limpo com os submódulos (`git clone --recurse-submodules`), com `--no-git`.
 
@@ -45,15 +45,28 @@ Deploy à mão, só em último recurso: `zcli push api --setup api` na raiz do r
 | Serviço | mínimo | máximo | containers |
 |---|---|---|---|
 | `api` | 1 CPU / 0,25 GB / 1 GB disco | 2 CPU / 1 GB / 5 GB | 1 a 2 |
-| `db` | 1 CPU / 0,25 GB / 1 GB disco | 2 CPU / 1 GB / 5 GB | 1 (`single`) |
+| `db` | 1 CPU / 0,5 GB / 1 GB disco | 2 CPU / 0,5 GB / 5 GB | 1 (`single`) |
 
-Todos em `SHARED`, `startCpuCoreCount: 1`. Os máximos estão fixados por API (`PUT /service-stack/{id}/autoscaling`) porque, sem isso, o `db` herda um teto de 8 vCPU / 48 GB / 250 GB. Paga-se pelo uso, mas o disco nunca encolhe.
+Todos em `SHARED`, `startCpuCoreCount: 1`. Os máximos estão fixados por API (`PUT /service-stack/{id}/autoscaling`) porque, sem isso, o `db` herda um teto de 8 vCPU / 48 GB / 250 GB (e a RAM do `db` fica fixa em 0,5 GB). Paga-se pelo uso, mas o disco nunca encolhe.
+
+Para `api`:
 
 ```json
 { "customAutoscaling": { "verticalAutoscaling": {
   "cpuMode": "SHARED",
   "maxResource": { "cpuCoreCount": 2, "memoryGBytes": 1, "diskGBytes": 5 },
   "minResource": { "cpuCoreCount": 1, "memoryGBytes": 0.25, "diskGBytes": 1 },
+  "minFreeResource": { "cpuCoreCount": 0.1, "cpuCorePercent": 0, "memoryGBytes": 0.125, "memoryPercent": 0 },
+  "startCpuCoreCount": 1, "swapEnabled": true } } }
+```
+
+Para `db`:
+
+```json
+{ "customAutoscaling": { "verticalAutoscaling": {
+  "cpuMode": "SHARED",
+  "maxResource": { "cpuCoreCount": 2, "memoryGBytes": 0.5, "diskGBytes": 5 },
+  "minResource": { "cpuCoreCount": 1, "memoryGBytes": 0.5, "diskGBytes": 1 },
   "minFreeResource": { "cpuCoreCount": 0.1, "cpuCorePercent": 0, "memoryGBytes": 0.125, "memoryPercent": 0 },
   "startCpuCoreCount": 1, "swapEnabled": true } } }
 ```
@@ -253,7 +266,7 @@ O backup automático do Zerops é a segunda rede, não a primeira: confirma na c
    zcli project service-import db-only.yaml -P <project-id>
    ```
 
-Depois confirma os limites de recursos (`GET /service-stack/{id}`, «Recursos» acima): se o `customAutoscaling` vier `null`, fixa-os com o `PUT` dessa secção.
+Depois confirma os limites de recursos (`GET /service-stack/{id}`, «Recursos» acima): se o `customAutoscaling` vier `null`, fixa-os com o payload de `db` no `PUT` dessa secção.
 
 6. **Repor os dados** no serviço novo (o `connectionString` é outro):
 

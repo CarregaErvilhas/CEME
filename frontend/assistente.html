@@ -168,7 +168,8 @@ h1 { font-size: 24px; line-height: 1.25; font-weight: 500; letter-spacing: -.01e
 .field-label { font-size: 13px; color: var(--mute); margin: 30px 0 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); font-size: 14px; }
-.chip[aria-pressed="true"] { border-color: var(--charge); background: var(--soft); font-weight: 600; }
+.chip[aria-pressed="true"], .chip.is-active { border-color: var(--charge); background: var(--soft); font-weight: 600; }
+@media (pointer: coarse) { .chip, .summary .chip { min-height: 44px; } }
 /* 16px: abaixo disto o Safari do iOS faz zoom ao focar e não desfaz. */
 .chip input { width: 46px; font-size: 16px; border: 0; background: none; outline: none; padding: 0; -moz-appearance: textfield; }
 .chip input::-webkit-inner-spin-button { -webkit-appearance: none; }
@@ -421,17 +422,17 @@ function header(step) {
   const i = STEPS.indexOf(step);
   const left = step === 'landing'
     ? '<a class="home" href="#/"><img src="/icon-32.png?v=3" srcset="/icon-32.png?v=3 1x, /icon-64.png?v=3 2x, /icon-96.png?v=3 3x" alt="" width="28" height="28">CEME</a>'
-    : `<button class="iconbtn back" data-act="back" aria-label="${t('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+    : `<button type="button" class="iconbtn back" data-act="back" aria-label="${t('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>`;
   const mid = i >= 0 ? `<div class="progress" aria-label="${i + 1} / 3">${STEPS.map((_, j) => `<i class="${j <= i ? 'on' : ''}" aria-current="${j === i ? 'step' : 'false'}"></i>`).join('')}</div>` : '';
   const pref = window.CEME_THEME ? window.CEME_THEME.pref() : themePref();
   const tKey = pref === 'dark' ? 'themeDark' : pref === 'light' ? 'themeLight' : 'themeAuto';
   const tIco = pref === 'dark' ? MOON : pref === 'light' ? SUN : AUTO_ICO;
   document.getElementById('top').innerHTML = `${left}${mid}<span class="spacer"></span>
-    <div class="lang">${['pt', 'en'].map(l => `<button data-lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join('')}</div>
-    <button class="iconbtn" id="themeBtn" data-act="theme" title="${t(tKey)}" aria-label="${t(tKey)}" data-theme-state="${pref || 'auto'}">${tIco}</button>`;
+    <div class="lang">${['pt', 'en'].map(l => `<button type="button" data-lang="${l}" aria-pressed="${l === LANG}">${l.toUpperCase()}</button>`).join('')}</div>
+    <button type="button" class="iconbtn" id="themeBtn" data-act="theme" title="${t(tKey)}" aria-label="${t(tKey)}" data-theme-state="${pref || 'auto'}">${tIco}</button>`;
   if (window.CEME_THEME) window.CEME_THEME.paint();
 }
-const nextBtn = (go, label) => `<div class="foot"><button class="next" data-go="${go}">${label || t('next')} ${ARROW}</button></div>`;
+const nextBtn = (go, label) => `<div class="foot"><button type="button" class="next" data-go="${go}">${label || t('next')} ${ARROW}</button></div>`;
 
 /* ---------- ecrãs ---------- */
 function vLanding() {
@@ -439,12 +440,12 @@ function vLanding() {
     ${SCENE}
     <h1>${t('h1')}</h1>
     <p class="lede">${t('lede')}</p>
-    <button class="btn" data-go="onde">${t('start')} ${ARROW}</button>
+    <button type="button" class="btn" data-go="onde">${t('start')} ${ARROW}</button>
     <p class="small">${t('community')} ${t('footLicense')}<br><a href="/simulador">${t('fullSim')}</a> · <a href="/sobre">${t('navSobre')}</a> · <a href="/contactos">${t('navContactos')}</a> · <a href="/privacidade">${t('navPriv')}</a> · <a href="/condicoes">${t('navTerms')}</a> · <a href="${t('licenseUrl')}" target="_blank" rel="noopener">${t('navLicensing')}</a><span class="install-sep"> · </span><button class="linkbtn" type="button" data-install-open>${t('installOpen')}</button><br>${t('footSister')}</p>
   </section>`;
 }
 function vWhere() {
-  const tile = k => `<button class="tile ${k === 'CONT' ? 'cont' : ''}" data-region="${k}" aria-pressed="${P.region === k}">
+  const tile = k => `<button type="button" class="tile ${k === 'CONT' ? 'cont' : ''}" data-region="${k}" aria-pressed="${P.region === k}">
       ${mapSvg(k, k === 'CONT' ? 120 : 140, k === 'CONT' ? 220 : 80)}
       <span class="name">${REGIONS[k][LANG].curto}</span><span class="sub">${REGIONS[k][LANG].iva}</span></button>`;
   return `<section class="screen">
@@ -469,14 +470,14 @@ function vHow() {
     <div class="batt-scale num"><span>0%</span><span>50%</span><span>100%</span></div>
     <div class="legend"><span><i style="background:var(--have)"></i>${t('have')}</span><span><i style="background:var(--charge)"></i>${t('add')}</span></div>
     <div class="field-label">${t('cap')}</div>
-    <div class="chips">${caps.map(c => `<button class="chip" data-cap="${c}" aria-pressed="${!P.capOther && P.cap === c}">${c} kWh</button>`).join('')}
-      <label class="chip" aria-pressed="${P.capOther}"><input id="capOther" type="number" inputmode="decimal" min="5" max="250" placeholder="${t('other')}" value="${P.capOther ? P.cap : ''}" aria-label="${t('cap')}"> kWh</label></div>
+    <div class="chips">${caps.map(c => `<button type="button" class="chip" data-cap="${c}" aria-pressed="${!P.capOther && P.cap === c}">${c} kWh</button>`).join('')}
+      <label class="chip${P.capOther ? ' is-active' : ''}"><input id="capOther" type="number" inputmode="decimal" min="5" max="250" placeholder="${t('other')}" value="${P.capOther ? P.cap : ''}" aria-label="${t('cap')}"> kWh</label></div>
     <p class="hint">${t('capHint')}</p>
     ${nextBtn('quando')}
   </section>`;
 }
 function vWhen() {
-  const opt = (k, sub) => `<button class="when" data-when="${k}" aria-pressed="${P.when === k}">${ICON[k]}<span class="name">${t(k === 'custom' ? 'pick' : k)}</span><span class="sub num">${sub}</span></button>`;
+  const opt = (k, sub) => `<button type="button" class="when" data-when="${k}" aria-pressed="${P.when === k}">${ICON[k]}<span class="name">${t(k === 'custom' ? 'pick' : k)}</span><span class="sub num">${sub}</span></button>`;
   const def = P.custom || (() => { const p = zparts(new Date(), TZ[P.region]); const z = n => String(n).padStart(2, '0'); return `${p.y}-${z(p.m)}-${z(p.d)}T${z(p.h)}:${z(p.mi)}`; })();
   const field = P.when === 'tonight' ? `<label for="startT">${t('startsAt')}</label><input type="time" id="startT" value="${P.tTonight}">`
     : P.when === 'tomorrow' ? `<label for="startT">${t('startsAt')}</label><input type="time" id="startT" value="${P.tTomorrow}">`
@@ -513,12 +514,12 @@ async function load() {
 }
 function vResults() {
   const summary = `<div class="summary">
-    <button class="chip num" data-go="quanto">${dec(kwh())} kWh</button>
-    <button class="chip" data-go="onde">${REGIONS[P.region][LANG].curto}</button>
-    <button class="chip" data-go="quando">${esc(whenLabel())}</button></div>`;
-  const foot = `<div class="foot"><button class="btn wide" data-act="restart">${t('restart')}</button></div>`;
+    <button type="button" class="chip num" data-go="quanto">${dec(kwh())} kWh</button>
+    <button type="button" class="chip" data-go="onde">${REGIONS[P.region][LANG].curto}</button>
+    <button type="button" class="chip" data-go="quando">${esc(whenLabel())}</button></div>`;
+  const foot = `<div class="foot"><button type="button" class="btn wide" data-act="restart">${t('restart')}</button></div>`;
   if (LOADING || !LAST && !FAILED) return `<section class="screen">${summary}<div class="loading"><div><div class="bar"><i></i></div>${t('calc')}</div></div>${foot}</section>`;
-  if (FAILED) return `<section class="screen">${summary}<p class="empty">${t('err')}</p><button class="btn wide" data-act="retry">${t('retry')}</button>${foot}</section>`;
+  if (FAILED) return `<section class="screen">${summary}<p class="empty">${t('err')}</p><button type="button" class="btn wide" data-act="retry">${t('retry')}</button>${foot}</section>`;
   const items = LAST.filter(r => (!P.nobundle || !r.bundle) && (!P.green || r.green) && (!P.popular || r.popular));
   const tags = r => `${r.popular ? `<span class="tag">${t('tagPopular')}</span>` : ''}${r.bundle ? `<span class="tag">${t('tagBundle')}</span>` : ''}${r.green ? `<span class="tag">${t('tagGreen')}</span>` : ''}${r.notes ? `<span class="tag" title="${esc(t('noteACDC'))}">${t('acOnly')}</span>` : ''}${!((',' + (r.avail || 'CONT') + ',').includes(',' + P.region + ',')) ? `<span class="tag">${t('soldIn', { r: esc(r.avail) })}</span>` : ''}${r.billing === 'MEDIA_SESSAO' ? `<span class="tag" title="${t('sessionTip')}">${t('tagSession')}</span>` : ''}`;
   const price = r => `${r.estimated ? '~' : ''}${eur(r.totalEur)}`;
@@ -541,13 +542,13 @@ function vResults() {
     ${bestHtml}
     <div class="list-head"><h2>${t('others')}</h2></div>
     <div class="filters">
-      <button class="chip" data-filter="popular" aria-pressed="${P.popular}">${t('fPopular')}</button>
-      <button class="chip" data-filter="nobundle" aria-pressed="${P.nobundle}">${t('fNoBundle')}</button>
-      <button class="chip" data-filter="green" aria-pressed="${P.green}">${t('fGreen')}</button></div>
+      <button type="button" class="chip" data-filter="popular" aria-pressed="${P.popular}">${t('fPopular')}</button>
+      <button type="button" class="chip" data-filter="nobundle" aria-pressed="${P.nobundle}">${t('fNoBundle')}</button>
+      <button type="button" class="chip" data-filter="green" aria-pressed="${P.green}">${t('fGreen')}</button></div>
     ${items.length ? `<ul class="rows">${shown.map((r, i) => `<li class="row"><span class="rank num">${i + 2}</span>${brand(r)}
         <div class="who"><div class="co">${esc(r.ceme)}</div><div class="tf">${esc(r.name)}</div>${tags(r)}</div>
         <div class="p num">${price(r)}<small>${eur(r.totalEur / kwh())}/kWh</small></div></li>`).join('')}</ul>
-      ${!P.all && rest.length > shown.length ? `<button class="btn wide more" data-act="all">${t('showAll', { n: items.length })}</button>` : ''}`
+      ${!P.all && rest.length > shown.length ? `<button type="button" class="btn wide more" data-act="all">${t('showAll', { n: items.length })}</button>` : ''}`
       : `<p class="empty">${t('none')}</p>`}
     ${sessionNote}${acNote}
     <a class="go-full" href="${esc(fullHref())}"><div><b>${t('fullH')}</b><span>${t('fullP')}</span></div><span class="go-arr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
@@ -641,7 +642,7 @@ function bindBattery() {
     const v = +other.value;
     if (v >= 5 && v <= 250) { P.cap = v; P.capOther = true; }
     document.querySelectorAll('[data-cap]').forEach(x => x.setAttribute('aria-pressed', 'false'));
-    other.closest('.chip').setAttribute('aria-pressed', 'true');
+    other.closest('.chip').classList.add('is-active');
     paint();
   };
 }
