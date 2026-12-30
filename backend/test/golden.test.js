@@ -243,8 +243,8 @@ describe('cobertura do seed', () => {
   it('TAR nova a 1 de janeiro: muda quem a cobra por cima, com a energia da véspera; os outros não', async () => {
     const db = await seeded();
     const price = (id, day, region) => quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`), region }).price;
-    assert.deepEqual(price('evio-bt-evio', '2026-12-31'), { VAZIO: 0.1956, FORA_VAZIO: 0.2882 });
-    assert.deepEqual(price('evio-bt-evio', '2027-01-01'), { VAZIO: 0.1942, FORA_VAZIO: 0.2587 });
+    assert.deepEqual(price('ezu-bt-tarifrioceme', '2026-12-31'), { VAZIO: 0.1766, FORA_VAZIO: 0.2692 });
+    assert.deepEqual(price('ezu-bt-tarifrioceme', '2027-01-01'), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
     // miio: parte da energia de 01/12 (0,27), não da de outubro.
     assert.deepEqual(price('miio-mt-miiobihor', '2027-01-01'), { VAZIO: 0.2849, FORA_VAZIO: 0.3276 });
     // Enable: as ilhas têm energia própria e a mesma TAR.
@@ -297,6 +297,32 @@ describe('cobertura do seed', () => {
       assert.equal(act(id, '2026-12-31'), 0.11, id);
       assert.equal(act(id, '2027-01-01'), 0.052, id);
     }
+  });
+
+  it('EVIO, Go.Charge, Hyundai Blue e ACP: a energia nova começa a 01/01/2027, e a ativação não muda', async () => {
+    const db = await seeded();
+    const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
+    const EVIO = {
+      bt: [{ VAZIO: 0.1956, FORA_VAZIO: 0.2882 }, { VAZIO: 0.2042, FORA_VAZIO: 0.2687 }],
+      mt: [{ VAZIO: 0.1847, FORA_VAZIO: 0.2502 }, { VAZIO: 0.1939, FORA_VAZIO: 0.2366 }],
+    };
+    const SOCIO = {
+      bt: [{ VAZIO: 0.1772, FORA_VAZIO: 0.2698 }, { VAZIO: 0.1852, FORA_VAZIO: 0.2497 }],
+      mt: [{ VAZIO: 0.1663, FORA_VAZIO: 0.2318 }, { VAZIO: 0.1749, FORA_VAZIO: 0.2176 }],
+    };
+    for (const [ceme, name, prices, act] of [
+      ['evio', 'evio', EVIO, 0.15], ['evio', 'gochargeby', EVIO, 0.1572], ['evio', 'hyundaiblue', EVIO, 0.1572],
+      ['acp', 'acpelectricb', SOCIO, 0.15], ['acp', 'acpelectricb-2', EVIO, 0.15],
+    ]) {
+      for (const v of ['bt', 'mt']) {
+        const id = `${ceme}-${v}-${name}`;
+        assert.deepEqual(on(id, '2026-12-31'), [prices[v][0], act], id);
+        assert.deepEqual(on(id, '2027-01-01'), [prices[v][1], act], id);
+      }
+    }
+    // A EVIO anuncia até −6,74 % em fora de vazio: é a BT, com o IEC.
+    const [before, after] = EVIO.bt.map(p => p.FORA_VAZIO + 0.001);
+    assert.equal(+((1 - after / before) * 100).toFixed(2), 6.74);
   });
 
   it('EGME nova a 1 de janeiro: passa para ela quem cobrava a do ano anterior; os outros ficam', async () => {
@@ -367,7 +393,7 @@ describe('cobertura do seed', () => {
   });
 
   it('um tarifário fechado à mão não reabre com a TAR nova', async () => {
-    const id = 'evio-bt-evio', JAN = '2027-01-01';
+    const id = 'ezu-bt-tarifrioceme', JAN = '2027-01-01';
     const jan = (db) => db.prepare('SELECT valid_to FROM tariff_version WHERE tariff_id = ? AND valid_from = ?').get(id, JAN);
     const close = (db, end) => db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run(end, id, PRICES_VERIFIED_ON);
     const dropJan = (db) => db.exec(`DELETE FROM price_component WHERE tariff_version_id IN (SELECT id FROM tariff_version WHERE tariff_id = '${id}' AND valid_from = '${JAN}');
@@ -395,7 +421,7 @@ describe('cobertura do seed', () => {
   });
 
   it('uma mudança em PRICE_CHANGES no dia da TAR nova reabre um tarifário fechado à mão', async () => {
-    const id = 'evio-bt-evio', JAN = '2027-01-01';
+    const id = 'ezu-bt-tarifrioceme', JAN = '2027-01-01';
     const db = await seeded();
     db.prepare('UPDATE tariff_version SET valid_to = ? WHERE tariff_id = ? AND valid_from = ?').run('2026-12-20', id, PRICES_VERIFIED_ON);
     await reseed(db);

@@ -315,12 +315,14 @@ const enableChange = (from, energy, islands, tarV, tarFV) => {
 // EDP: um preço final, já com a TAR de 2027, e a EGME de 2027.
 const edpChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 const edpBiChange = (vazio, fora) => [{ from: '2027-01-01', prices: { VAZIO: vazio, FORA_VAZIO: fora }, act: 0.052 }];
-// Atlante: a energia nova, com a TAR (lida de db/tar.js, para uma correção lá
-// chegar aqui) e a EGME de 2027.
-const atlanteChange = (energy, voltage) => {
+// Uma energia nova a 01/01, com a TAR de 2027 por cima (lida de db/tar.js,
+// para uma correção lá chegar aqui).
+const energy2027 = (energy, voltage) => {
   const tar = TAR.find(t => t.valid_from === '2027-01-01').prices[voltage];
-  return priceChange('2027-01-01', energy, tar.VAZIO, tar.FORA_VAZIO).map(c => ({ ...c, act: 0.052 }));
+  return priceChange('2027-01-01', energy, tar.VAZIO, tar.FORA_VAZIO);
 };
+// Atlante: a energia nova e a EGME de 2027.
+const atlanteChange = (energy, voltage) => energy2027(energy, voltage).map(c => ({ ...c, act: 0.052 }));
 // MEO Energia: o mesmo preço final, já com a TAR, e a EGME de 2027.
 const meoChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 export const PRICE_CHANGES = {
@@ -357,6 +359,23 @@ export const PRICE_CHANGES = {
   'atlante-mt-myatlanteac': atlanteChange(0.15, 'MT'),
   'atlante-bt-myatlantebus': atlanteChange(0.13, 'BT'),
   'atlante-mt-myatlantebus': atlanteChange(0.13, 'MT'),
+  // EVIO: a energia passa de 0,169 a 0,179 €/kWh a 01/01, com a TAR de 2027
+  // por cima (comunicação da EVIO aos clientes, 29/12/2026: vale para todos
+  // menos a gestão de frota). O Go.Charge e o Hyundai Blue usam o preço da
+  // EVIO. A comunicação não fala da ativação: fica a de TARIFFS.
+  'evio-bt-evio': energy2027(0.179, 'BT'),
+  'evio-mt-evio': energy2027(0.179, 'MT'),
+  'evio-bt-gochargeby': energy2027(0.179, 'BT'),
+  'evio-mt-gochargeby': energy2027(0.179, 'MT'),
+  'evio-bt-hyundaiblue': energy2027(0.179, 'BT'),
+  'evio-mt-hyundaiblue': energy2027(0.179, 'MT'),
+  // ACP Electric (by EVIO): a energia passa a 0,160 €/kWh para os sócios e a
+  // 0,179 para os não sócios a 01/01 (comunicação do ACP, 30/12/2026). Também
+  // não fala da ativação.
+  'acp-bt-acpelectricb': energy2027(0.160, 'BT'),
+  'acp-mt-acpelectricb': energy2027(0.160, 'MT'),
+  'acp-bt-acpelectricb-2': energy2027(0.179, 'BT'),
+  'acp-mt-acpelectricb-2': energy2027(0.179, 'MT'),
   // EDP Charge: os preços de referência sobem 9,3 % a 01/01, já com a TAR, e
   // a EGME passa a 0,0520 €. Simples 0,2927 €/kWh (comunicação da EDP
   // Comercial aos clientes do cartão, 18/12/2026); bi-horário 0,2106 no vazio
