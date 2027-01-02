@@ -131,9 +131,10 @@ CREATE TABLE IF NOT EXISTS promo (
   new_customers INTEGER DEFAULT 0, max_hours INTEGER,
   regions TEXT NOT NULL DEFAULT 'CONT',
   source_url TEXT NOT NULL, checked_on TEXT NOT NULL,
-  CHECK ((target IN ('ENERGIA','FINAL','OPC_FIXO') AND eur_kwh > 0 AND pct IS NULL AND free_kwh IS NULL)
-      OR (target = 'OPC' AND pct > 0 AND pct <= 100 AND eur_kwh IS NULL AND free_kwh IS NULL)
-      OR (target = 'KWH_GRATIS' AND free_kwh > 0 AND eur_kwh IS NULL AND pct IS NULL))
+  -- O IS NOT NULL faz falta: um CHECK que dá NULL passa.
+  CHECK ((target IN ('ENERGIA','FINAL','OPC_FIXO') AND eur_kwh IS NOT NULL AND eur_kwh > 0 AND pct IS NULL AND free_kwh IS NULL)
+      OR (target = 'OPC' AND pct IS NOT NULL AND pct > 0 AND pct <= 100 AND eur_kwh IS NULL AND free_kwh IS NULL)
+      OR (target = 'KWH_GRATIS' AND free_kwh IS NOT NULL AND free_kwh > 0 AND eur_kwh IS NULL AND pct IS NULL))
 );
 
 -- TAR (Tarifas de Acesso às Redes): o que se paga pelo uso da rede elétrica,

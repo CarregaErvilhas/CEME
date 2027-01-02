@@ -149,6 +149,9 @@ describe('migração: os target de promo', () => {
     assert.deepEqual(await migratePromoChecks(), [], 'idempotente');
     await insert('nova', 'OPC_FIXO', 0.2, null);
     await assert.rejects(insert('ma', 'OPC_FIXO', null, 45), /CHECK/);
+    for (const target of ['OPC_FIXO', 'OPC', 'FINAL', 'KWH_GRATIS']) {
+      await assert.rejects(insert('vazia', target, null, null), /CHECK/, `${target} sem valor nenhum`);
+    }
     assert.deepEqual((await query('SELECT id, pct FROM promo ORDER BY id')).map(r => [r.id, r.pct]), [['nova', null], ['velha', 45]]);
     await run('DELETE FROM promo');
     await run("DELETE FROM ceme WHERE id = 'x'");
