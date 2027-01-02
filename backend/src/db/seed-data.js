@@ -391,8 +391,9 @@ export const PRICE_CHANGES = {
   // a EGME passa a 0,0520 €. Simples 0,2927 €/kWh (comunicação da EDP
   // Comercial aos clientes do cartão, 18/12/2026); bi-horário 0,2106 no vazio
   // e 0,3089 fora dele (outra comunicação da EDP, vista a 21/12/2026). Os
-  // descontos mantêm-se, sobre a referência nova. Não há preço de 2027
-  // publicado para a frota, que fica com o de 2026.
+  // descontos mantêm-se, sobre a referência nova. A frota não
+  // tem preço publicado: segue a mesma referência, como em 2026, com os −20 %
+  // dos clientes de energia.
   'edp-bt-cartoedp': edpChange(0.2927),
   'edp-mt-cartoedp': edpChange(0.2927),
   'edp-bt-cartoedp-2': edpChange(0.2635), // −10 %
@@ -411,6 +412,14 @@ export const PRICE_CHANGES = {
   'edp-mt-cartoedp-10': edpBiChange(0.1685, 0.2471),
   'edp-bt-cartoedp-11': edpBiChange(0.1475, 0.2163), // −30 %
   'edp-mt-cartoedp-11': edpBiChange(0.1475, 0.2163),
+  'edp-bt-cartoedp-6': edpChange(0.2927), // frota
+  'edp-mt-cartoedp-6': edpChange(0.2927),
+  'edp-bt-cartoedp-7': edpChange(0.2342), // frota, −20 %
+  'edp-mt-cartoedp-7': edpChange(0.2342),
+  'edp-bt-cartoedp-13': edpBiChange(0.2106, 0.3089), // frota
+  'edp-mt-cartoedp-13': edpBiChange(0.2106, 0.3089),
+  'edp-bt-cartoedp-14': edpBiChange(0.1685, 0.2471), // frota, −20 %
+  'edp-mt-cartoedp-14': edpBiChange(0.1685, 0.2471),
   // MEO Energia (tarifa fixa): os preços mantêm-se em 2027 e só a EGME passa a
   // 0,0520 € (comunicação da MEO Energia aos clientes, «Mobilidade Condições
   // 2027»). O dinâmico e o dos colaboradores não estão na tabela: ficam como

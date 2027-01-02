@@ -393,9 +393,11 @@ describe('cobertura do seed', () => {
         assert.deepEqual(on(id, '2027-01-01'), [prices(after), 0.052], id);
       }
     }
-    // Sem preço de 2027 publicado: na frota só muda a EGME.
-    for (const id of ['edp-bt-cartoedp-6', 'edp-bt-cartoedp-13']) {
-      assert.deepEqual(on(id, '2027-01-01'), [on(id, '2026-12-31')[0], 0.052], id);
+    // A frota segue a referência dos particulares, antes e depois.
+    for (const [fleet, same] of [['-6', ''], ['-7', '-3'], ['-13', '-8'], ['-14', '-10']]) {
+      for (const v of ['bt', 'mt']) for (const day of ['2026-12-31', '2027-01-01']) {
+        assert.deepEqual(on(`edp-${v}-cartoedp${fleet}`, day), on(`edp-${v}-cartoedp${same}`, day), `frota ${v}${fleet} a ${day}`);
+      }
     }
   });
 
