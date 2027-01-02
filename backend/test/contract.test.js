@@ -98,10 +98,10 @@ describe('contrato do /v1/simulate', () => {
       for (const k of ['id', 'target', 'from']) assert.equal(typeof p[k], 'string', `${p.id}.${k}`);
       // network null: vale em qualquer posto MOBI.E (ex.: kWh grátis).
       assert.ok(p.network === null || typeof p.network === 'string', `${p.id}.network`);
-      assert.ok(['ENERGIA', 'FINAL', 'OPC', 'KWH_GRATIS'].includes(p.target), `${p.id}: target ${p.target}`);
+      assert.ok(['ENERGIA', 'FINAL', 'OPC', 'OPC_FIXO', 'KWH_GRATIS'].includes(p.target), `${p.id}: target ${p.target}`);
       assert.equal(typeof p.newCustomers, 'boolean');
-      // ENERGIA, FINAL e KWH_GRATIS trazem o total já cotado; OPC não.
-      if (p.target !== 'OPC') assert.equal(typeof p.totalEur, 'number', `${p.id}.totalEur`);
+      // ENERGIA, FINAL e KWH_GRATIS trazem o total já cotado; OPC e OPC_FIXO não.
+      if (!p.target.startsWith('OPC')) assert.equal(typeof p.totalEur, 'number', `${p.id}.totalEur`);
     }
   });
 

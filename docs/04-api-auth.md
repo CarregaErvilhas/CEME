@@ -180,6 +180,7 @@ Os indexados que o CEME fatura pela média do OMIE da sessão trazem `billing: "
 - `promos` (só nos tarifários que as têm nesse dia e região): as promoções do CEME, quase sempre numa **rede de postos** (`network`: Powerdot, EDP…; `null` = qualquer posto MOBI.E). O simulador não sabe em que posto carregas, por isso uma promoção nunca muda o `totalEur`: vai à parte, e quem sabe o posto escolhe as da rede certa. Cada uma traz os campos de `GET /v1/promos` e, conforme o `target`:
 - `"ENERGIA"`: `totalEur` com o desconto (o mesmo carregamento, com `eurKwh` a menos no preço final de cada fatia, antes de IEC, EGME e IVA). Como o do tarifário, sem OPC;
 - `"OPC"`: só `pct`, o desconto na taxa do operador, que este simulador não cota;
+- `"OPC_FIXO"`: só `eurKwh`, o que a taxa do operador passa a custar por kWh (antes de IVA), em vez de toda a taxa que o posto publica (ativação, kWh e tempo). Quem conhece a taxa do posto compara o custo total dela nesse carregamento com kWh × `eurKwh` e fica com o mais baixo;
 - `"FINAL"`: `totalEur` = kWh × `eurKwh`, o carregamento **todo** (CEME, OPC, taxas e IVA), arredondado para cima ao cêntimo;
 - `"KWH_GRATIS"`: os primeiros `freeKwh` de cada mês civil não pagam energia nem TAR (o IEC, a ativação e o IVA pagam-se). `freeKwhLeft` é o que ainda sobra deles e `totalEur` o CEME com esses kWh grátis no início do carregamento. O simulador não guarda nada sobre ninguém: quem chama diz quanto já carregou este mês em `monthKwh` (`{ "id do tarifário": kWh }`, até 100 entradas, senão `400 bad_month_kwh`). Sem entrada para o tarifário, conta-se o mês todo por gastar e `monthKwhKnown` vem `false`.
 
@@ -188,7 +189,7 @@ Os indexados que o CEME fatura pela média do OMIE da sessão trazem `billing: "
 
 ### `GET /v1/promos`
 
-As promoções que ainda não acabaram, com `active` = já em vigor hoje. Os campos: `id`, `ceme`, `name`, `network`, `target` (`ENERGIA`, `OPC`, `FINAL` ou `KWH_GRATIS`), `eurKwh`, `pct` ou `freeKwh`, `from` e `to` (dias, inclusive), `newCustomers`, `maxHours`, `tariffs` (ids; `null` = todos os do CEME), `regions`, `url` e `checked` (o dia em que a lemos). Vêm de `PROMOS` em `backend/src/db/seed-data.js`.
+As promoções que ainda não acabaram, com `active` = já em vigor hoje. Os campos: `id`, `ceme`, `name`, `network`, `target` (`ENERGIA`, `OPC`, `OPC_FIXO`, `FINAL` ou `KWH_GRATIS`), `eurKwh`, `pct` ou `freeKwh`, `from` e `to` (dias, inclusive), `newCustomers`, `maxHours`, `tariffs` (ids; `null` = todos os do CEME), `regions`, `url` e `checked` (o dia em que a lemos). Vêm de `PROMOS` em `backend/src/db/seed-data.js`.
 
 ### Formatos gerais
 

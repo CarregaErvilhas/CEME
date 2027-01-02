@@ -396,6 +396,7 @@ async function spotAt(now, days) {
 //               freeKwhLeft; monthKwhKnown diz se quem chama disse quanto já
 //               gastou (senão conta-se o mês todo por gastar)
 //   OPC         nada: só a percentagem, que vai em promoOut
+//   OPC_FIXO    nada: só o preço por kWh do operador, que vai em promoOut
 function promoQuote(p, t, input, pricing, q, monthKwh) {
   if (p.target === 'ENERGIA') return { totalEur: quoteOne(t, { ...input, discountKwh: p.eur_kwh }, pricing).totalEur };
   if (p.target === 'FINAL') return { totalEur: finalTotal(input.kwh, p.eur_kwh) };

@@ -156,10 +156,10 @@ describe('golden: preços por região (price_component_region)', () => {
 });
 
 describe('cobertura do seed', () => {
-  it('todas as 20 CEME e 118 tarifários', async () => {
+  it('todas as 20 CEME e 120 tarifários', async () => {
     const db = await seeded();
     assert.equal(db.prepare('SELECT COUNT(*) c FROM ceme').get().c, 20);
-    assert.equal(db.prepare('SELECT COUNT(*) c FROM tariff').get().c, 118);
+    assert.equal(db.prepare('SELECT COUNT(*) c FROM tariff').get().c, 120);
   });
 
   it('todos os tarifários da folha original têm o número dela (legacy_id)', async () => {
@@ -168,7 +168,8 @@ describe('cobertura do seed', () => {
     assert.deepEqual(db.prepare('SELECT id FROM tariff WHERE legacy_id IS NULL ORDER BY id').all().map(r => r.id),
       ['luzigas-promo-casa-bt', 'luzigas-promo-casa-mt', 'luzigas-promo-ceme-bt', 'luzigas-promo-ceme-mt',
         'meo-bt-colaboradores', 'meo-bt-mobilidadeel-3', 'meo-bt-mobilidadeel-4',
-        'meo-mt-colaboradores', 'meo-mt-mobilidadeel-3', 'meo-mt-mobilidadeel-4']);
+        'meo-mt-colaboradores', 'meo-mt-mobilidadeel-3', 'meo-mt-mobilidadeel-4',
+        'repsol-bt-empresas', 'repsol-mt-empresas']);
     // Uma linha "BT/MT" da folha dá dois tarifários, um por tensão.
     assert.deepEqual(db.prepare('SELECT id FROM tariff WHERE legacy_id = 121 ORDER BY id').all().map(r => r.id),
       ['enable-bt-tarifasimple', 'enable-mt-tarifasimple']);
@@ -249,10 +250,12 @@ describe('cobertura do seed', () => {
     assert.deepEqual(price('miio-mt-miiobihor', '2027-01-01'), { VAZIO: 0.2849, FORA_VAZIO: 0.3276 });
     // Enable: as ilhas têm energia própria e a mesma TAR.
     assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-01', 'MAD'), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
-    // Preço final publicado com a TAR dentro, e HGP (não diz se acresce).
-    for (const id of ['galp-bt-galpelectric', 'hgp-bt-cartoceme']) {
-      assert.deepEqual(price(id, '2027-01-01'), price(id, '2026-12-31'), id);
-    }
+    // HGP: a mesma energia (0,27) com a TAR nova.
+    assert.deepEqual(price('hgp-bt-cartoceme', '2027-01-01'), { VAZIO: 0.2952, FORA_VAZIO: 0.3597 });
+    assert.deepEqual(price('hgp-mt-cartoceme', '2027-01-01'), { VAZIO: 0.2849, FORA_VAZIO: 0.3276 });
+    // Preço final publicado com a TAR dentro.
+    const id = 'iberdrola-bt-cartomobilid';
+    assert.deepEqual(price(id, '2027-01-01'), price(id, '2026-12-31'), id);
   });
 
   it('Enable: a energia nova começa a 16/01/2027, no Continente e nas ilhas', async () => {
@@ -266,6 +269,23 @@ describe('cobertura do seed', () => {
       assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-15', region), { VAZIO: 0.1752, FORA_VAZIO: 0.2397 });
       assert.deepEqual(price('enable-bt-tarifasimple', '2027-01-16', region), { VAZIO: 0.2002, FORA_VAZIO: 0.2647 });
       assert.deepEqual(price('enable-mt-tarifasimple', '2027-01-16', region), { VAZIO: 0.1899, FORA_VAZIO: 0.2326 });
+    }
+  });
+
+  it('Galp: preços e EGME novos a 01/01/2027, com os descontos sobre a referência nova', async () => {
+    const db = await seeded();
+    const on = (id, day) => { const { price, act } = quoteFromDb(db, id, { at: new Date(`${day}T12:00:00Z`) }); return [price, act]; };
+    const REF = [0.2856, 0.2929];
+    for (const [n, discount, before, after] of [
+      ['', 0, [0.2149, 0.2895], REF], ['-3', 18, [0.1763, 0.2374], [0.2342, 0.2402]], ['-5', 20, [0.172, 0.2316], [0.2285, 0.2344]],
+    ]) {
+      assert.deepEqual(REF.map(p => Math.ceil(+(p * (100 - discount) * 100).toFixed(6)) / 10_000), after, `−${discount} %`);
+      const cycles = { '': ['', '-2'], '-3': ['-3', '-4'], '-5': ['-5', '-6'] }[n];
+      for (const v of ['bt', 'mt']) for (const c of cycles) {
+        const id = `galp-${v}-galpelectric${c}`;
+        assert.deepEqual(on(id, '2026-12-31'), [{ VAZIO: before[0], FORA_VAZIO: before[1] }, 0.1088], id);
+        assert.deepEqual(on(id, '2027-01-01'), [{ VAZIO: after[0], FORA_VAZIO: after[1] }, 0.052], id);
+      }
     }
   });
 
@@ -341,7 +361,8 @@ describe('cobertura do seed', () => {
       assert.equal(act(t.id, '2027-01-01'), t.act, t.id);
     }
     // Só a EGME mudou: o preço continua a ser do dia em que foi visto.
-    assert.equal(priceDate('galp-bt-galpelectric', '2027-01-01'), PRICES_VERIFIED_ON);
+    assert.equal(priceDate('iberdrola-bt-cartomobilid', '2027-01-01'), PRICES_VERIFIED_ON);
+    assert.equal(priceDate('galp-bt-galpelectric', '2027-01-01'), '2027-01-01');
     assert.equal(priceDate('meo-bt-mobilidadeel-2', '2027-01-01'), '2027-01-01', 'a MEO confirmou o preço de 2027');
     assert.equal(priceDate('evio-bt-evio', '2027-01-01'), '2027-01-01');
   });
@@ -363,7 +384,7 @@ describe('cobertura do seed', () => {
     }
     for (const [n, before, after] of [
       ['-8', [0.1927, 0.2826], [0.2106, 0.3089]], ['-9', [0.1735, 0.2544], [0.1896, 0.2781]],
-      ['-10', [0.1542, 0.2261], [0.1685, 0.2472]], ['-11', [0.1349, 0.1979], [0.1475, 0.2163]],
+      ['-10', [0.1542, 0.2261], [0.1685, 0.2471]], ['-11', [0.1349, 0.1979], [0.1475, 0.2163]],
     ]) {
       for (const v of ['bt', 'mt']) {
         const id = `edp-${v}-cartoedp${n}`;
@@ -372,9 +393,11 @@ describe('cobertura do seed', () => {
         assert.deepEqual(on(id, '2027-01-01'), [prices(after), 0.052], id);
       }
     }
-    // Sem preço de 2027 publicado: na frota só muda a EGME.
-    for (const id of ['edp-bt-cartoedp-6', 'edp-bt-cartoedp-13']) {
-      assert.deepEqual(on(id, '2027-01-01'), [on(id, '2026-12-31')[0], 0.052], id);
+    // A frota segue a referência dos particulares, antes e depois.
+    for (const [fleet, same] of [['-6', ''], ['-7', '-3'], ['-13', '-8'], ['-14', '-10']]) {
+      for (const v of ['bt', 'mt']) for (const day of ['2026-12-31', '2027-01-01']) {
+        assert.deepEqual(on(`edp-${v}-cartoedp${fleet}`, day), on(`edp-${v}-cartoedp${same}`, day), `frota ${v}${fleet} a ${day}`);
+      }
     }
   });
 

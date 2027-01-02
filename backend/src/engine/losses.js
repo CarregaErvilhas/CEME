@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const QUARTER_MS = 15 * 60000;
-const YEARS = [2026];
+const YEARS = [2026, 2027];
 const profiles = new Map();
 for (const y of YEARS) {
   const p = JSON.parse(readFileSync(fileURLToPath(new URL(`./losses-${y}.json`, import.meta.url)), 'utf8'));

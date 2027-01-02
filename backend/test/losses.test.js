@@ -24,6 +24,16 @@ describe('perdas E-REDES por quarto de hora', () => {
       assert.ok(Math.abs(s / n - ref) < 5e-5, `${v} ${s / n}`);
     }
   });
+  it('2027: um valor por quarto do ano, em cascata', () => {
+    // 2027-01-01 00:00-00:15: BT, MT, AT e AT/RNT do ficheiro da E-REDES.
+    const at = new Date('2027-01-01T00:00:00Z'), mt = 1.0336923 * 1.0120011 * 1.0248712;
+    assert.ok(Math.abs(lossAt('MT', at) - (mt - 1)) < 1e-7);
+    assert.ok(Math.abs(lossAt('BT', at) - (1.0862872 * mt - 1)) < 1e-7);
+    for (const v of ['BT', 'MT']) {
+      assert.ok(lossAt(v, new Date('2027-12-31T23:45:00Z')) > 0);
+      assert.equal(lossAt(v, new Date('2028-01-01T00:00:00Z')), null);
+    }
+  });
   it('sem perfil para o ano devolve null (o chamador usa o placeholder)', () => {
     assert.equal(lossAt('BT', new Date('2025-06-01T12:00:00Z')), null);
   });
