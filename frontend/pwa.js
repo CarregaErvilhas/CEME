@@ -43,6 +43,14 @@
     desktop: steps('installDesktop', 'ul', 'install-list') + note('installDesktopNote'),
   };
 
+  const androidAppBlock = `<div data-install-android-app hidden>` +
+    `<p class="install-note">${both('installAndroidAppNote')}</p>` +
+    `<p class="install-actions">` +
+      ['pt', 'en'].map((l) => `<a class="install-btn primary" data-l="${l}" href="${I[l].installAndroidAppUrl}" target="_blank" rel="noopener">${I[l].installAndroidAppCta}</a>`).join('') +
+      `<button class="install-btn" type="button" data-install-pwa>${both('installAndroidPwaBtn')}</button>` +
+    `</p>` +
+  `</div>`;
+
   function mount() {
     // Só nas páginas que carregam o install.js (simulador e assistente).
     if (!document.querySelector('script[src="/install.js"]') || document.getElementById('install-dialog')) return;
@@ -59,6 +67,7 @@
         `<div class="install-tile" aria-hidden="true"><img src="/icon-192.png?v=3" alt="" width="64" height="64"><span>CEME</span></div>` +
         `<h2 id="install-title">${both('installTitle')}</h2>` +
         `<p class="install-lede">${both('installLede')}</p>` +
+        androidAppBlock +
         Object.entries(HINTS).map(([h, html]) => `<div data-install-hint="${h}" hidden>${html}</div>`).join('') +
         `<p class="install-actions"><button class="install-btn" type="button" data-install-close>${both('installClose')}</button></p>` +
       `</dialog>`;
