@@ -46,7 +46,7 @@
   const androidAppBlock = `<div data-install-android-app hidden>` +
     `<p class="install-note">${both('installAndroidAppNote')}</p>` +
     `<p class="install-actions">` +
-      ['pt', 'en'].map((l) => `<a class="install-btn primary" data-l="${l}" href="${I[l].installAndroidAppUrl}" target="_blank" rel="noopener">${I[l].installAndroidAppCta}</a>`).join('') +
+      ['pt', 'en'].map((l) => `<a class="install-btn primary" data-l="${l}" href="${I[l]['installAndroidAppUrl']}" target="_blank" rel="noopener">${I[l]['installAndroidAppCta']}</a>`).join('') +
       `<button class="install-btn" type="button" data-install-pwa>${both('installAndroidPwaBtn')}</button>` +
     `</p>` +
   `</div>`;
