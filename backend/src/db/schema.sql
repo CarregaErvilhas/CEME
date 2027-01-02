@@ -112,6 +112,8 @@ CREATE TABLE IF NOT EXISTS price_component_region (
 --                 TAR), antes de IEC, EGME e IVA;
 --               OPC: pct a menos na taxa do operador do posto (que o
 --                 simulador não cota);
+--               OPC_FIXO: a taxa do operador passa a eur_kwh por kWh, antes
+--                 de IVA (também não se cota aqui);
 --               FINAL: o carregamento todo (CEME, OPC, taxas e IVA) a
 --                 eur_kwh por kWh;
 --               KWH_GRATIS: os primeiros free_kwh de cada mês civil sem
@@ -123,13 +125,13 @@ CREATE TABLE IF NOT EXISTS price_component_region (
 CREATE TABLE IF NOT EXISTS promo (
   id TEXT PRIMARY KEY, ceme_id TEXT NOT NULL REFERENCES ceme(id),
   name TEXT NOT NULL, tariff_ids TEXT, network TEXT,
-  target TEXT NOT NULL CHECK (target IN ('ENERGIA','OPC','FINAL','KWH_GRATIS')),
+  target TEXT NOT NULL CHECK (target IN ('ENERGIA','OPC','OPC_FIXO','FINAL','KWH_GRATIS')),
   eur_kwh REAL, pct REAL, free_kwh REAL,
   starts_on TEXT NOT NULL, ends_on TEXT NOT NULL,
   new_customers INTEGER DEFAULT 0, max_hours INTEGER,
   regions TEXT NOT NULL DEFAULT 'CONT',
   source_url TEXT NOT NULL, checked_on TEXT NOT NULL,
-  CHECK ((target IN ('ENERGIA','FINAL') AND eur_kwh > 0 AND pct IS NULL AND free_kwh IS NULL)
+  CHECK ((target IN ('ENERGIA','FINAL','OPC_FIXO') AND eur_kwh > 0 AND pct IS NULL AND free_kwh IS NULL)
       OR (target = 'OPC' AND pct > 0 AND pct <= 100 AND eur_kwh IS NULL AND free_kwh IS NULL)
       OR (target = 'KWH_GRATIS' AND free_kwh > 0 AND eur_kwh IS NULL AND pct IS NULL))
 );

@@ -152,8 +152,8 @@ describe('servidor: hardening HTTP', () => {
     const finals = (data, id) => data.find(q => q.id === id).slices.map(x => x.final);
     const cont = await slices('CONT', ['2026-12-31T23:30:00Z', '2026-12-31T23:45:00Z', '2027-01-01T00:00:00Z', '2027-01-01T00:15:00Z']);
     assert.deepEqual(finals(cont, 'evio-bt-evio'), [0.1956, 0.1956, 0.2042, 0.2042]);
-    const galp = finals(cont, 'galp-bt-galpelectric');
-    assert.ok(galp.every(x => x === galp[0]), 'a TAR vem dentro do preço: não muda');
+    const incl = finals(cont, 'iberdrola-bt-cartomobilid');
+    assert.ok(incl.every(x => x === incl[0]), 'a TAR vem dentro do preço: não muda');
     // Nos Açores a meia-noite é uma hora depois.
     const azo = await slices('AZO', ['2027-01-01T00:45:00Z', '2027-01-01T01:00:00Z']);
     assert.deepEqual(finals(azo, 'evio-bt-evio'), [0.1956, 0.2042]);
@@ -186,6 +186,9 @@ describe('servidor: hardening HTTP', () => {
     // FINAL: o carregamento todo, OPC incluído, a 0,47 €/kWh.
     const uve = nov.find(q => q.id === 'edp-bt-cartoedp-2').promos.find(p => p.id === 'edp-uve-2026-09');
     assert.deepEqual([uve.target, uve.network, uve.totalEur], ['FINAL', 'EDP', 18.8]);
+    // OPC_FIXO: o preço do operador por kWh, sem total. O da Powerdot já acabou.
+    const jan = (await sim('2027-01-02T12:00:00Z')).find(q => q.id === 'miio-bt-miioonebi');
+    assert.deepEqual(jan.promos.map(p => [p.network, p.target, p.eurKwh, p.pct, p.totalEur]), [['Enable', 'OPC_FIXO', 0.2, null, undefined]]);
     // KWH_GRATIS: sem monthKwh conta-se o mês todo por gastar; com ele, o que sobra.
     const gold = nov.find(q => q.id === 'goldenergy-bt-clientesgold');
     const g = gold.promos.find(p => p.id === 'goldenergy-7kwh');
@@ -1109,7 +1112,7 @@ it('HTML também leva nosniff', async () => {
     assert.equal(r.status, 200);
     const j = await r.json();
     // todos menos o myAtlanteMT em quarentena (e o EZU BT fechado acima)
-    assert.ok(j.data.length >= 90 && j.data.length < 118, `ranking continua (${j.data.length})`);
+    assert.ok(j.data.length >= 90 && j.data.length < 120, `ranking continua (${j.data.length})`);
     assert.ok(!j.data.find(x => x.id === 'atlante-mt-myatlanteac'), 'o corrompido sai do ranking');
   });
 });

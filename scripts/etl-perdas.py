@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Converte o xlsx "Perfis de Perdas E-REDES" (https://www.e-redes.pt/pt-pt/perfis-de-perdas-2026)
+"""Converte o xlsx "Perfis de Perdas E-REDES" (https://www.e-redes.pt/pt-pt/perfis-de-perdas-<ano>)
 no JSON que o motor lê (backend/src/engine/losses-<ano>.json).
 
 O ficheiro tem um perfil "simples" por nível de tensão e por quarto de hora
@@ -10,6 +10,9 @@ paga são em cascata, de cima para baixo:
     MT =        (1+MT)(1+AT)(1+AT/RNT) - 1
 
 (confere com o valor publicado: 2026-10-23 23:30 BT = 0,1484981).
+
+A data (coluna B) vem num número de série do Excel, nalguns anos com a hora
+(46388,0104): só conta a parte inteira, o dia.
 
 Uso: python3 scripts/etl-perdas.py Perfis_Perdas_E-REDES_2026..xlsx 2026
 """
@@ -33,7 +36,8 @@ for r in re.findall(r'(?s)<row [^>]*>(.*?)</row>', sheet):
         if 't="s"' in attr and v:
             v = ss[int(v)]
         c[col] = v
-    if c.get('B', '').isdigit():
+    if re.fullmatch(r'\d+(\.\d+)?', c.get('B', '')):
+        c['B'] = c['B'].split('.')[0]
         rows.append(c)
 
 year_start = datetime(year, 1, 1, tzinfo=timezone.utc)  # Lisboa = UTC a 1 de janeiro

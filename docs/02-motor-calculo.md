@@ -46,7 +46,7 @@ Consequência prática: quando precisas de distinguir as duas passagens da hora 
 
 ## Perdas
 
-Nos indexados, o OMIE é multiplicado por `(1 + perdas)`. As perdas vêm do ficheiro oficial da E-REDES, `Perfis_Perdas_E-REDES_<ano>` (<https://www.e-redes.pt/pt-pt/perfis-de-perdas-2026>), convertido por `scripts/etl-perdas.py` em `backend/src/engine/losses-<ano>.json`.
+Nos indexados, o OMIE é multiplicado por `(1 + perdas)`. As perdas vêm do ficheiro oficial da E-REDES, `Perfis_Perdas_E-REDES_<ano>` (<https://www.e-redes.pt/pt-pt/perfis-de-perdas-2027>, uma página por ano), convertido por `scripts/etl-perdas.py` em `backend/src/engine/losses-<ano>.json`.
 
 O ficheiro dá um valor por quarto de hora para cada nível de tensão (BT, MT, AT e rede de transporte). As perdas que pagas são em **cascata**, porque a energia desce por todos os níveis até chegar a ti:
 

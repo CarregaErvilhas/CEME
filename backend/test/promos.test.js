@@ -30,7 +30,7 @@ describe('PROMOS: os dados do seed', () => {
       assert.ok(ISO.test(p.from) && ISO.test(p.to) && p.from <= p.to, `${p.id}: datas ${p.from}..${p.to}`);
       assert.ok(ISO.test(p.checked), `${p.id}: checked`);
       assert.match(p.url, /^https:\/\//, `${p.id}: url`);
-      if (p.target === 'ENERGIA' || p.target === 'FINAL') assert.ok(p.eurKwh > 0 && p.pct == null && p.freeKwh == null, `${p.id}: ${p.target} leva eurKwh`);
+      if (['ENERGIA', 'FINAL', 'OPC_FIXO'].includes(p.target)) assert.ok(p.eurKwh > 0 && p.pct == null && p.freeKwh == null, `${p.id}: ${p.target} leva eurKwh`);
       else if (p.target === 'OPC') assert.ok(p.pct > 0 && p.pct <= 100 && p.eurKwh == null && p.freeKwh == null, `${p.id}: OPC leva pct`);
       else if (p.target === 'KWH_GRATIS') assert.ok(p.freeKwh > 0 && p.eurKwh == null && p.pct == null, `${p.id}: KWH_GRATIS leva freeKwh`);
       else assert.fail(`${p.id}: target ${p.target}`);
@@ -83,6 +83,14 @@ describe('Enable: preço único nos postos Enable com a MyEnable', () => {
       assert.deepEqual(on(id, '2027-01-15'), []);
       assert.deepEqual(on(id, '2027-01-16'), [['Enable', 'FINAL', 0.53]]);
     }
+  });
+});
+
+describe('EDP × UVE: o preço único de 2027 pega onde o de 2026 acaba', () => {
+  it('0,47 até 31/12 e 0,50 de 01/01 a 31/03', async () => {
+    const rows = (await seededDb()).prepare("SELECT * FROM promo WHERE ceme_id = 'edp'").all();
+    const on = (day) => promosFor(rows, { id: 'edp-bt-cartoedp-2', ceme_id: 'edp' }, day, 'CONT').map(p => p.eur_kwh);
+    assert.deepEqual(['2026-12-31', '2027-01-01', '2027-03-31', '2027-04-01'].map(on), [[0.47], [0.5], [0.5], []]);
   });
 });
 

@@ -258,8 +258,14 @@ export const TARIFFS = [
   { id: 'miio-mt-miioonebi-2', ceme: 'miio', name: 'miio one (Bi-Horário Diário) subscrição', kind: 'FIXED', voltage: 'MT', schedule: 'BI_HORARIA', cycle: 'DIARIO', access: 'AMBOS', green: true, bundle: true, prices: { VAZIO: 0.1857, FORA_VAZIO: 0.2512 }, act: 0.0 },
   { id: 'prio-bt-prioelectric', ceme: 'prio', name: 'Prio Electric (EUR/kWh)', kind: 'FIXED', voltage: 'BT', schedule: 'BI_HORARIA', cycle: 'DIARIO', access: 'AMBOS', green: true, popular: true, prices: { VAZIO: 0.1765, FORA_VAZIO: 0.2591 }, act: 0.1088 },
   { id: 'prio-mt-prioelectric', ceme: 'prio', name: 'Prio Electric (EUR/kWh)', kind: 'FIXED', voltage: 'MT', schedule: 'BI_HORARIA', cycle: 'DIARIO', access: 'AMBOS', green: true, popular: true, prices: { VAZIO: 0.1656, FORA_VAZIO: 0.2211 }, act: 0.1088 },
-  { id: 'repsol-bt-pessoassingu', ceme: 'repsol', name: 'Pessoas Singulares', kind: 'FIXED', voltage: 'BT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', prices: { UNICO: 0.2868 }, act: 0.1088 },
-  { id: 'repsol-mt-pessoassingu', ceme: 'repsol', name: 'Pessoas Singulares', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', prices: { UNICO: 0.2868 }, act: 0.1088 },
+  // Só pela app My Repsol: a página diz que os cartões físicos dos
+  // particulares deixaram de funcionar.
+  { id: 'repsol-bt-pessoassingu', ceme: 'repsol', name: 'Pessoas Singulares', kind: 'FIXED', voltage: 'BT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'APP', prices: { UNICO: 0.2868 }, act: 0.1088 },
+  { id: 'repsol-mt-pessoassingu', ceme: 'repsol', name: 'Pessoas Singulares', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'APP', prices: { UNICO: 0.2868 }, act: 0.1088 },
+  // Cartão para empresas: preço de «Energia e Redes» (com a TAR) e ativação
+  // próprios, na página dos profissionais.
+  { id: 'repsol-bt-empresas', ceme: 'repsol', name: 'Empresas', kind: 'FIXED', voltage: 'BT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', bundle: true, prices: { UNICO: 0.262 }, act: 0.0521, from: '2027-01-01', url: 'https://www.repsol.pt/profissionais/mobilidade/mobilidade-eletrica/' },
+  { id: 'repsol-mt-empresas', ceme: 'repsol', name: 'Empresas', kind: 'FIXED', voltage: 'MT', schedule: 'SIMPLES', cycle: 'SIMPLES', access: 'CARTAO', bundle: true, prices: { UNICO: 0.262 }, act: 0.0521, from: '2027-01-01', url: 'https://www.repsol.pt/profissionais/mobilidade/mobilidade-eletrica/' },
   { id: 'ynerluz-bt', ceme: 'ynerluz', name: 'Mobilidade Elétrica', kind: 'INDEXED', voltage: 'BT', schedule: 'BI_HORARIA', cycle: 'DIARIO', access: 'AMBOS', green: true, prices: null, act: 0.1572 },
   { id: 'ynerluz-mt', ceme: 'ynerluz', name: 'Mobilidade Elétrica', kind: 'INDEXED', voltage: 'MT', schedule: 'BI_HORARIA', cycle: 'DIARIO', access: 'AMBOS', green: true, prices: null, act: 0.1572 },
   { id: 'luzigas-ceme-bt', ceme: 'luzigas', name: 'Tarifário Indexado Cliente CEME', kind: 'INDEXED', voltage: 'BT', schedule: 'BI_HORARIA', cycle: 'SEMANAL', access: 'CARTAO', popular: true, prices: null, act: 0.1088 },
@@ -323,6 +329,11 @@ const energy2027 = (energy, voltage) => {
 };
 // Atlante: a energia nova e a EGME de 2027.
 const atlanteChange = (energy, voltage) => energy2027(energy, voltage).map(c => ({ ...c, act: 0.052 }));
+// Um preço com a TAR dentro, igual ao de 2026, que a página do CEME continua a
+// mostrar depois de a TAR mudar: conta o dia em que a vimos.
+const seenChange = (prices) => [{ from: '2027-01-02', prices }];
+// Galp: um preço final, já com a TAR, e a EGME de 2027.
+const galpChange = (vazio, fora) => [{ from: '2027-01-01', prices: { VAZIO: vazio, FORA_VAZIO: fora }, act: 0.052 }];
 // MEO Energia: o mesmo preço final, já com a TAR, e a EGME de 2027.
 const meoChange = (price) => [{ from: '2027-01-01', prices: { UNICO: price }, act: 0.052 }];
 export const PRICE_CHANGES = {
@@ -396,8 +407,8 @@ export const PRICE_CHANGES = {
   'edp-mt-cartoedp-8': edpBiChange(0.2106, 0.3089),
   'edp-bt-cartoedp-9': edpBiChange(0.1896, 0.2781), // −10 %
   'edp-mt-cartoedp-9': edpBiChange(0.1896, 0.2781),
-  'edp-bt-cartoedp-10': edpBiChange(0.1685, 0.2472), // −20 %
-  'edp-mt-cartoedp-10': edpBiChange(0.1685, 0.2472),
+  'edp-bt-cartoedp-10': edpBiChange(0.1685, 0.2471), // −20 %, como na página
+  'edp-mt-cartoedp-10': edpBiChange(0.1685, 0.2471),
   'edp-bt-cartoedp-11': edpBiChange(0.1475, 0.2163), // −30 %
   'edp-mt-cartoedp-11': edpBiChange(0.1475, 0.2163),
   // MEO Energia (tarifa fixa): os preços mantêm-se em 2027 e só a EGME passa a
@@ -410,13 +421,46 @@ export const PRICE_CHANGES = {
   'meo-mt-mobilidadeel-3': meoChange(0.25),
   'meo-bt-mobilidadeel-4': meoChange(0.5),
   'meo-mt-mobilidadeel-4': meoChange(0.5),
+  // Galp: 0,2149/0,2895 → 0,2856/0,2929, com a TAR (vazio/fora), «em vigor a
+  // partir de 1 de janeiro de 2027» (galp-electric-tabela-precos-descontos-0127.pdf).
+  // O PDF só dá a referência: os −18 % e −20 % dos planos são contas nossas,
+  // arredondadas para cima.
+  'galp-bt-galpelectric': galpChange(0.2856, 0.2929),
+  'galp-mt-galpelectric': galpChange(0.2856, 0.2929),
+  'galp-bt-galpelectric-2': galpChange(0.2856, 0.2929),
+  'galp-mt-galpelectric-2': galpChange(0.2856, 0.2929),
+  'galp-bt-galpelectric-3': galpChange(0.2342, 0.2402), // −18 %
+  'galp-mt-galpelectric-3': galpChange(0.2342, 0.2402),
+  'galp-bt-galpelectric-4': galpChange(0.2342, 0.2402),
+  'galp-mt-galpelectric-4': galpChange(0.2342, 0.2402),
+  'galp-bt-galpelectric-5': galpChange(0.2285, 0.2344), // −20 %
+  'galp-mt-galpelectric-5': galpChange(0.2285, 0.2344),
+  'galp-bt-galpelectric-6': galpChange(0.2285, 0.2344),
+  'galp-mt-galpelectric-6': galpChange(0.2285, 0.2344),
+  // eVaz, GoldEnergy e Repsol (particulares): as páginas mostram os mesmos
+  // preços, com a TAR dentro. No Move HOME a eVaz publica 0,2503 fora de vazio.
+  'evaz-bt-planomovebas': seenChange({ VAZIO: 0.169, FORA_VAZIO: 0.2635 }),
+  'evaz-mt-planomovebas': seenChange({ VAZIO: 0.169, FORA_VAZIO: 0.2635 }),
+  'evaz-bt-planomovebas-2': seenChange({ VAZIO: 0.169, FORA_VAZIO: 0.2635 }),
+  'evaz-mt-planomovebas-2': seenChange({ VAZIO: 0.169, FORA_VAZIO: 0.2635 }),
+  'evaz-bt-planomovehom': seenChange({ VAZIO: 0.1606, FORA_VAZIO: 0.2503 }),
+  'evaz-mt-planomovehom': seenChange({ VAZIO: 0.1606, FORA_VAZIO: 0.2503 }),
+  'evaz-bt-planomovehom-2': seenChange({ VAZIO: 0.1606, FORA_VAZIO: 0.2503 }),
+  'evaz-mt-planomovehom-2': seenChange({ VAZIO: 0.1606, FORA_VAZIO: 0.2503 }),
+  'goldenergy-bt-clientesgold': seenChange({ UNICO: 0.2222 }),
+  'goldenergy-mt-clientesgold': seenChange({ UNICO: 0.2222 }),
+  'goldenergy-bt-noclientes': seenChange({ UNICO: 0.2778 }),
+  'goldenergy-mt-noclientes': seenChange({ UNICO: 0.2778 }),
+  'repsol-bt-pessoassingu': seenChange({ UNICO: 0.2868 }),
+  'repsol-mt-pessoassingu': seenChange({ UNICO: 0.2868 }),
 };
 
 // Os CEME que publicam só a energia e dizem, na página deles, que a TAR em
 // vigor acresce. Quando a ERSE muda a TAR (db/tar.js), o preço final destes
 // muda no mesmo dia sem o CEME publicar nada. Os outros publicam um preço já
-// com a TAR dentro, que só muda quando eles o mudarem.
-export const TAR_ON_TOP = new Set(['acp', 'atlante', 'charge2go', 'enable', 'evio', 'ezu', 'miio', 'prio', 'viaverde']);
+// com a TAR dentro, que só muda quando eles o mudarem. O HGP não publica
+// tarifário: fica aqui porque a energia se mantém e a TAR acresce.
+export const TAR_ON_TOP = new Set(['acp', 'atlante', 'charge2go', 'enable', 'evio', 'ezu', 'hgp', 'miio', 'prio', 'viaverde']);
 
 // A mesma separação com a TAR nova: { split, prices } por período.
 function withTar(split, tar) {
@@ -662,6 +706,9 @@ export const RETIRED_CEMES = ['bluecharge', 'evpower', 'factorenergia', 'mobisma
 //             TAR), antes de IEC, EGME e IVA. O simulador cota-o.
 //             OPC: `pct` a menos na taxa do operador do posto. O simulador
 //             não cota OPC, só devolve a percentagem.
+//             OPC_FIXO: a taxa do operador passa a `eurKwh` por kWh, sem
+//             ativação nem tempo de carga, antes de IVA. Também não se cota
+//             aqui: quem sabe a taxa do posto aplica a mais baixa das duas.
 //             FINAL: o carregamento todo a `eurKwh` por kWh, com CEME, OPC,
 //             taxas e IVA lá dentro (o preço "tudo incluído" que o CEME
 //             anuncia numa rede). O simulador cota-o: kWh × eurKwh.
@@ -709,6 +756,15 @@ export const PROMOS = [
     url: 'https://www.uve.pt/page/protocolo-edp-uve-preco-fixo/', checked: '2026-10-29',
   },
   {
+    // O mesmo protocolo com o preço de 2027. Onde CEME + OPC ficar abaixo, a
+    // página diz que se paga o valor mais baixo; o simulador mostra o FINAL.
+    id: 'edp-uve-2027-01', ceme: 'edp', name: 'EDP × UVE: 0,50 €/kWh tudo incluído na rede pública EDP, para sócios UVE',
+    tariffs: ['edp-bt-cartoedp-2', 'edp-mt-cartoedp-2', 'edp-bt-cartoedp-4', 'edp-mt-cartoedp-4',
+      'edp-bt-cartoedp-9', 'edp-mt-cartoedp-9', 'edp-bt-cartoedp-11', 'edp-mt-cartoedp-11'],
+    network: 'EDP', target: 'FINAL', eurKwh: 0.50, from: '2027-01-01', to: '2027-03-31',
+    url: 'https://www.uve.pt/page/protocolo-edp-uve-preco-fixo/', checked: '2027-01-02',
+  },
+  {
     // Só para quem paga com a app ou o cartão MyEnable; quem paga no terminal
     // do posto tem outro preço (offers/ no ohmigo). O anúncio é das tarifas de
     // 2027 e não diz quando este preço começa nem acaba: assume-se o dia da
@@ -724,13 +780,23 @@ export const PROMOS = [
     // os 7 kWh cobrem; assume-se só a componente CEME (energia + TAR).
     id: 'goldenergy-7kwh', ceme: 'goldenergy', name: 'GoldEnergy: 7 kWh por mês oferecidos a clientes de eletricidade',
     tariffs: ['goldenergy-bt-clientesgold', 'goldenergy-mt-clientesgold'],
-    target: 'KWH_GRATIS', freeKwh: 7, from: '2026-10-29', to: '2026-12-31',
-    url: 'https://goldenergy.pt/mobilidade-eletrica/', checked: '2026-10-29',
+    target: 'KWH_GRATIS', freeKwh: 7, from: '2026-10-29', to: '2027-03-31',
+    url: 'https://goldenergy.pt/mobilidade-eletrica/', checked: '2027-01-02',
   },
   {
     id: 'miio-powerdot-2026-02', ceme: 'miio', name: 'miio one: −45 % na tarifa do operador nos postos Powerdot',
     tariffs: ['miio-bt-miioonebi', 'miio-mt-miioonebi', 'miio-bt-miioonebi-2', 'miio-mt-miioonebi-2'],
     network: 'Powerdot', target: 'OPC', pct: 45, from: '2026-02-03', to: '2026-12-31',
     url: 'https://www.miio.com/pt/miio-one', checked: '2026-10-29',
+  },
+  {
+    // «No mínimo durante 6 meses a contar de 1 de janeiro de 2027»: o `to` é o
+    // fim desses 6 meses, quando tens de a voltar a ver. Depois do período
+    // livre (210 min até 22 kW, 90 até 150 kW, 60 acima) há 0,20 €/min de
+    // ocupação, que o modelo não guarda.
+    id: 'miio-enable-2027-01', ceme: 'miio', name: 'miio one: tarifa do operador a 0,20 €/kWh, sem ativação, nos postos Enable',
+    tariffs: ['miio-bt-miioonebi', 'miio-mt-miioonebi', 'miio-bt-miioonebi-2', 'miio-mt-miioonebi-2'],
+    network: 'Enable', target: 'OPC_FIXO', eurKwh: 0.20, from: '2027-01-01', to: '2027-06-30',
+    url: 'https://www.miio.com/pt/miio-one', checked: '2027-01-02',
   },
 ];

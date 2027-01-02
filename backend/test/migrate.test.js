@@ -22,7 +22,7 @@ const dir = mkdtempSync(path.join(tmpdir(), 'ceme-migrate-'));
 process.env.DB_PATH = path.join(dir, 'migrate.db');
 
 const { query, run } = await import('../src/db.js');
-const { migrateAddedColumns, ADDED_COLUMNS, applySchema, removeRetired } = await import('../src/db/migrate.js');
+const { migrateAddedColumns, migratePromoChecks, ADDED_COLUMNS, applySchema, removeRetired } = await import('../src/db/migrate.js');
 
 const colsOf = async (table) => (await query(`PRAGMA table_info(${table})`)).map(r => r.name);
 
@@ -129,6 +129,29 @@ describe('migração: a lista bate certo com o schema', () => {
         }
       }
     }
+  });
+});
+
+describe('migração: os target de promo', () => {
+  const insert = (id, target, eur, pct) => run(`INSERT INTO promo (id, ceme_id, name, target, eur_kwh, pct, starts_on, ends_on, source_url, checked_on)
+    VALUES ($1, 'x', 'n', $2, $3, $4, '2027-01-01', '2027-01-02', 'u', '2027-01-01')`, [id, target, eur, pct]);
+
+  it('uma tabela com os CHECK antigos passa a aceitar OPC_FIXO, com as linhas que tinha', async () => {
+    await applySchema();
+    await run("INSERT INTO ceme (id, name) VALUES ('x', 'X')");
+    const [{ sql }] = await query("SELECT sql FROM sqlite_master WHERE name = 'promo'");
+    await run('DROP TABLE promo');
+    await run(sql.replaceAll(",'OPC_FIXO'", ''));
+    await insert('velha', 'OPC', null, 45);
+    await assert.rejects(insert('nova', 'OPC_FIXO', 0.2, null), /CHECK/);
+
+    assert.equal((await migratePromoChecks()).length, 1);
+    assert.deepEqual(await migratePromoChecks(), [], 'idempotente');
+    await insert('nova', 'OPC_FIXO', 0.2, null);
+    await assert.rejects(insert('ma', 'OPC_FIXO', null, 45), /CHECK/);
+    assert.deepEqual((await query('SELECT id, pct FROM promo ORDER BY id')).map(r => [r.id, r.pct]), [['nova', null], ['velha', 45]]);
+    await run('DELETE FROM promo');
+    await run("DELETE FROM ceme WHERE id = 'x'");
   });
 });
 

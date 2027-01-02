@@ -8,14 +8,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { parseTfQuarters } from '../src/omie/tf.js';
+import { parseTfQuarters, TF_HISTORY_URL } from '../src/omie/tf.js';
 import { aggregate } from '../src/omie/stats.js';
 
-const TF_URL = 'https://dados.tiagofelicia.pt/data/omie/omie_dados_atuais.csv';
+// O histórico de 2026: o ficheiro do ano corrente muda de ano em janeiro.
+const TF_URL = TF_HISTORY_URL(2026);
 
 async function loadText() {
-  if (existsSync('./data/tf-omie-atual.csv')) {
-    return readFileSync('./data/tf-omie-atual.csv', 'utf8');
+  if (existsSync('./data/tf-omie-2026.csv')) {
+    return readFileSync('./data/tf-omie-2026.csv', 'utf8');
   }
   try {
     const ctl = new AbortController();
